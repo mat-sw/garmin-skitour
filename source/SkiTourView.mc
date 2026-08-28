@@ -38,7 +38,6 @@ class SkiTourView extends WatchUi.View {
 
     private var _lblAscentTime as String = "";
     private var _lblDistance as String = "";
-    private var _lblAltShort as String = "";
     private var _lblHrShort as String = "";
     private var _lblSegmentGain as String = "";
     private var _lblDescents as String = "";
@@ -239,12 +238,14 @@ class SkiTourView extends WatchUi.View {
         drawTopBar(dc);
         drawModeBanner(dc);
         if (isAscent()) {
+            // Wysokość bezwzględna jest na ekranie 2 — powtarzanie jej tutaj
+            // zajmowało miejsce bez nowej informacji.
             drawPrimary(dc, _lblAscentTime, Fmt.duration(stats.getSegmentTime()));
             drawPair(dc,
-                _lblDistance, Fmt.km(stats.getSegmentDistance()),
+                _lblVAvg, Fmt.kmh(stats.getSegmentAverageSpeed()),
                 _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
             drawMiniPair(dc,
-                _lblAltShort, Fmt.meters(stats.getAltitude()),
+                _lblDistance, Fmt.km(stats.getSegmentDistance()),
                 _lblHrShort, Fmt.integer(stats.getHeartRate()));
         } else {
             drawPrimary(dc, _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
@@ -1019,7 +1020,6 @@ class SkiTourView extends WatchUi.View {
 
         _lblAscentTime = WatchUi.loadResource(Rez.Strings.LblAscentTime) as String;
         _lblDistance = WatchUi.loadResource(Rez.Strings.LblDistance) as String;
-        _lblAltShort = WatchUi.loadResource(Rez.Strings.LblAltShort) as String;
         _lblHrShort = WatchUi.loadResource(Rez.Strings.LblHrShort) as String;
         _lblSegmentGain = WatchUi.loadResource(Rez.Strings.LblSegmentGain) as String;
         _lblDescents = WatchUi.loadResource(Rez.Strings.LblDescents) as String;

@@ -175,7 +175,7 @@ inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na
 
 | # | Nazwa | Pole główne | Para | Para drobna |
 |---|---|---|---|---|
-| 1 | Podstawowy | **czas podejścia** | dystans · prędkość | wysokość · tętno |
+| 1 | Podstawowy | **czas podejścia** | V-ŚR. · prędkość | dystans · tętno |
 | 2 | Przewyższenie | **przewyższenie w tym podejściu** | podejścia · zjazdy | wysokość bezwzględna |
 | 3 | Tętno | **tętno** + pasek 5 stref z `UserProfile` | — | średnia · max |
 | 4 | Stan wyprawy | **czas aktywności** | do zmroku · kalorie | godzina startu |

@@ -140,6 +140,17 @@ class StatsManager {
         _segMaxSpeed = 0.0;
     }
 
+    //! Średnia prędkość segmentu, w m/s. Liczona z własnych delt, bo firmware
+    //! nie wie o naszym podziale na podejścia i zjazdy.
+    function getSegmentAverageSpeed() as Float? {
+        var time = getSegmentTime();
+        var distance = getSegmentDistance();
+        if (time == null || distance == null || time <= 0) {
+            return null;
+        }
+        return distance / (time / Fmt.MS_PER_SECOND.toFloat());
+    }
+
     function getSegmentMaxSpeed() as Float {
         return _segMaxSpeed;
     }

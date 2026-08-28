@@ -10,7 +10,6 @@
     <!-- Ekran 1 — podstawowy -->
     <string id="LblAscentTime">CZAS PODEJŚCIA</string>
     <string id="LblDistance">DYSTANS</string>
-    <string id="LblAltShort">WYS</string>
     <string id="LblHrShort">HR</string>
 
     <!-- Ekran 2 — przewyższenie -->
