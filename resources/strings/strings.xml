@@ -55,6 +55,18 @@
     <string id="ToastAscentNote">Licznik podejścia od zera</string>
     <string id="ToastDescentNote">MAX wyzerowany</string>
 
+    <!-- Podsumowanie po zapisie -->
+    <string id="TitleSaved">ZAPISANO</string>
+    <string id="AscentOne">podejście</string>
+    <string id="AscentFew">podejścia</string>
+    <string id="AscentMany">podejść</string>
+    <string id="DescentOne">zjazd</string>
+    <string id="DescentFew">zjazdy</string>
+    <string id="DescentMany">zjazdów</string>
+    <string id="LapOne">okrążenie w pliku FIT</string>
+    <string id="LapFew">okrążenia w pliku FIT</string>
+    <string id="LapMany">okrążeń w pliku FIT</string>
+
     <!-- Auto-pauza -->
     <string id="TitlePause">PAUZA</string>
     <string id="ToastAutoPause">AUTO-PAUZA</string>
@@ -91,10 +103,4 @@
     <string id="MenuSave">ZAPISZ</string>
     <string id="MenuResume">WZNÓW</string>
     <string id="MenuDiscard">ODRZUĆ</string>
-
-    <!--
-        Ostatnia wartość zaślepkowa. Zachód słońca wchodzi w fazie 9 —
-        patrz AGENTS.md §12.
-    -->
-    <string id="StubSunset">4:12</string>
 </strings>

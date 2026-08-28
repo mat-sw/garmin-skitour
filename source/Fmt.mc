@@ -94,6 +94,32 @@ module Fmt {
         return when.hour.format("%02d") + ":" + when.min.format("%02d");
     }
 
+    //! Czas w postaci "h:mm" — dla wartości, przy których sekundy nie mają znaczenia,
+    //! jak czas pozostały do zmroku.
+    function hoursMinutes(totalSeconds as Number?) as String {
+        if (totalSeconds == null) {
+            return PLACEHOLDER;
+        }
+        var hours = totalSeconds / SECONDS_PER_HOUR;
+        var minutes = (totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE;
+        return hours.format("%d") + ":" + minutes.format("%02d");
+    }
+
+    //! Polska odmiana rzeczownika po liczebniku: 1 podejście, 2 podejścia,
+    //! 5 podejść. Bez tego aplikacja pisałaby „4 podejść”.
+    function plural(count as Number, one as String, few as String,
+                    many as String) as String {
+        if (count == 1) {
+            return one;
+        }
+        var lastTwo = count % 100;
+        var last = count % 10;
+        if (last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) {
+            return few;
+        }
+        return many;
+    }
+
     function seconds(value as Number) as String {
         return value.format("%d") + " s";
     }

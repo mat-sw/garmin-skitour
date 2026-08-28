@@ -5,7 +5,9 @@ import Toybox.ActivityRecording;
 import Toybox.Lang;
 import Toybox.Position;
 import Toybox.System;
+import Toybox.Time;
 import Toybox.Timer;
+import Toybox.Weather;
 import Toybox.WatchUi;
 
 //! Jedyny moduł dotykający Toybox.ActivityRecording i Toybox.Position (AGENTS.md §6).
@@ -34,6 +36,11 @@ class ActivityManager {
 
     private var _gpsQuality as Position.Quality = Position.QUALITY_NOT_AVAILABLE;
     private var _gpsAltitude as Float? = null;
+    private var _gpsLocation as Position.Location? = null;
+
+    //! Zachód słońca liczymy raz na fix — to obliczenie astronomiczne z pozycji,
+    //! nie zapytanie sieciowe, ale nie ma powodu powtarzać go co sekundę.
+    private var _sunset as Time.Moment? = null;
     private var _acquiringSeconds as Number = 0;
 
     //! Sekundy od uruchomienia aplikacji. Widok używa ich do rotacji podsumowania —
@@ -48,7 +55,14 @@ class ActivityManager {
 
         // GPS włączamy od razu, żeby ekran startowy pokazywał realną jakość fixa,
         // a naciśnięcie START nie oznaczało czekania od zera.
-        Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
+        //
+        // SatIQ dobiera konstelacje sam. To największy pojedynczy lewar na baterię
+        // w tej aplikacji — multiband GPS L1+L5 skraca czas pracy kilkukrotnie,
+        // a wielogodzinna wycieczka to główny scenariusz (AGENTS.md §9).
+        Position.enableLocationEvents({
+            :acquisitionType => Position.LOCATION_CONTINUOUS,
+            :configuration => Config.GNSS_CONFIGURATION
+        }, method(:onPosition));
 
         var timer = new Timer.Timer();
         timer.start(method(:onTick), 1000, true);
@@ -92,6 +106,27 @@ class ActivityManager {
 
     function getTicks() as Number {
         return _ticks;
+    }
+
+    //! Sekundy do zachodu słońca albo null, gdy nie znamy pozycji lub zmrok już zapadł.
+    function getSecondsToSunset() as Number? {
+        var sunset = _sunset;
+        if (sunset == null) {
+            return null;
+        }
+        var remaining = sunset.value() - Time.now().value();
+        return (remaining > 0) ? remaining : null;
+    }
+
+    private function updateSunset() as Void {
+        if (_sunset != null) {
+            return;
+        }
+        var location = _gpsLocation;
+        if (location == null) {
+            return;
+        }
+        _sunset = Weather.getSunset(location, Time.now());
     }
 
     function isGpsReady() as Boolean {
@@ -242,7 +277,13 @@ class ActivityManager {
         if (session != null) {
             session.save();
         }
-        clearSession();
+        // Statystyki muszą przeżyć do ekranu podsumowania, więc nie zerujemy ich tutaj.
+        clearSession(STATE_SUMMARY);
+    }
+
+    //! Wyjście z podsumowania do ekranu startowego.
+    function dismissSummary() as Void {
+        _state.set(STATE_IDLE);
     }
 
     function discardActivity() as Void {
@@ -250,16 +291,16 @@ class ActivityManager {
         if (session != null) {
             session.discard();
         }
-        clearSession();
+        clearSession(STATE_IDLE);
     }
 
     //! Pola FIT należą do sesji — po jej zamknięciu referencje muszą zniknąć,
     //! inaczej następna aktywność pisałaby do nieistniejącego pliku.
-    private function clearSession() as Void {
+    private function clearSession(nextState as StateId) as Void {
         _session = null;
         _fieldSegmentType = null;
         _fieldSegmentNumber = null;
-        _state.set(STATE_IDLE);
+        _state.set(nextState);
     }
 
     // ------------------------------------------------------------------- zdarzenia
@@ -267,6 +308,8 @@ class ActivityManager {
     function onPosition(info as Position.Info) as Void {
         _gpsQuality = info.accuracy;
         _gpsAltitude = info.altitude;
+        _gpsLocation = info.position;
+        updateSunset();
         if (_state.get() == STATE_STARTING && isGpsReady()) {
             beginRecording();
             WatchUi.requestUpdate();

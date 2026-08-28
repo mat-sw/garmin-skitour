@@ -223,7 +223,7 @@ na ekranie obsługiwanym przyciskami zaznaczenie musi być widoczne z odległoś
 | `STARTING` | `SZUKAM GPS`, słupki jakości, licznik sekund, opcja `START MIMO TO`, `BACK — anuluj` |
 | `PAUSED` | pasek `PAUZA` (biały, czarny tekst), pole główne = czas segmentu, para = `DYSTANS` i `PRĘDKOŚĆ`, wszystko **przygaszone**; zamiast pary drobnej `WZNOWIENIE PRZY` (`y=216`) i `> 4.0 km/h` (`y=240`, lodowy) |
 | `FINISHED` | rotujące podsumowanie u góry, poniżej `WZNÓW`, `ZAPISZ`, za kreską `ODRZUĆ`; każda pozycja z ikoną |
-| Podsumowanie | `ZAPISANO`, czas całkowity, `↑ n podejść / +X m`, `↓ n zjazdów / −Y m`, dystans i max, liczba lapów w FIT |
+| Podsumowanie | `ZAPISANO`, czas całkowity, `↑ n podejść / +X m`, `↓ n zjazdów / -Y m`, dystans i V-MAX, liczba okrążeń w FIT |
 
 Liczby satelitów **nie da się pokazać** — `Position.Info` udostępnia wyłącznie
 `accuracy`, `altitude`, `heading`, `position`, `speed` i `when`. Zamiast niej jest
@@ -231,6 +231,28 @@ licznik sekund oczekiwania.
 
 `STARTING` **nie blokuje startu** — pokazuje jakość fixa i pozwala ruszyć na własną
 odpowiedzialność. Zablokowany start przy słabym sygnale w kotle to gwarantowana frustracja.
+
+### Ekran podsumowania po zapisie
+
+Pokazywany **po** `session.save()`, przed powrotem do `IDLE`. Wyjście dowolnym
+z przycisków START lub BACK.
+
+| Element | Pozycja | Font |
+|---|---|---|
+| `ZAPISANO` | `x=130`, `y=40` | `FONT_XTINY`, zielony |
+| czas całkowity | `x=130`, `y=78` | numeryczny |
+| kreska | `y=92` | — |
+| wiersz podejść | `y=112`: trójkąt `x=56` (bursztyn), `n podejść` `x=78` do lewej, `+X m` `x=206` do prawej | `FONT_XTINY` / `FONT_TINY` |
+| wiersz zjazdów | `y=138`, analogicznie w kolorze lodowym | — |
+| kreska | `y=154` | — |
+| para `DYSTANS` i `V-MAX` | etykiety `y=172`, wartości `y=202` | `FONT_XTINY` / numeryczny |
+| stopka: liczba okrążeń w FIT | `x=130`, `y=232` | `FONT_XTINY`, szary |
+
+Rozbicie na podejścia i zjazdy to **jedyna rzecz, której nie pokazuje rotujące
+podsumowanie** na ekranie `FINISHED` — i jedyny powód, dla którego ten ekran istnieje.
+
+Liczebniki są odmieniane: `1 podejście`, `2 podejścia`, `5 podejść`.
+Reguła w `Fmt.plural()`; bez niej aplikacja pisałaby „4 podejść”.
 
 ### Ekran `FINISHED`
 

@@ -51,6 +51,9 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
             case STATE_FINISHED:
                 confirmMenu();
                 break;
+            case STATE_SUMMARY:
+                _manager.dismissSummary();
+                break;
         }
         WatchUi.requestUpdate();
         return true;
@@ -92,6 +95,9 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
                 break;
             case STATE_FINISHED:
                 _manager.resumeRecording();
+                break;
+            case STATE_SUMMARY:
+                _manager.dismissSummary();
                 break;
         }
         WatchUi.requestUpdate();

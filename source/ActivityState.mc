@@ -6,7 +6,8 @@ enum StateId {
     STATE_STARTING,
     STATE_RECORDING,
     STATE_PAUSED,
-    STATE_FINISHED
+    STATE_FINISHED,
+    STATE_SUMMARY
 }
 
 //! Maszyna stanów: bieżący stan i tryb aktywności.

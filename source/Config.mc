@@ -1,4 +1,5 @@
 import Toybox.Graphics;
+import Toybox.Position;
 import Toybox.Lang;
 
 //! Wszystkie stałe strojeniowe i współrzędne układu w jednym miejscu.
@@ -73,6 +74,11 @@ module Config {
     const HR_BOUNDARY_COUNT = 6;
     const HR_ZONE_NONE = -1;
 
+
+    //! Konfiguracja GNSS. SatIQ dobiera konstelacje adaptacyjnie i jest znacznie
+    //! oszczędniejszy od multibandu. Multiband wyłącznie jako świadomy wybór,
+    //! nigdy jako domyślny (AGENTS.md §9).
+    const GNSS_CONFIGURATION = Position.CONFIGURATION_SAT_IQ;
 
     // --- auto-pauza ---
     //
@@ -190,6 +196,22 @@ module Config {
     const MENU_ITEM_COUNT = 3;
     const MENU_ICON_SIZE = 18;
     const MENU_ICON_GAP = 12;
+
+    // --- ekran podsumowania po zapisie ---
+    const SUMMARY_TITLE_Y = 40;
+    const SUMMARY_TIME_Y = 78;
+    const SUMMARY_RULE_TOP_Y = 92;
+    const SUMMARY_ASCENT_Y = 112;
+    const SUMMARY_DESCENT_Y = 138;
+    const SUMMARY_RULE_BOTTOM_Y = 154;
+    const SUMMARY_ARROW_X = 56;
+    const SUMMARY_TEXT_X = 78;
+    const SUMMARY_VALUE_X = 206;
+    const SUMMARY_ARROW_W = 12;
+    const SUMMARY_ARROW_H = 14;
+    const SUMMARY_PAIR_LABEL_Y = 172;
+    const SUMMARY_PAIR_VALUE_Y = 202;
+    const SUMMARY_FOOTER_Y = 232;
 
     // --- rotujące podsumowanie na ekranie FINISHED ---
     const FINISH_STAT_LABEL_Y = 42;

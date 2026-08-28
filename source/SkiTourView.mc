@@ -12,8 +12,8 @@ import Toybox.WatchUi;
 //! Widok wyłącznie rysuje — nie liczy niczego poza formatowaniem (AGENTS.md §6).
 //! Wszystkie współrzędne pochodzą z Config, który odzwierciedla docs/EKRANY.md §2a.
 //!
-//! W fazie 2 wartości są zaślepkami z zasobów; zmiana trybu przyciskiem BACK
-//! przełącza wyłącznie wygląd paska. Prawdziwe dane wchodzą w fazie 3.
+//! Wszystkie wartości pochodzą z Activity.Info przez StatsManager. Widok nigdy
+//! nie sprawdza null — dostaje gotowe "--" z modułu Fmt.
 class SkiTourView extends WatchUi.View {
 
     private var _manager as ActivityManager;
@@ -53,6 +53,16 @@ class SkiTourView extends WatchUi.View {
     private var _lblSunset as String = "";
     private var _lblStart as String = "";
     private var _lblZone as String = "";
+    private var _titleSaved as String = "";
+    private var _ascentOne as String = "";
+    private var _ascentFew as String = "";
+    private var _ascentMany as String = "";
+    private var _descentOne as String = "";
+    private var _descentFew as String = "";
+    private var _descentMany as String = "";
+    private var _lapOne as String = "";
+    private var _lapFew as String = "";
+    private var _lapMany as String = "";
     private var _lblAvgShort as String = "";
     private var _lblMaxShort as String = "";
 
@@ -106,7 +116,6 @@ class SkiTourView extends WatchUi.View {
     private var _statCalories as String = "";
     private var _statAscent as String = "";
     private var _statMaxSpeed as String = "";
-    private var _stubSunset as String = "";
 
     function initialize(manager as ActivityManager) {
         View.initialize();
@@ -140,6 +149,7 @@ class SkiTourView extends WatchUi.View {
             case STATE_STARTING:  drawAcquiring(dc); return;
             case STATE_PAUSED:    drawPaused(dc);    return;
             case STATE_FINISHED:  drawFinish(dc);    return;
+            case STATE_SUMMARY:   drawSummary(dc);   return;
         }
 
         switch (_page) {
@@ -335,9 +345,63 @@ class SkiTourView extends WatchUi.View {
 
         drawPrimary(dc, _statTime, Fmt.duration(stats.getElapsedTime()));
         drawPair(dc,
-            _lblSunset, _stubSunset,
+            _lblSunset, Fmt.hoursMinutes(_manager.getSecondsToSunset()),
             _lblCalories, Fmt.integer(stats.getCalories()));
         drawMiniSingle(dc, _lblStart, Fmt.clockAt(stats.getStartTime()));
+    }
+
+    //! Bilans po zapisie, w rozbiciu na podejścia i zjazdy — to jedyna rzecz,
+    //! której nie pokazuje rotujące podsumowanie na ekranie zakończenia.
+    private function drawSummary(dc as Dc) as Void {
+        var stats = _manager.getStats();
+
+        dc.setColor(Config.COLOR_OK, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.SUMMARY_TITLE_Y, Graphics.FONT_XTINY,
+            _titleSaved, Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.SUMMARY_TIME_Y, _fontPair,
+            Fmt.duration(stats.getElapsedTime()), Graphics.TEXT_JUSTIFY_CENTER);
+
+        drawRule(dc, Config.SUMMARY_RULE_TOP_Y);
+        drawSummaryRow(dc, Config.SUMMARY_ASCENT_Y, true,
+            stats.getAscentCount(),
+            Fmt.plural(stats.getAscentCount(), _ascentOne, _ascentFew, _ascentMany),
+            Fmt.gain(stats.getTotalAscent()) + " " + _unitMeters);
+        drawSummaryRow(dc, Config.SUMMARY_DESCENT_Y, false,
+            stats.getDescentCount(),
+            Fmt.plural(stats.getDescentCount(), _descentOne, _descentFew, _descentMany),
+            Fmt.loss(stats.getTotalDescent()) + " " + _unitMeters);
+        drawRule(dc, Config.SUMMARY_RULE_BOTTOM_Y);
+
+        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.SUMMARY_PAIR_LABEL_Y,
+            Config.SUMMARY_PAIR_VALUE_Y, _lblDistance,
+            Fmt.km(stats.getDistance()), _fontPair);
+        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.SUMMARY_PAIR_LABEL_Y,
+            Config.SUMMARY_PAIR_VALUE_Y, _lblVMax,
+            Fmt.kmh(stats.getMaxSpeed()), _fontPair);
+
+        var laps = _manager.getState().getSegmentNumber();
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.SUMMARY_FOOTER_Y, Graphics.FONT_XTINY,
+            laps.format("%d") + " " + Fmt.plural(laps, _lapOne, _lapFew, _lapMany),
+            Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function drawSummaryRow(dc as Dc, baselineY as Number, up as Boolean,
+                                    count as Number, noun as String,
+                                    value as String) as Void {
+        dc.setColor(up ? Config.COLOR_ASCENT : Config.COLOR_DESCENT,
+            Graphics.COLOR_TRANSPARENT);
+        drawTriangle(dc, Config.SUMMARY_ARROW_X,
+            baselineY - Config.SUMMARY_ARROW_H, Config.SUMMARY_ARROW_W,
+            Config.SUMMARY_ARROW_H, up);
+
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.SUMMARY_TEXT_X, baselineY, Graphics.FONT_XTINY,
+            count.format("%d") + " " + noun, Graphics.TEXT_JUSTIFY_LEFT);
+        drawAt(dc, Config.SUMMARY_VALUE_X, baselineY, Graphics.FONT_TINY, value,
+            Graphics.TEXT_JUSTIFY_RIGHT);
     }
 
     private function drawToast(dc as Dc) as Void {
@@ -922,6 +986,16 @@ class SkiTourView extends WatchUi.View {
         _lblSunset = WatchUi.loadResource(Rez.Strings.LblSunset) as String;
         _lblStart = WatchUi.loadResource(Rez.Strings.LblStart) as String;
         _lblZone = WatchUi.loadResource(Rez.Strings.LblZone) as String;
+        _titleSaved = WatchUi.loadResource(Rez.Strings.TitleSaved) as String;
+        _ascentOne = WatchUi.loadResource(Rez.Strings.AscentOne) as String;
+        _ascentFew = WatchUi.loadResource(Rez.Strings.AscentFew) as String;
+        _ascentMany = WatchUi.loadResource(Rez.Strings.AscentMany) as String;
+        _descentOne = WatchUi.loadResource(Rez.Strings.DescentOne) as String;
+        _descentFew = WatchUi.loadResource(Rez.Strings.DescentFew) as String;
+        _descentMany = WatchUi.loadResource(Rez.Strings.DescentMany) as String;
+        _lapOne = WatchUi.loadResource(Rez.Strings.LapOne) as String;
+        _lapFew = WatchUi.loadResource(Rez.Strings.LapFew) as String;
+        _lapMany = WatchUi.loadResource(Rez.Strings.LapMany) as String;
         _lblAvgShort = WatchUi.loadResource(Rez.Strings.LblAvgShort) as String;
         _lblMaxShort = WatchUi.loadResource(Rez.Strings.LblMaxShort) as String;
 
@@ -985,6 +1059,5 @@ class SkiTourView extends WatchUi.View {
         _statCalories = WatchUi.loadResource(Rez.Strings.StatCalories) as String;
         _statAscent = WatchUi.loadResource(Rez.Strings.StatAscent) as String;
         _statMaxSpeed = WatchUi.loadResource(Rez.Strings.StatMaxSpeed) as String;
-        _stubSunset = WatchUi.loadResource(Rez.Strings.StubSunset) as String;
     }
 }
