@@ -84,8 +84,9 @@ cp .env.example .env.local
 ./tools/sim.sh                # symulator + wgranie aplikacji
 ```
 
-`sim.sh` po wgraniu aplikacji **zostaje podpięty** do symulatora i strumieniuje wyjście
-`System.println` — to nie jest zawieszenie. Przerwij `Ctrl+C`, gdy skończysz.
+`sim.sh` po wgraniu aplikacji bywa **podpięty** do symulatora i strumieniuje wyjście
+`System.println` — wtedy nie kończy się sam. To nie jest zawieszenie; przerwij `Ctrl+C`,
+gdy skończysz. Aplikacja zostaje w symulatorze także po odpięciu.
 
 W symulatorze przydatne: *Simulation → Activity Data* (podanie prędkości/wysokości)
 oraz *Simulation → GPS* (wymuszenie fixa).

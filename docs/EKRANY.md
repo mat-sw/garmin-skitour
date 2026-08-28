@@ -73,6 +73,45 @@ Wszystkie `y` to **linie bazowe tekstu**, nie górne krawędzie.
 | Para drobna — wartości | `x=88` i `x=174`, `y=234` | `FONT_TINY` | biały |
 | Kropki stron | `x=248`, `y = 104, 117, 130, 143, 156` | r=3 aktywna, r=2 nieaktywna | biały / szary |
 
+### Slot nagłówka
+
+Pas `y = 30..64` ma dwa warianty, zależnie od ekranu:
+
+| Wariant | Ekrany | Wygląd |
+|---|---|---|
+| Pasek trybu | 1–3 | prostokąt w kolorze trybu + trójkątna strzałka + słowo `ASCENT`/`DESCENT`, `FONT_MEDIUM`, tekst czarny |
+| Tytuł | 4–5 | sam tekst, `FONT_SMALL`, biały na czarnym, bez tła |
+
+Ekrany 4 i 5 są wspólne dla obu trybów, więc **nie mają paska trybu** i nie zmieniają koloru.
+
+Strzałkę rysujemy **wielokątem, nie znakiem Unicode** — obecność glifów `↑`/`↓`
+w foncie systemowym nie jest gwarantowana, trójkąt jest. Strzałka i słowo tworzą
+jedną grupę wyśrodkowaną na tarczy: `szerokość = 12 + 16 + szerokość_tekstu`.
+
+### Współrzędne ekranów wspólnych
+
+Ekran 4 — tętno:
+
+| Element | Pozycja | Font |
+|---|---|---|
+| wartość | `x=122`, `y=146` | numeryczny |
+| `bpm` | `x=178`, `y=146`, do lewej | `FONT_XTINY`, szary |
+| pasek stref | `x = 46 + i·34`, szer. 28; aktywna `y=164` h=26, reszta `y=170` h=20 | — |
+| podpis strefy | `x=130`, `y=214` | `FONT_XTINY`, biały |
+| średnia i max | `x=130`, `y=236` | `FONT_XTINY`, szary |
+
+Ekran 5 — stan wyprawy:
+
+| Element | Pozycja | Font |
+|---|---|---|
+| godzina | `x=130`, `y=110` | numeryczny |
+| kreska pozioma | `y=126` | — |
+| para — etykiety / wartości | `y=150` / `y=180`, `x=88` i `x=174` | `FONT_XTINY` / numeryczny |
+| kreska pionowa | `x=130`, `y=138..190` | — |
+| kreska pozioma | `y=190` | — |
+| stopka | `x=130`, `y=210` | `FONT_XTINY`, szary |
+| pasek baterii | `rect(66, 220, 128, 10)`, wypełnienie od `(68, 222)` | — |
+
 ### Ile miejsca jest na danej wysokości
 
 Ekran jest okrągły — dostępna szerokość to `2 · √(130² − (y−130)²)`.
@@ -95,8 +134,12 @@ Na fr255 dostępne są wyłącznie: `FONT_XTINY`, `FONT_TINY`, `FONT_SMALL`, `FO
 `FONT_NUMBER_THAI_HOT`. **Fontów `FONT_AUX*` nie ma.**
 
 `FONT_LARGE` ma ok. 25 px — duże liczby muszą korzystać z rodziny `FONT_NUMBER_*`.
-**Nie zakładaj wysokości fontu**; zmierz `dc.getFontHeight(font)` i `dc.getTextWidthInPixels()`
-w symulatorze i dobierz wariant tak, aby tekst mieścił się w szerokości z tabeli powyżej.
+**Nie zakładaj wysokości fontu**; zmierz `dc.getFontHeight(font)` i `dc.getTextWidthInPixels()`.
+Nazwy fontów Garmina nie odzwierciedlają ich rozmiaru (`numberHot` to w firmware
+`NUMBER_FONT_BOLD_SMALL`), więc kolejność ustalaj pomiarem, nie nazwą.
+
+Font dobieraj **raz, pod najszerszą możliwą wartość**, a nie pod tę akurat wyświetlaną —
+inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na `10:00`.
 
 | Rola | Stała `Graphics` |
 |---|---|

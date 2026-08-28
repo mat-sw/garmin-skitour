@@ -1,3 +1,56 @@
 <strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
     <string id="AppName">Ski Tour</string>
+
+    <!-- Pasek trybu i tytuły ekranów wspólnych -->
+    <string id="ModeAscent">ASCENT</string>
+    <string id="ModeDescent">DESCENT</string>
+    <string id="TitleHr">TĘTNO</string>
+    <string id="TitleStatus">STAN WYPRAWY</string>
+
+    <!-- Ekran 1 — podstawowy -->
+    <string id="LblAscentTime">CZAS PODEJŚCIA</string>
+    <string id="LblDistance">DYSTANS</string>
+    <string id="LblPace">TEMPO</string>
+    <string id="LblAltShort">WYS</string>
+    <string id="LblHrShort">HR</string>
+
+    <!-- Ekran 2 — przewyższenie -->
+    <string id="LblSegmentGain">W TYM PODEJŚCIU</string>
+    <string id="LblTotalGain">OD STARTU</string>
+    <string id="LblTotalLoss">ZJAZD Σ</string>
+    <string id="LblAltitude">WYSOKOŚĆ</string>
+
+    <!-- Ekran 3 — prędkość -->
+    <string id="LblSpeed">PRĘDKOŚĆ</string>
+    <string id="LblAvgAscent">ŚR. PODEJŚCIA</string>
+    <string id="LblMax">MAX</string>
+    <string id="LblMoving">W RUCHU</string>
+
+    <!-- Ekran 4 — tętno -->
+    <string id="UnitBpm">bpm</string>
+    <string id="HrZoneCaption">STREFA 3 · TEMPO</string>
+    <string id="HrStats">ŚREDNIA 138 · MAX 161</string>
+
+    <!-- Ekran 5 — stan wyprawy -->
+    <string id="LblBattery">BATERIA</string>
+    <string id="LblSunset">DO ZMROKU</string>
+    <string id="StatusFooter">START 09:04 · CZAS 01:43</string>
+
+    <!--
+        Wartości zaślepkowe fazy 2. W fazie 3 i dalszych zastąpione danymi
+        z Activity.Info — patrz AGENTS.md §12.
+    -->
+    <string id="StubTime">23:41</string>
+    <string id="StubDistance">5.2</string>
+    <string id="StubPace">3.8</string>
+    <string id="StubAltitude">842</string>
+    <string id="StubHr">142</string>
+    <string id="StubSegmentGain">+624</string>
+    <string id="StubTotalGain">+1240</string>
+    <string id="StubTotalLoss">−480</string>
+    <string id="StubSpeed">3.8</string>
+    <string id="StubAvgAscent">3.4</string>
+    <string id="StubMax">5.1</string>
+    <string id="StubMoving">21:08</string>
+    <string id="StubSunset">4:12</string>
 </strings>

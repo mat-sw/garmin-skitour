@@ -1,30 +1,424 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
+import Toybox.System;
 import Toybox.WatchUi;
 
-//! Widok startowy — na razie sama nazwa aplikacji na czarnym tle.
+//! Silnik pięciu ekranów danych.
 //!
-//! Ekrany danych, pasek trybu i wskaźnik stron dochodzą w fazie 2. Współrzędne
-//! układu są opisane w docs/EKRANY.md §2a i nie należy ich wymyślać na nowo.
+//! Widok wyłącznie rysuje — nie liczy niczego poza formatowaniem (AGENTS.md §6).
+//! Wszystkie współrzędne pochodzą z Config, który odzwierciedla docs/EKRANY.md §2a.
+//!
+//! W fazie 2 wartości są zaślepkami z zasobów; zmiana trybu przyciskiem BACK
+//! przełącza wyłącznie wygląd paska. Prawdziwe dane wchodzą w fazie 3.
 class SkiTourView extends WatchUi.View {
 
-    private var _appName as String;
+    private var _page as Number = Config.PAGE_MAIN;
+    private var _mode as Config.Mode = Config.MODE_ASCENT;
+
+    // Fonty dobrane raz, w onLayout — patrz Config.SAMPLE_*.
+    private var _fontPrimary as FontType = Graphics.FONT_NUMBER_MILD;
+    private var _fontPair as FontType = Graphics.FONT_NUMBER_MILD;
+    private var _fontBig as FontType = Graphics.FONT_NUMBER_MILD;
+
+    // Teksty wczytane raz — onUpdate nie może alokować (AGENTS.md §9).
+    private var _modeAscent as String = "";
+    private var _modeDescent as String = "";
+    private var _titleHr as String = "";
+    private var _titleStatus as String = "";
+
+    private var _lblAscentTime as String = "";
+    private var _lblDistance as String = "";
+    private var _lblPace as String = "";
+    private var _lblAltShort as String = "";
+    private var _lblHrShort as String = "";
+    private var _lblSegmentGain as String = "";
+    private var _lblTotalGain as String = "";
+    private var _lblTotalLoss as String = "";
+    private var _lblAltitude as String = "";
+    private var _lblSpeed as String = "";
+    private var _lblAvgAscent as String = "";
+    private var _lblMax as String = "";
+    private var _lblMoving as String = "";
+    private var _unitBpm as String = "";
+    private var _hrZoneCaption as String = "";
+    private var _hrStats as String = "";
+    private var _lblBattery as String = "";
+    private var _lblSunset as String = "";
+    private var _statusFooter as String = "";
+
+    private var _stubTime as String = "";
+    private var _stubDistance as String = "";
+    private var _stubPace as String = "";
+    private var _stubAltitude as String = "";
+    private var _stubHr as String = "";
+    private var _stubSegmentGain as String = "";
+    private var _stubTotalGain as String = "";
+    private var _stubTotalLoss as String = "";
+    private var _stubSpeed as String = "";
+    private var _stubAvgAscent as String = "";
+    private var _stubMax as String = "";
+    private var _stubMoving as String = "";
+    private var _stubSunset as String = "";
 
     function initialize() {
         View.initialize();
-        // Zasób wczytujemy raz — nie w onUpdate(), które biegnie co sekundę.
-        _appName = WatchUi.loadResource(Rez.Strings.AppName) as String;
+        loadStrings();
+    }
+
+    //! Dobór fontów pod najszerszą możliwą wartość. Robimy to raz — rozmiar cyfr
+    //! nie może skakać w trakcie aktywności przy przejściu z 9:59 na 10:00.
+    function onLayout(dc as Dc) as Void {
+        _fontPrimary = pickNumberFont(dc, Config.SAMPLE_PRIMARY_LONG,
+            usableWidth(Config.PRIMARY_VALUE_Y));
+        _fontPair = pickNumberFont(dc, Config.SAMPLE_PAIR,
+            usableWidth(Config.PAIR_VALUE_Y) / 2 - 8);
+        _fontBig = pickNumberFont(dc, Config.SAMPLE_CLOCK,
+            usableWidth(Config.STATUS_TIME_Y));
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.setColor(Config.COLOR_VALUE, Config.COLOR_BG);
         dc.clear();
-        dc.drawText(
-            dc.getWidth() / 2,
-            dc.getHeight() / 2,
-            Graphics.FONT_MEDIUM,
-            _appName,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
-        );
+
+        switch (_page) {
+            case Config.PAGE_MAIN:      drawMain(dc);      break;
+            case Config.PAGE_ELEVATION: drawElevation(dc); break;
+            case Config.PAGE_SPEED:     drawSpeed(dc);     break;
+            case Config.PAGE_HR:        drawHeartRate(dc); break;
+            case Config.PAGE_STATUS:    drawStatus(dc);    break;
+        }
+
+        drawPageDots(dc);
+    }
+
+    // ---------------------------------------------------------------- nawigacja
+
+    function nextPage() as Void {
+        _page = (_page + 1) % Config.PAGE_COUNT;
+    }
+
+    function previousPage() as Void {
+        _page = (_page + Config.PAGE_COUNT - 1) % Config.PAGE_COUNT;
+    }
+
+    //! Faza 2: wyłącznie zmiana wyglądu. Lap i reset statystyk segmentu dochodzą
+    //! w fazach 5 i 6.
+    function toggleMode() as Void {
+        _mode = (_mode == Config.MODE_ASCENT) ? Config.MODE_DESCENT : Config.MODE_ASCENT;
+    }
+
+    // ------------------------------------------------------------------- ekrany
+
+    private function drawMain(dc as Dc) as Void {
+        drawClock(dc);
+        drawModeBanner(dc);
+        drawPrimary(dc, _lblAscentTime, _stubTime);
+        drawPair(dc, _lblDistance, _stubDistance, _lblPace, _stubPace);
+        drawMiniPair(dc, _lblAltShort, _stubAltitude, _lblHrShort, _stubHr);
+    }
+
+    private function drawElevation(dc as Dc) as Void {
+        drawClock(dc);
+        drawModeBanner(dc);
+        drawPrimary(dc, _lblSegmentGain, _stubSegmentGain);
+        drawPair(dc, _lblTotalGain, _stubTotalGain, _lblTotalLoss, _stubTotalLoss);
+        drawMiniSingle(dc, _lblAltitude, _stubAltitude);
+    }
+
+    private function drawSpeed(dc as Dc) as Void {
+        drawClock(dc);
+        drawModeBanner(dc);
+        drawPrimary(dc, _lblSpeed, _stubSpeed);
+        drawPair(dc, _lblAvgAscent, _stubAvgAscent, _lblMax, _stubMax);
+        drawMiniSingle(dc, _lblMoving, _stubMoving);
+    }
+
+    //! Ekran wspólny dla obu trybów — bez paska trybu i bez koloru trybu.
+    private function drawHeartRate(dc as Dc) as Void {
+        drawClock(dc);
+        drawPlainTitle(dc, _titleHr);
+
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.HR_VALUE_X, Config.HR_VALUE_Y, _fontPair, _stubHr,
+            Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.HR_UNIT_X, Config.HR_VALUE_Y, Graphics.FONT_XTINY, _unitBpm,
+            Graphics.TEXT_JUSTIFY_LEFT);
+
+        var zoneColors = [
+            Graphics.COLOR_LT_GRAY,
+            Graphics.COLOR_BLUE,
+            Graphics.COLOR_GREEN,
+            Graphics.COLOR_ORANGE,
+            Graphics.COLOR_RED
+        ];
+        for (var i = 0; i < zoneColors.size(); i++) {
+            var active = (i == Config.HR_ZONE_STUB);
+            dc.setColor(zoneColors[i] as Number, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(
+                Config.HR_ZONE_FIRST_X + i * Config.HR_ZONE_STEP,
+                active ? Config.HR_ZONE_ACTIVE_TOP : Config.HR_ZONE_IDLE_TOP,
+                Config.HR_ZONE_W,
+                active ? Config.HR_ZONE_ACTIVE_H : Config.HR_ZONE_IDLE_H);
+        }
+
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.HR_CAPTION_Y, Graphics.FONT_XTINY,
+            _hrZoneCaption, Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.HR_STATS_Y, Graphics.FONT_XTINY,
+            _hrStats, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Ekran wspólny dla obu trybów. Godzina i bateria są prawdziwe już w fazie 2 —
+    //! nie wymagają sesji aktywności.
+    private function drawStatus(dc as Dc) as Void {
+        drawPlainTitle(dc, _titleStatus);
+
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.STATUS_TIME_Y, _fontBig, formatClock(),
+            Graphics.TEXT_JUSTIFY_CENTER);
+
+        drawRule(dc, Config.STATUS_RULE_TOP_Y);
+        drawDivider(dc, Config.STATUS_DIVIDER_TOP_Y, Config.STATUS_DIVIDER_BOTTOM_Y);
+
+        var battery = System.getSystemStats().battery;
+        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.STATUS_LABEL_Y,
+            Config.STATUS_VALUE_Y, _lblBattery, battery.format("%d") + "%", _fontPair);
+        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.STATUS_LABEL_Y,
+            Config.STATUS_VALUE_Y, _lblSunset, _stubSunset, _fontPair);
+
+        drawRule(dc, Config.STATUS_RULE_BOTTOM_Y);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.STATUS_FOOTER_Y, Graphics.FONT_XTINY,
+            _statusFooter, Graphics.TEXT_JUSTIFY_CENTER);
+
+        drawBatteryBar(dc, battery);
+    }
+
+    // --------------------------------------------------------- elementy układu
+
+    private function drawClock(dc as Dc) as Void {
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.CLOCK_Y, Graphics.FONT_XTINY, formatClock(),
+            Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Pasek trybu: kolor, słowo i strzałka. Trzy nośniki tej samej informacji —
+    //! sam kolor nie wystarczy na MIP w słońcu i w goglach (docs/EKRANY.md §2).
+    private function drawModeBanner(dc as Dc) as Void {
+        var ascent = (_mode == Config.MODE_ASCENT);
+        var color = ascent ? Config.COLOR_ASCENT : Config.COLOR_DESCENT;
+        var label = ascent ? _modeAscent : _modeDescent;
+
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, Config.BANNER_TOP, dc.getWidth(), Config.BANNER_H);
+
+        // Strzałka i słowo tworzą jedną grupę wyśrodkowaną na tarczy — pozycje
+        // liczone z szerokości tekstu, żeby zmiana fontu nie rozjechała układu.
+        dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
+        var textW = dc.getTextWidthInPixels(label, Graphics.FONT_MEDIUM);
+        var groupW = Config.ARROW_W + Config.ARROW_GAP + textW;
+        var arrowX = Config.CENTER_X - groupW / 2;
+        drawArrow(dc, arrowX, Config.BANNER_TEXT_Y, ascent);
+        drawAt(dc, arrowX + Config.ARROW_W + Config.ARROW_GAP + textW / 2,
+            Config.BANNER_TEXT_Y, Graphics.FONT_MEDIUM, label,
+            Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Tytuł ekranów wspólnych — ten sam slot co pasek trybu, ale bez koloru.
+    private function drawPlainTitle(dc as Dc, title as String) as Void {
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.BANNER_TEXT_Y, Graphics.FONT_SMALL, title,
+            Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Strzałka rysowana wielokątem, nie znakiem Unicode — glify strzałek nie są
+    //! gwarantowane w foncie systemowym, trójkąt jest.
+    private function drawArrow(dc as Dc, x as Number, baselineY as Number,
+                               up as Boolean) as Void {
+        var top = baselineY - Config.ARROW_TOP_OFFSET;
+        var bottom = baselineY - Config.ARROW_BOTTOM_OFFSET;
+        var w = Config.ARROW_W;
+        var pts = up
+            ? [[x, bottom], [x + w, bottom], [x + w / 2, top]]
+            : [[x, top], [x + w, top], [x + w / 2, bottom]];
+        dc.fillPolygon(pts as Array<Point2D>);
+    }
+
+    private function drawPrimary(dc as Dc, label as String, value as String) as Void {
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.PRIMARY_LABEL_Y, Graphics.FONT_XTINY, label,
+            Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.PRIMARY_VALUE_Y, _fontPrimary, value,
+            Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function drawPair(dc as Dc, leftLabel as String, leftValue as String,
+                              rightLabel as String, rightValue as String) as Void {
+        drawRule(dc, Config.RULE_TOP_Y);
+        drawDivider(dc, Config.DIVIDER_TOP_Y, Config.DIVIDER_BOTTOM_Y);
+        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PAIR_LABEL_Y, Config.PAIR_VALUE_Y,
+            leftLabel, leftValue, _fontPair);
+        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PAIR_LABEL_Y, Config.PAIR_VALUE_Y,
+            rightLabel, rightValue, _fontPair);
+        drawRule(dc, Config.RULE_BOTTOM_Y);
+    }
+
+    private function drawMiniPair(dc as Dc, leftLabel as String, leftValue as String,
+                                  rightLabel as String, rightValue as String) as Void {
+        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.MINI_LABEL_Y, Config.MINI_VALUE_Y,
+            leftLabel, leftValue, Graphics.FONT_TINY);
+        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.MINI_LABEL_Y, Config.MINI_VALUE_Y,
+            rightLabel, rightValue, Graphics.FONT_TINY);
+    }
+
+    private function drawMiniSingle(dc as Dc, label as String, value as String) as Void {
+        drawLabelValue(dc, Config.CENTER_X, Config.MINI_LABEL_Y, Config.MINI_VALUE_Y,
+            label, value, Graphics.FONT_TINY);
+    }
+
+    private function drawLabelValue(dc as Dc, x as Number, labelY as Number,
+                                    valueY as Number, label as String, value as String,
+                                    valueFont as FontType) as Void {
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, x, labelY, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, x, valueY, valueFont, value, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function drawRule(dc as Dc, y as Number) as Void {
+        dc.setColor(Config.COLOR_RULE, Graphics.COLOR_TRANSPARENT);
+        var half = halfChord(y);
+        dc.drawLine(Config.CENTER_X - half, y, Config.CENTER_X + half, y);
+    }
+
+    private function drawDivider(dc as Dc, topY as Number, bottomY as Number) as Void {
+        dc.setColor(Config.COLOR_RULE, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(Config.CENTER_X, topY, Config.CENTER_X, bottomY);
+    }
+
+    private function drawPageDots(dc as Dc) as Void {
+        for (var i = 0; i < Config.PAGE_COUNT; i++) {
+            var active = (i == _page);
+            dc.setColor(active ? Config.COLOR_VALUE : Config.COLOR_RULE,
+                Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(Config.DOTS_X, Config.DOTS_FIRST_Y + i * Config.DOTS_STEP,
+                active ? Config.DOT_R_ACTIVE : Config.DOT_R_IDLE);
+        }
+    }
+
+    private function drawBatteryBar(dc as Dc, battery as Float) as Void {
+        dc.setColor(Config.COLOR_RULE, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(Config.BATTERY_BAR_X, Config.BATTERY_BAR_Y,
+            Config.BATTERY_BAR_W, Config.BATTERY_BAR_H);
+        var innerW = ((Config.BATTERY_BAR_W - 4) * battery / 100.0).toNumber();
+        dc.setColor(Config.COLOR_BATTERY, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(Config.BATTERY_BAR_X + 2, Config.BATTERY_BAR_Y + 2,
+            innerW, Config.BATTERY_BAR_H - 4);
+    }
+
+    // -------------------------------------------------------------- narzędzia
+
+    //! drawText pozycjonuje po górnej krawędzi, a siatka w docs/EKRANY.md §2a
+    //! operuje liniami bazowymi. Ta różnica to wysokość ascentu fontu.
+    private function drawAt(dc as Dc, x as Number, baselineY as Number, font as FontType,
+                            text as String, justify as Number) as Void {
+        dc.drawText(x, baselineY - Graphics.getFontAscent(font), font, text, justify);
+    }
+
+    //! Połowa cięciwy okręgu na danej wysokości — ekran jest okrągły, więc
+    //! dostępna szerokość zależy od y.
+    private function halfChord(y as Number) as Number {
+        var dy = y - Config.CENTER_Y;
+        var squared = Config.RADIUS * Config.RADIUS - dy * dy;
+        if (squared <= 0) {
+            return 0;
+        }
+        return Math.sqrt(squared).toNumber();
+    }
+
+    private function usableWidth(y as Number) as Number {
+        var w = 2 * halfChord(y) - Config.EDGE_MARGIN;
+        return (w > 0) ? w : 0;
+    }
+
+    //! Największy font numeryczny, w którym tekst wzorcowy mieści się w zadanej
+    //! szerokości. Kolejność ustalana pomiarem, nie nazwą — nazwy fontów Garmina
+    //! nie odzwierciedlają ich rozmiaru.
+    private function pickNumberFont(dc as Dc, sample as String,
+                                    maxWidth as Number) as FontType {
+        var fonts = [
+            Graphics.FONT_NUMBER_THAI_HOT,
+            Graphics.FONT_NUMBER_HOT,
+            Graphics.FONT_NUMBER_MEDIUM,
+            Graphics.FONT_NUMBER_MILD
+        ];
+        for (var i = 0; i < fonts.size(); i++) {
+            for (var j = i + 1; j < fonts.size(); j++) {
+                if (dc.getFontHeight(fonts[j]) > dc.getFontHeight(fonts[i])) {
+                    var tmp = fonts[i];
+                    fonts[i] = fonts[j];
+                    fonts[j] = tmp;
+                }
+            }
+        }
+        for (var i = 0; i < fonts.size(); i++) {
+            if (dc.getTextWidthInPixels(sample, fonts[i]) <= maxWidth) {
+                return fonts[i];
+            }
+        }
+        return fonts[fonts.size() - 1];
+    }
+
+    private function formatClock() as String {
+        var now = System.getClockTime();
+        return now.hour.format("%02d") + ":" + now.min.format("%02d");
+    }
+
+    private function loadStrings() as Void {
+        _modeAscent = WatchUi.loadResource(Rez.Strings.ModeAscent) as String;
+        _modeDescent = WatchUi.loadResource(Rez.Strings.ModeDescent) as String;
+        _titleHr = WatchUi.loadResource(Rez.Strings.TitleHr) as String;
+        _titleStatus = WatchUi.loadResource(Rez.Strings.TitleStatus) as String;
+
+        _lblAscentTime = WatchUi.loadResource(Rez.Strings.LblAscentTime) as String;
+        _lblDistance = WatchUi.loadResource(Rez.Strings.LblDistance) as String;
+        _lblPace = WatchUi.loadResource(Rez.Strings.LblPace) as String;
+        _lblAltShort = WatchUi.loadResource(Rez.Strings.LblAltShort) as String;
+        _lblHrShort = WatchUi.loadResource(Rez.Strings.LblHrShort) as String;
+        _lblSegmentGain = WatchUi.loadResource(Rez.Strings.LblSegmentGain) as String;
+        _lblTotalGain = WatchUi.loadResource(Rez.Strings.LblTotalGain) as String;
+        _lblTotalLoss = WatchUi.loadResource(Rez.Strings.LblTotalLoss) as String;
+        _lblAltitude = WatchUi.loadResource(Rez.Strings.LblAltitude) as String;
+        _lblSpeed = WatchUi.loadResource(Rez.Strings.LblSpeed) as String;
+        _lblAvgAscent = WatchUi.loadResource(Rez.Strings.LblAvgAscent) as String;
+        _lblMax = WatchUi.loadResource(Rez.Strings.LblMax) as String;
+        _lblMoving = WatchUi.loadResource(Rez.Strings.LblMoving) as String;
+        _unitBpm = WatchUi.loadResource(Rez.Strings.UnitBpm) as String;
+        _hrZoneCaption = WatchUi.loadResource(Rez.Strings.HrZoneCaption) as String;
+        _hrStats = WatchUi.loadResource(Rez.Strings.HrStats) as String;
+        _lblBattery = WatchUi.loadResource(Rez.Strings.LblBattery) as String;
+        _lblSunset = WatchUi.loadResource(Rez.Strings.LblSunset) as String;
+        _statusFooter = WatchUi.loadResource(Rez.Strings.StatusFooter) as String;
+
+        _stubTime = WatchUi.loadResource(Rez.Strings.StubTime) as String;
+        _stubDistance = WatchUi.loadResource(Rez.Strings.StubDistance) as String;
+        _stubPace = WatchUi.loadResource(Rez.Strings.StubPace) as String;
+        _stubAltitude = WatchUi.loadResource(Rez.Strings.StubAltitude) as String;
+        _stubHr = WatchUi.loadResource(Rez.Strings.StubHr) as String;
+        _stubSegmentGain = WatchUi.loadResource(Rez.Strings.StubSegmentGain) as String;
+        _stubTotalGain = WatchUi.loadResource(Rez.Strings.StubTotalGain) as String;
+        _stubTotalLoss = WatchUi.loadResource(Rez.Strings.StubTotalLoss) as String;
+        _stubSpeed = WatchUi.loadResource(Rez.Strings.StubSpeed) as String;
+        _stubAvgAscent = WatchUi.loadResource(Rez.Strings.StubAvgAscent) as String;
+        _stubMax = WatchUi.loadResource(Rez.Strings.StubMax) as String;
+        _stubMoving = WatchUi.loadResource(Rez.Strings.StubMoving) as String;
+        _stubSunset = WatchUi.loadResource(Rez.Strings.StubSunset) as String;
     }
 }
