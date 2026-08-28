@@ -85,6 +85,53 @@ module Config {
     const BATTERY_BAR_W = 128;
     const BATTERY_BAR_H = 10;
 
+    // --- ekran IDLE ---
+    const SPLASH_TITLE_Y = 52;
+    const SPLASH_RULE_Y = 66;
+    const SPLASH_RULE_X1 = 72;
+    const SPLASH_RULE_X2 = 188;
+    const SPLASH_INFO_Y = 164;
+
+    // --- wskaźnik jakości GPS (4 słupki o wspólnej podstawie) ---
+    const GPS_BAR_FIRST_X = 104;
+    const GPS_BAR_STEP = 13;
+    const GPS_BAR_W = 9;
+    const GPS_BAR_BOTTOM = 122;
+    const GPS_BAR_MIN_H = 10;
+    const GPS_BAR_GROW = 9;
+    const GPS_BAR_COUNT = 4;
+    const GPS_STATUS_Y = 138;
+
+    // --- ekran STARTING ---
+    const STARTING_TITLE_Y = 50;
+    const STARTING_COUNTER_Y = 166;
+
+    // --- przycisk akcji na ekranach IDLE / STARTING ---
+    const ACTION_X = 52;
+    const ACTION_TOP = 184;
+    const ACTION_W = 156;
+    const ACTION_H = 34;
+    const HINT_Y = 240;
+
+    // --- ekran FINISHED ---
+    const FINISH_TITLE_Y = 44;
+    const FINISH_SUMMARY_Y = 68;
+    const FINISH_ITEM_X = 46;
+    const FINISH_ITEM_W = 168;
+    const FINISH_ITEM_H = 36;
+    const FINISH_SAVE_TOP = 86;
+    const FINISH_RESUME_TOP = 130;
+    const FINISH_SEPARATOR_Y = 182;
+    const FINISH_DISCARD_X = 56;
+    const FINISH_DISCARD_TOP = 196;
+    const FINISH_DISCARD_W = 148;
+    const FINISH_DISCARD_H = 34;
+
+    const MENU_SAVE = 0;
+    const MENU_RESUME = 1;
+    const MENU_DISCARD = 2;
+    const MENU_ITEM_COUNT = 3;
+
     // --- strony ---
     const PAGE_COUNT = 5;
     const PAGE_MAIN = 0;
@@ -102,6 +149,9 @@ module Config {
     const COLOR_DESCENT = Graphics.COLOR_BLUE;
     const COLOR_ON_BANNER = Graphics.COLOR_BLACK;
     const COLOR_BATTERY = Graphics.COLOR_GREEN;
+    const COLOR_OK = Graphics.COLOR_GREEN;
+    const COLOR_WARN = Graphics.COLOR_ORANGE;
+    const COLOR_DANGER = Graphics.COLOR_RED;
 
     //! Teksty wzorcowe do doboru fontu. Font dobieramy raz, pod **najszerszą możliwą**
     //! wartość, a nie pod tę akurat wyświetlaną — inaczej rozmiar skakałby w trakcie

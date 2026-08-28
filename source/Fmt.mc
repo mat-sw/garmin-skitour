@@ -1,0 +1,79 @@
+import Toybox.Lang;
+
+//! Formatowanie wartości do postaci pokazywanej na ekranie.
+//!
+//! Wewnątrz aplikacji trzymamy jednostki SI (metry, m/s, milisekundy) i przeliczamy
+//! dopiero tutaj, przy rysowaniu. Każde pole Activity.Info może być null, więc każda
+//! funkcja przyjmuje null i zwraca PLACEHOLDER — widok nie musi tego sprawdzać.
+module Fmt {
+
+    //! Pokazywane zamiast wartości, której urządzenie jeszcze nie zna.
+    const PLACEHOLDER = "--";
+
+    const MS_PER_SECOND = 1000;
+    const SECONDS_PER_MINUTE = 60;
+    const SECONDS_PER_HOUR = 3600;
+    const METERS_PER_KM = 1000.0;
+    const MPS_TO_KMH = 3.6;
+
+    //! Czas trwania: "mm:ss" poniżej godziny, "h:mm:ss" powyżej.
+    function duration(milliseconds as Number?) as String {
+        if (milliseconds == null) {
+            return PLACEHOLDER;
+        }
+        var total = milliseconds / MS_PER_SECOND;
+        var hours = total / SECONDS_PER_HOUR;
+        var minutes = (total % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE;
+        var seconds = total % SECONDS_PER_MINUTE;
+        if (hours > 0) {
+            return hours.format("%d") + ":" + minutes.format("%02d")
+                + ":" + seconds.format("%02d");
+        }
+        return minutes.format("%02d") + ":" + seconds.format("%02d");
+    }
+
+    //! Dystans w metrach na kilometry z jednym miejscem po przecinku.
+    function km(meters as Float?) as String {
+        if (meters == null) {
+            return PLACEHOLDER;
+        }
+        return (meters / METERS_PER_KM).format("%.1f");
+    }
+
+    //! Prędkość w m/s na km/h z jednym miejscem po przecinku.
+    function kmh(metersPerSecond as Float?) as String {
+        if (metersPerSecond == null) {
+            return PLACEHOLDER;
+        }
+        return (metersPerSecond * MPS_TO_KMH).format("%.1f");
+    }
+
+    //! Wysokość albo przewyższenie, pełne metry.
+    function meters(value as Numeric?) as String {
+        if (value == null) {
+            return PLACEHOLDER;
+        }
+        return value.format("%d");
+    }
+
+    //! Przewyższenie ze znakiem. Używamy dywisu, nie minusa typograficznego —
+    //! U+2212 nie ma glifu w foncie fr255 (docs/EKRANY.md).
+    function signedMeters(value as Numeric?) as String {
+        if (value == null) {
+            return PLACEHOLDER;
+        }
+        var rounded = value.toNumber();
+        return (rounded > 0) ? "+" + rounded.format("%d") : rounded.format("%d");
+    }
+
+    function integer(value as Number?) as String {
+        if (value == null) {
+            return PLACEHOLDER;
+        }
+        return value.format("%d");
+    }
+
+    function seconds(value as Number) as String {
+        return value.format("%d") + " s";
+    }
+}

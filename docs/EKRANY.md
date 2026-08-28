@@ -210,13 +210,25 @@ jest tu ważniejsza niż konsekwencja kolorystyczna.
 
 ## 5. Stany poza nagrywaniem
 
+Słupki jakości GPS: cztery prostokąty o wspólnej podstawie `y=122`,
+`x = 104 + i·13`, szerokość 9, wysokość `10 + i·9`. Wypełnionych jest tyle, ile wynosi
+`Position.Quality` (0–4). Kolor: zielony od `QUALITY_USABLE`, pomarańczowy od
+`QUALITY_LAST_KNOWN`, czerwony przy braku sygnału.
+
+W menu `FINISHED` zaznaczona pozycja jest **wypełniona**, pozostałe mają sam obrys —
+na ekranie obsługiwanym przyciskami zaznaczenie musi być widoczne z odległości.
+
 | Stan | Treść ekranu |
 |---|---|
 | `IDLE` | tytuł `SKI TOUR`, słupki jakości GPS, status, wysokość i bateria, przycisk `▶ START`, podpowiedź `BACK — wyjście` |
-| `STARTING` | `SZUKAM GPS`, słupki jakości, licznik czasu i liczba satelitów, opcja `START MIMO TO`, `BACK — anuluj` |
+| `STARTING` | `SZUKAM GPS`, słupki jakości, licznik sekund, opcja `START MIMO TO`, `BACK — anuluj` |
 | `PAUSED` | pasek `⏸ PAUZA`, wartości **zamrożone, ale widoczne i przygaszone**, na dole warunek wznowienia: `> 4.0 km/h` |
 | `FINISHED` | `ZAKOŃCZYĆ?` + bilans, przyciski `ZAPISZ` (wypełniony), `WZNÓW` (obrys), za kreską `ODRZUĆ` (czerwony obrys) |
 | Podsumowanie | `ZAPISANO`, czas całkowity, `↑ n podejść / +X m`, `↓ n zjazdów / −Y m`, dystans i max, liczba lapów w FIT |
+
+Liczby satelitów **nie da się pokazać** — `Position.Info` udostępnia wyłącznie
+`accuracy`, `altitude`, `heading`, `position`, `speed` i `when`. Zamiast niej jest
+licznik sekund oczekiwania.
 
 `STARTING` **nie blokuje startu** — pokazuje jakość fixa i pozwala ruszyć na własną
 odpowiedzialność. Zablokowany start przy słabym sygnale w kotle to gwarantowana frustracja.

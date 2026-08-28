@@ -1,0 +1,44 @@
+import Toybox.Lang;
+
+//! Stany aplikacji. PAUSED dochodzi w fazie 7, tryby ASCENT/DESCENT w fazie 5.
+enum StateId {
+    STATE_IDLE,
+    STATE_STARTING,
+    STATE_RECORDING,
+    STATE_FINISHED
+}
+
+//! Maszyna stanów: bieżący stan i tryb aktywności.
+//!
+//! Klasa celowo nie zna ani sesji, ani GPS — trzyma wyłącznie „gdzie jesteśmy”.
+//! Skutki uboczne przejść realizuje ActivityManager.
+class ActivityState {
+
+    private var _state as StateId = STATE_IDLE;
+    private var _mode as Config.Mode = Config.MODE_ASCENT;
+
+    function initialize() {
+    }
+
+    function get() as StateId {
+        return _state;
+    }
+
+    function set(state as StateId) as Void {
+        _state = state;
+    }
+
+    function isRecording() as Boolean {
+        return _state == STATE_RECORDING;
+    }
+
+    function getMode() as Config.Mode {
+        return _mode;
+    }
+
+    //! Zmiana trybu nie dotyka stanu — nie kończy aktywności i nie wyłącza GPS
+    //! (AGENTS.md §7, niezmiennik 1).
+    function toggleMode() as Void {
+        _mode = (_mode == Config.MODE_ASCENT) ? Config.MODE_DESCENT : Config.MODE_ASCENT;
+    }
+}

@@ -36,21 +36,29 @@
     <string id="LblSunset">DO ZMROKU</string>
     <string id="StatusFooter">START 09:04 · CZAS 01:43</string>
 
+    <!-- Ekrany startu i zakończenia -->
+    <string id="TitleAcquiring">SZUKAM GPS</string>
+    <string id="ActionStart">START</string>
+    <string id="ActionStartAnyway">START MIMO TO</string>
+    <string id="HintExit">BACK - wyjście</string>
+    <string id="HintCancel">BACK - anuluj</string>
+    <string id="GpsReady">GPS GOTOWY</string>
+    <string id="GpsUsable">GPS OK</string>
+    <string id="GpsPoor">SŁABY SYGNAŁ</string>
+    <string id="GpsLastKnown">OSTATNIA POZYCJA</string>
+    <string id="GpsNone">BRAK SYGNAŁU</string>
+
+    <string id="FinishTitle">ZAKOŃCZYĆ?</string>
+    <string id="MenuSave">ZAPISZ</string>
+    <string id="MenuResume">WZNÓW</string>
+    <string id="MenuDiscard">ODRZUĆ</string>
+
     <!--
-        Wartości zaślepkowe fazy 2. W fazie 3 i dalszych zastąpione danymi
-        z Activity.Info — patrz AGENTS.md §12.
+        Wartości zaślepkowe. Przewyższenia wchodzą w fazie 4, zachód słońca
+        w fazie 9 — patrz AGENTS.md §12.
     -->
-    <string id="StubTime">23:41</string>
-    <string id="StubDistance">5.2</string>
-    <string id="StubPace">3.8</string>
-    <string id="StubAltitude">842</string>
-    <string id="StubHr">142</string>
     <string id="StubSegmentGain">+624</string>
     <string id="StubTotalGain">+1240</string>
     <string id="StubTotalLoss">-480</string>
-    <string id="StubSpeed">3.8</string>
-    <string id="StubAvgAscent">3.4</string>
-    <string id="StubMax">5.1</string>
-    <string id="StubMoving">21:08</string>
     <string id="StubSunset">4:12</string>
 </strings>

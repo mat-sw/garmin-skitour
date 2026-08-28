@@ -3,10 +3,9 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 //! Punkt wejścia aplikacji Ski Tour.
-//!
-//! Cykl życia aktywności (sesja, GPS, maszyna stanów) trafi tu w fazie 3 —
-//! patrz AGENTS.md §12.
 class SkiTourApp extends Application.AppBase {
+
+    private var _manager as ActivityManager?;
 
     function initialize() {
         AppBase.initialize();
@@ -14,7 +13,17 @@ class SkiTourApp extends Application.AppBase {
 
     //! Widok startowy wraz z obsługą przycisków.
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        var view = new SkiTourView();
-        return [ view, new SkiTourDelegate(view) ];
+        var manager = new ActivityManager();
+        _manager = manager;
+        var view = new SkiTourView(manager);
+        return [ view, new SkiTourDelegate(manager, view) ];
+    }
+
+    //! Zwolnienie timera i GPS przy wyjściu — inaczej odbiornik zostałby włączony.
+    function onStop(state as Dictionary?) as Void {
+        var manager = _manager;
+        if (manager != null) {
+            manager.shutdown();
+        }
     }
 }

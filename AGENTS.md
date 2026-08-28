@@ -140,6 +140,7 @@ source/
   ActivityState.mc     # maszyna stanów + tryb ASCENT/DESCENT
   AutoPauseManager.mc  # histereza auto-pauzy
   StatsManager.mc      # statystyki total / ascent / descent
+  Fmt.mc               # formatowanie wartości do postaci ekranowej
   Config.mc            # WSZYSTKIE stałe strojeniowe
 resources/
 docs/
@@ -154,6 +155,10 @@ Reguły:
 - **Nie mnóż klas.** Jeśli nowa klasa nie usuwa duplikacji ani nie izoluje API — nie twórz jej.
 - `ActivityManager` to jedyny moduł wołający `Toybox.ActivityRecording`. Reszta kodu go nie zna.
 - `View` **nie liczy** — tylko czyta gotowe wartości ze `StatsManager` i rysuje.
+- Wewnątrz aplikacji obowiązują jednostki SI (metry, m/s, milisekundy). Przeliczenie
+  na kilometry i km/h następuje wyłącznie w `Fmt`, przy rysowaniu.
+- Każde pole `Activity.Info` może być `null`. Obsługą zajmuje się `Fmt` — zwraca `--`.
+  Widok nie ma prawa sprawdzać `null` samodzielnie.
 - Najpierw działające MVP, refaktor dopiero potem (sekcja 13 spec).
 
 ## 7. Maszyna stanów — kontrakt
