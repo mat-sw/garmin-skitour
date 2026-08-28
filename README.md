@@ -84,6 +84,9 @@ cp .env.example .env.local
 ./tools/sim.sh                # symulator + wgranie aplikacji
 ```
 
+`sim.sh` po wgraniu aplikacji **zostaje podpięty** do symulatora i strumieniuje wyjście
+`System.println` — to nie jest zawieszenie. Przerwij `Ctrl+C`, gdy skończysz.
+
 W symulatorze przydatne: *Simulation → Activity Data* (podanie prędkości/wysokości)
 oraz *Simulation → GPS* (wymuszenie fixa).
 

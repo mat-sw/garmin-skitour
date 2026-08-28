@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <!--
+        Ski Tour — Device App dla Garmin Forerunner 255.
+
+        Produkty: wyłącznie warianty 260 × 260 (round-260x260). fr255s i fr255sm
+        mają 218 × 218 i wymagałyby osobnego zestawu współrzędnych układu —
+        patrz AGENTS.md §3 i §14.
+
+        minApiLevel = 5.2.0 — dokładnie poziom API Forerunnera 255. Wyżej się nie da,
+        niżej nie ma powodu schodzić, dopóki celujemy tylko w to urządzenie.
+    -->
+    <iq:application id="702086c1-c45d-46b2-8ab9-3fd9f06af40c"
+                    type="watch-app"
+                    name="@Strings.AppName"
+                    entry="SkiTourApp"
+                    launcherIcon="@Drawables.LauncherIcon"
+                    minApiLevel="5.2.0">
+        <iq:products>
+            <iq:product id="fr255"/>
+            <iq:product id="fr255m"/>
+        </iq:products>
+        <!--
+            Positioning — Toybox.Position (faza 3).
+            Fit        — Toybox.ActivityRecording (faza 3); dokumentacja modułu
+                         podaje wprost „Requires Permission: Fit".
+            Oba dodane już teraz, żeby nie wracać do manifestu.
+        -->
+        <iq:permissions>
+            <iq:uses-permission id="Positioning"/>
+            <iq:uses-permission id="Fit"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>

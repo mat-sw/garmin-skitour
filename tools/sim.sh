@@ -1,13 +1,24 @@
 #!/usr/bin/env bash
-# Uruchamia symulator (jeśli nie działa) i wgrywa do niego zbudowaną aplikację.
+# Uruchamia symulator Connect IQ (jeśli nie działa) i wgrywa do niego aplikację.
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
 [[ -f "$REPO_ROOT/bin/SkiTour.prg" ]] || "$REPO_ROOT/tools/build.sh"
 
-pgrep -f "ConnectIQ.app|simulator" >/dev/null 2>&1 || {
+# Wykrywanie po pełnej ścieżce binarki SDK — nazwa "simulator" sama w sobie
+# występuje w wierszach poleceń zupełnie niezwiązanych programów.
+SIM_BIN="$CIQ_SDK_HOME/bin/ConnectIQ.app/Contents/MacOS/simulator"
+[[ -x "$SIM_BIN" ]] || SIM_BIN="$CIQ_SDK_HOME/bin/simulator"
+
+if ! pgrep -f "$SIM_BIN" >/dev/null 2>&1; then
   echo "Uruchamiam symulator…"
   "$CIQ_SDK_HOME/bin/connectiq" >/dev/null 2>&1 &
-  sleep 4
-}
+  for _ in $(seq 1 30); do
+    pgrep -f "$SIM_BIN" >/dev/null 2>&1 && break
+    sleep 1
+  done
+  sleep 3   # symulator potrzebuje chwili na otwarcie portu sterującego
+fi
 
+# monkeydo pozostaje podpięty do symulatora i strumieniuje wyjście System.println.
+# To nie jest zawieszenie — przerwij Ctrl+C, gdy skończysz.
 "$CIQ_SDK_HOME/bin/monkeydo" "$REPO_ROOT/bin/SkiTour.prg" "$CIQ_DEVICE"
