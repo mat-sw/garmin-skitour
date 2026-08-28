@@ -47,7 +47,10 @@ Odczytane z `Devices/fr255/{compiler,simulator}.json` w SDK — nie z pamięci.
   więc `Activity.Info.altitude`, `totalAscent` i `totalDescent` są barometryczne, nie GPS-owe.
 - **GNSS:** GPS L1/L5, GALILEO L1/L5, GLONASS, BEIDOU L1/L5, **SatIQ**.
 - **Fonty systemowe:** `xtiny, tiny, small, medium, large` oraz numeryczne
-  `numberMild, numberMedium, numberHot, numberThaiHot`.
+  `numberMild, numberMedium, numberHot, numberThaiHot`. Fontów `FONT_AUX*` **nie ma**.
+- **Glify:** polskie znaki diakrytyczne i `Σ` renderują się poprawnie, ale minus
+  typograficzny `−` (U+2212) daje **pusty prostokąt**. Do wartości ujemnych używaj
+  dywizu `-`. Pełna lista sprawdzonych znaków: `docs/EKRANY.md`.
 
 ### Przyciski — zachowanie potwierdzone na fizycznym zegarku
 

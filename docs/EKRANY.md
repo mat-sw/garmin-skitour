@@ -73,6 +73,24 @@ Wszystkie `y` to **linie bazowe tekstu**, nie górne krawędzie.
 | Para drobna — wartości | `x=88` i `x=174`, `y=234` | `FONT_TINY` | biały |
 | Kropki stron | `x=248`, `y = 104, 117, 130, 143, 156` | r=3 aktywna, r=2 nieaktywna | biały / szary |
 
+### Glify — co font systemowy fr255 faktycznie ma
+
+Sprawdzone na urządzeniu w symulatorze, nie wywnioskowane z dokumentacji:
+
+| Znak | Kod | Wynik |
+|---|---|---|
+| `Ę` `Ć` `Ś` i pozostałe polskie | Latin Extended-A | **renderują się** |
+| `Σ` | U+03A3 | **renderuje się** |
+| `−` minus typograficzny | U+2212 | **pusty prostokąt — nie używać** |
+| `-` dywiz | U+002D | renderuje się, to jest znak do wartości ujemnych |
+| `·` | U+00B7 | niepotwierdzone |
+
+Wniosek ogólny: font ma szerokie pokrycie alfabetów, ale **nie ma symboli
+matematycznych** z bloku U+2200–U+22FF. Znaki spoza ASCII sprawdzaj w symulatorze,
+zanim wejdą do `strings.xml`.
+
+Strzałki `↑` `↓` nie są używane w ogóle — rysujemy je wielokątem, patrz niżej.
+
 ### Slot nagłówka
 
 Pas `y = 30..64` ma dwa warianty, zależnie od ekranu:

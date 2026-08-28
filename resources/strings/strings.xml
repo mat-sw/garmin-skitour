@@ -47,7 +47,7 @@
     <string id="StubHr">142</string>
     <string id="StubSegmentGain">+624</string>
     <string id="StubTotalGain">+1240</string>
-    <string id="StubTotalLoss">−480</string>
+    <string id="StubTotalLoss">-480</string>
     <string id="StubSpeed">3.8</string>
     <string id="StubAvgAscent">3.4</string>
     <string id="StubMax">5.1</string>
