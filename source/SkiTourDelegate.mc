@@ -85,7 +85,8 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
                 _manager.cancelAcquiring();
                 break;
             case STATE_RECORDING:
-                _view.toggleMode();
+                _manager.changeMode();
+                _view.showModeToast();
                 break;
             case STATE_FINISHED:
                 _manager.resumeRecording();

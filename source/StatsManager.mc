@@ -19,6 +19,10 @@ class StatsManager {
     private var _segStartAscent as Number = 0;
     private var _segStartDescent as Number = 0;
 
+    // Prędkość maksymalna segmentu. Firmware podaje maksimum całej aktywności,
+    // o naszym podziale na podejścia i zjazdy nie wie — to musimy śledzić sami.
+    private var _segMaxSpeed as Float = 0.0;
+
     function initialize() {
         _info = null;
     }
@@ -26,6 +30,11 @@ class StatsManager {
     //! Jedyne miejsce wołające getActivityInfo(). Wywoływane z timera co sekundę.
     function update() as Void {
         _info = Activity.getActivityInfo();
+
+        var speed = getCurrentSpeed();
+        if (speed != null && speed > _segMaxSpeed) {
+            _segMaxSpeed = speed;
+        }
     }
 
     function getTimerTime() as Number? {
@@ -94,6 +103,14 @@ class StatsManager {
         _segStartDistance = orZeroFloat(getDistance());
         _segStartAscent = orZero(getTotalAscent());
         _segStartDescent = orZero(getTotalDescent());
+
+        // Bezwarunkowo, niezależnie od kierunku zmiany trybu — MAX ma pokazywać
+        // rekord tego segmentu, nie całego dnia (AGENTS.md §7, niezmiennik 4).
+        _segMaxSpeed = 0.0;
+    }
+
+    function getSegmentMaxSpeed() as Float {
+        return _segMaxSpeed;
     }
 
     function getSegmentTime() as Number? {

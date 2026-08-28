@@ -85,6 +85,17 @@ module Config {
     const BATTERY_BAR_W = 128;
     const BATTERY_BAR_H = 10;
 
+    // --- komunikat zmiany trybu (pełny ekran, ~2 s) ---
+    const TOAST_MS = 2000;
+    const TOAST_ARROW_TOP = 52;
+    const TOAST_ARROW_W = 44;
+    const TOAST_ARROW_H = 40;
+    const TOAST_WORD_Y = 130;
+    const TOAST_RULE_Y = 150;
+    const TOAST_RULE_HALF = 58;
+    const TOAST_SEGMENT_Y = 178;
+    const TOAST_NOTE_Y = 206;
+
     // --- ekran IDLE ---
     const SPLASH_TITLE_Y = 52;
     const SPLASH_RULE_Y = 66;

@@ -3,6 +3,7 @@ import Toybox.Lang;
 import Toybox.Math;
 import Toybox.Position;
 import Toybox.System;
+import Toybox.Timer;
 import Toybox.WatchUi;
 
 //! Silnik pięciu ekranów danych.
@@ -17,6 +18,11 @@ class SkiTourView extends WatchUi.View {
     private var _manager as ActivityManager;
     private var _page as Number = Config.PAGE_MAIN;
     private var _menuIndex as Number = Config.MENU_SAVE;
+
+    // Komunikat zmiany trybu. Jeden timer tworzony raz — restartowany, nie alokowany
+    // ponownie przy każdej zmianie.
+    private var _toastTimer as Timer.Timer;
+    private var _toastVisible as Boolean = false;
 
     // Fonty dobrane raz, w onLayout — patrz Config.SAMPLE_*.
     private var _fontPrimary as FontType = Graphics.FONT_NUMBER_MILD;
@@ -64,11 +70,23 @@ class SkiTourView extends WatchUi.View {
     private var _menuSave as String = "";
     private var _menuResume as String = "";
     private var _menuDiscard as String = "";
+
+    private var _lblMaxDescent as String = "";
+    private var _lblDrop as String = "";
+    private var _lblDescentDrop as String = "";
+    private var _lblAscentSum as String = "";
+    private var _lblCurrent as String = "";
+    private var _lblAverage as String = "";
+    private var _lblDescentTime as String = "";
+    private var _lblSegment as String = "";
+    private var _toastAscentNote as String = "";
+    private var _toastDescentNote as String = "";
     private var _stubSunset as String = "";
 
     function initialize(manager as ActivityManager) {
         View.initialize();
         _manager = manager;
+        _toastTimer = new Timer.Timer();
         loadStrings();
     }
 
@@ -86,6 +104,13 @@ class SkiTourView extends WatchUi.View {
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Config.COLOR_VALUE, Config.COLOR_BG);
         dc.clear();
+
+        // Komunikat pokazujemy wyłącznie w trakcie nagrywania — gdyby użytkownik
+        // w tym czasie nacisnął START, menu nie może zostać zasłonięte.
+        if (_toastVisible && _manager.getState().isRecording()) {
+            drawModeToast(dc);
+            return;
+        }
 
         switch (_manager.getState().get()) {
             case STATE_IDLE:      drawIdle(dc);      return;
@@ -114,12 +139,6 @@ class SkiTourView extends WatchUi.View {
         _page = (_page + Config.PAGE_COUNT - 1) % Config.PAGE_COUNT;
     }
 
-    //! Faza 3: wyłącznie zmiana wyglądu paska. Lap i reset statystyk segmentu
-    //! dochodzą w fazach 5 i 6.
-    function toggleMode() as Void {
-        _manager.getState().toggleMode();
-    }
-
     function nextMenuItem() as Void {
         _menuIndex = (_menuIndex + 1) % Config.MENU_ITEM_COUNT;
     }
@@ -136,41 +155,86 @@ class SkiTourView extends WatchUi.View {
         _menuIndex = Config.MENU_SAVE;
     }
 
+    //! Pokazuje potwierdzenie zmiany trybu. Po jego zniknięciu wracamy do **tego
+    //! samego** ekranu danych, który był oglądany — _page nie jest ruszane.
+    function showModeToast() as Void {
+        _toastVisible = true;
+        _toastTimer.stop();
+        _toastTimer.start(method(:hideModeToast), Config.TOAST_MS, false);
+    }
+
+    function hideModeToast() as Void {
+        _toastVisible = false;
+        WatchUi.requestUpdate();
+    }
+
     // ------------------------------------------------------------------- ekrany
 
+    //! Na podejściu liczy się tempo i to, ile jeszcze zostało w górę — pole główne
+    //! dostaje czas. Na zjeździe nikt nie czyta zegarka dłużej niż sekundę, więc
+    //! główna jest jedna wielka liczba: prędkość.
     private function drawMain(dc as Dc) as Void {
         var stats = _manager.getStats();
         drawClock(dc);
         drawModeBanner(dc);
-        drawPrimary(dc, _lblAscentTime, Fmt.duration(stats.getSegmentTime()));
-        drawPair(dc,
-            _lblDistance, Fmt.km(stats.getSegmentDistance()),
-            _lblPace, Fmt.kmh(stats.getCurrentSpeed()));
-        drawMiniPair(dc,
-            _lblAltShort, Fmt.meters(stats.getAltitude()),
-            _lblHrShort, Fmt.integer(stats.getHeartRate()));
+        if (isAscent()) {
+            drawPrimary(dc, _lblAscentTime, Fmt.duration(stats.getSegmentTime()));
+            drawPair(dc,
+                _lblDistance, Fmt.km(stats.getSegmentDistance()),
+                _lblPace, Fmt.kmh(stats.getCurrentSpeed()));
+            drawMiniPair(dc,
+                _lblAltShort, Fmt.meters(stats.getAltitude()),
+                _lblHrShort, Fmt.integer(stats.getHeartRate()));
+        } else {
+            drawPrimary(dc, _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
+            drawPair(dc,
+                _lblMaxDescent, Fmt.kmh(stats.getSegmentMaxSpeed()),
+                _lblDrop, Fmt.loss(stats.getSegmentLoss()));
+            drawMiniPair(dc,
+                _lblDistance, Fmt.km(stats.getSegmentDistance()),
+                _lblHrShort, Fmt.integer(stats.getHeartRate()));
+        }
     }
 
+    //! Ten sam układ w obu trybach, odwrócone priorytety: na podejściu na górze
+    //! jest przyrost, na zjeździe spadek.
     private function drawElevation(dc as Dc) as Void {
         var stats = _manager.getStats();
         drawClock(dc);
         drawModeBanner(dc);
-        drawPrimary(dc, _lblSegmentGain, Fmt.gain(stats.getSegmentGain()));
-        drawPair(dc,
-            _lblTotalGain, Fmt.gain(stats.getTotalAscent()),
-            _lblTotalLoss, Fmt.loss(stats.getTotalDescent()));
+        if (isAscent()) {
+            drawPrimary(dc, _lblSegmentGain, Fmt.gain(stats.getSegmentGain()));
+            drawPair(dc,
+                _lblTotalGain, Fmt.gain(stats.getTotalAscent()),
+                _lblTotalLoss, Fmt.loss(stats.getTotalDescent()));
+        } else {
+            drawPrimary(dc, _lblDescentDrop, Fmt.loss(stats.getSegmentLoss()));
+            drawPair(dc,
+                _lblTotalLoss, Fmt.loss(stats.getTotalDescent()),
+                _lblAscentSum, Fmt.gain(stats.getTotalAscent()));
+        }
         drawMiniSingle(dc, _lblAltitude, Fmt.meters(stats.getAltitude()));
     }
 
+    //! MAX to rekord **tego** segmentu, nie całego dnia — zerowany przy każdym
+    //! wejściu w nowy segment (AGENTS.md §7, niezmiennik 4).
     private function drawSpeed(dc as Dc) as Void {
         var stats = _manager.getStats();
         drawClock(dc);
         drawModeBanner(dc);
-        drawPrimary(dc, _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
-        drawPair(dc,
-            _lblAvgAscent, Fmt.kmh(stats.getSegmentAverageSpeed()),
-            _lblMax, Fmt.kmh(stats.getMaxSpeed()));
-        drawMiniSingle(dc, _lblMoving, Fmt.duration(stats.getTimerTime()));
+        if (isAscent()) {
+            drawPrimary(dc, _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
+            drawPair(dc,
+                _lblAvgAscent, Fmt.kmh(stats.getSegmentAverageSpeed()),
+                _lblMax, Fmt.kmh(stats.getSegmentMaxSpeed()));
+            drawMiniSingle(dc, _lblMoving, Fmt.duration(stats.getTimerTime()));
+        } else {
+            drawPrimary(dc, _lblMaxDescent, Fmt.kmh(stats.getSegmentMaxSpeed()));
+            drawPair(dc,
+                _lblCurrent, Fmt.kmh(stats.getCurrentSpeed()),
+                _lblAverage, Fmt.kmh(stats.getSegmentAverageSpeed()));
+            drawMiniSingle(dc, _lblDescentTime, Fmt.duration(stats.getSegmentTime()));
+        }
     }
 
     //! Ekran wspólny dla obu trybów — bez paska trybu i bez koloru trybu.
@@ -238,6 +302,39 @@ class SkiTourView extends WatchUi.View {
             _statusFooter, Graphics.TEXT_JUSTIFY_CENTER);
 
         drawBatteryBar(dc, battery);
+    }
+
+    //! Pełnoekranowe potwierdzenie zmiany trybu. Musi być czytelne kątem oka,
+    //! bo dzieje się wtedy, gdy użytkownik nie patrzy na zegarek.
+    private function drawModeToast(dc as Dc) as Void {
+        var ascent = isAscent();
+
+        dc.setColor(ascent ? Config.COLOR_ASCENT : Config.COLOR_DESCENT,
+            Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, 0, dc.getWidth(), dc.getHeight());
+
+        dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
+        drawTriangle(dc, Config.CENTER_X - Config.TOAST_ARROW_W / 2,
+            Config.TOAST_ARROW_TOP, Config.TOAST_ARROW_W, Config.TOAST_ARROW_H, ascent);
+
+        drawAt(dc, Config.CENTER_X, Config.TOAST_WORD_Y, Graphics.FONT_MEDIUM,
+            ascent ? _modeAscent : _modeDescent, Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.drawLine(Config.CENTER_X - Config.TOAST_RULE_HALF, Config.TOAST_RULE_Y,
+            Config.CENTER_X + Config.TOAST_RULE_HALF, Config.TOAST_RULE_Y);
+
+        var segment = _lblSegment + " "
+            + _manager.getState().getSegmentNumber().format("%d");
+        drawAt(dc, Config.CENTER_X, Config.TOAST_SEGMENT_Y, Graphics.FONT_SMALL,
+            segment, Graphics.TEXT_JUSTIFY_CENTER);
+
+        drawAt(dc, Config.CENTER_X, Config.TOAST_NOTE_Y, Graphics.FONT_XTINY,
+            ascent ? _toastAscentNote : _toastDescentNote,
+            Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function isAscent() as Boolean {
+        return _manager.getState().getMode() == Config.MODE_ASCENT;
     }
 
     // ------------------------------------------------- ekrany poza nagrywaniem
@@ -411,7 +508,7 @@ class SkiTourView extends WatchUi.View {
     //! Pasek trybu: kolor, słowo i strzałka. Trzy nośniki tej samej informacji —
     //! sam kolor nie wystarczy na MIP w słońcu i w goglach (docs/EKRANY.md §2).
     private function drawModeBanner(dc as Dc) as Void {
-        var ascent = (_manager.getState().getMode() == Config.MODE_ASCENT);
+        var ascent = isAscent();
         var color = ascent ? Config.COLOR_ASCENT : Config.COLOR_DESCENT;
         var label = ascent ? _modeAscent : _modeDescent;
 
@@ -442,11 +539,17 @@ class SkiTourView extends WatchUi.View {
     private function drawArrow(dc as Dc, x as Number, baselineY as Number,
                                up as Boolean) as Void {
         var top = baselineY - Config.ARROW_TOP_OFFSET;
-        var bottom = baselineY - Config.ARROW_BOTTOM_OFFSET;
-        var w = Config.ARROW_W;
+        var height = Config.ARROW_TOP_OFFSET - Config.ARROW_BOTTOM_OFFSET;
+        drawTriangle(dc, x, top, Config.ARROW_W, height, up);
+    }
+
+    private function drawTriangle(dc as Dc, left as Number, top as Number,
+                                  w as Number, h as Number, up as Boolean) as Void {
+        var bottom = top + h;
+        var middle = left + w / 2;
         var pts = up
-            ? [[x, bottom], [x + w, bottom], [x + w / 2, top]]
-            : [[x, top], [x + w, top], [x + w / 2, bottom]];
+            ? [[left, bottom], [left + w, bottom], [middle, top]]
+            : [[left, top], [left + w, top], [middle, bottom]];
         dc.fillPolygon(pts as Array<Point2D>);
     }
 
@@ -622,6 +725,17 @@ class SkiTourView extends WatchUi.View {
         _menuSave = WatchUi.loadResource(Rez.Strings.MenuSave) as String;
         _menuResume = WatchUi.loadResource(Rez.Strings.MenuResume) as String;
         _menuDiscard = WatchUi.loadResource(Rez.Strings.MenuDiscard) as String;
+
+        _lblMaxDescent = WatchUi.loadResource(Rez.Strings.LblMaxDescent) as String;
+        _lblDrop = WatchUi.loadResource(Rez.Strings.LblDrop) as String;
+        _lblDescentDrop = WatchUi.loadResource(Rez.Strings.LblDescentDrop) as String;
+        _lblAscentSum = WatchUi.loadResource(Rez.Strings.LblAscentSum) as String;
+        _lblCurrent = WatchUi.loadResource(Rez.Strings.LblCurrent) as String;
+        _lblAverage = WatchUi.loadResource(Rez.Strings.LblAverage) as String;
+        _lblDescentTime = WatchUi.loadResource(Rez.Strings.LblDescentTime) as String;
+        _lblSegment = WatchUi.loadResource(Rez.Strings.LblSegment) as String;
+        _toastAscentNote = WatchUi.loadResource(Rez.Strings.ToastAscentNote) as String;
+        _toastDescentNote = WatchUi.loadResource(Rez.Strings.ToastDescentNote) as String;
         _stubSunset = WatchUi.loadResource(Rez.Strings.StubSunset) as String;
     }
 }

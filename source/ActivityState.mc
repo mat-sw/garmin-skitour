@@ -16,6 +16,7 @@ class ActivityState {
 
     private var _state as StateId = STATE_IDLE;
     private var _mode as Config.Mode = Config.MODE_ASCENT;
+    private var _segmentNumber as Number = 1;
 
     function initialize() {
     }
@@ -40,5 +41,16 @@ class ActivityState {
     //! (AGENTS.md §7, niezmiennik 1).
     function toggleMode() as Void {
         _mode = (_mode == Config.MODE_ASCENT) ? Config.MODE_DESCENT : Config.MODE_ASCENT;
+        _segmentNumber += 1;
+    }
+
+    function getSegmentNumber() as Number {
+        return _segmentNumber;
+    }
+
+    //! Nowa aktywność zaczyna się od pierwszego segmentu w trybie ASCENT.
+    function startActivity() as Void {
+        _mode = Config.MODE_ASCENT;
+        _segmentNumber = 1;
     }
 }

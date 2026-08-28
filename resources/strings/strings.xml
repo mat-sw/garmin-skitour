@@ -36,6 +36,20 @@
     <string id="LblSunset">DO ZMROKU</string>
     <string id="StatusFooter">START 09:04 · CZAS 01:43</string>
 
+    <!-- Etykiety trybu DESCENT -->
+    <string id="LblMaxDescent">MAX ZJAZDU</string>
+    <string id="LblDrop">SPADEK</string>
+    <string id="LblDescentDrop">SPADEK ZJAZDU</string>
+    <string id="LblAscentSum">PODEJŚCIE Σ</string>
+    <string id="LblCurrent">BIEŻĄCA</string>
+    <string id="LblAverage">ŚREDNIA</string>
+    <string id="LblDescentTime">CZAS ZJAZDU</string>
+
+    <!-- Komunikat zmiany trybu -->
+    <string id="LblSegment">SEGMENT</string>
+    <string id="ToastAscentNote">Licznik podejścia od zera</string>
+    <string id="ToastDescentNote">MAX wyzerowany</string>
+
     <!-- Ekrany startu i zakończenia -->
     <string id="TitleAcquiring">SZUKAM GPS</string>
     <string id="ActionStart">START</string>

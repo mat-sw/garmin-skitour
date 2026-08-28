@@ -1,7 +1,9 @@
 import Toybox.Activity;
+import Toybox.Attention;
 import Toybox.ActivityRecording;
 import Toybox.Lang;
 import Toybox.Position;
+import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
@@ -99,9 +101,33 @@ class ActivityManager {
         }
         _state.set(STATE_RECORDING);
 
-        // Punkt zerowy pierwszego segmentu. Od fazy 5 to samo robi zmiana trybu.
+        // Punkt zerowy pierwszego segmentu; zmiana trybu robi później to samo.
+        _state.startActivity();
         _stats.update();
         _stats.resetSegment();
+    }
+
+    //! Zmiana trybu ASCENT ⇄ DESCENT.
+    //!
+    //! Nie kończy sesji, nie wyłącza GPS i nie zeruje statystyk całej aktywności —
+    //! zeruje wyłącznie statystyki bieżącego segmentu (AGENTS.md §7).
+    //! Lap w pliku FIT dokłada faza 6.
+    function changeMode() as Void {
+        _state.toggleMode();
+        _stats.update();
+        _stats.resetSegment();
+        vibrateFeedback();
+    }
+
+    //! Potwierdzenie akcji wykonanej w rękawicach, gdy użytkownik nie patrzy
+    //! na zegarek. Respektujemy ustawienie systemowe.
+    private function vibrateFeedback() as Void {
+        if (!System.getDeviceSettings().vibrateOn) {
+            return;
+        }
+        if (Attention has :vibrate) {
+            Attention.vibrate([ new Attention.VibeProfile(50, 250) ]);
+        }
     }
 
     function cancelAcquiring() as Void {

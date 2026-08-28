@@ -23,7 +23,7 @@ else
   sleep 3   # symulator potrzebuje chwili na otwarcie portu sterującego
 fi
 
-echo "Wgrywam bin/SkiTour.prg na $CIQ_DEVICE…"
+echo "Wgrywam bin/SkiTour.prg na ${CIQ_DEVICE}…"
 # monkeydo bywa podpięty do symulatora i strumieniuje wyjście System.println —
 # wtedy nie kończy się sam. To nie jest zawieszenie; przerwij Ctrl+C, gdy skończysz.
 # Aplikacja zostaje w symulatorze także po odpięciu.
