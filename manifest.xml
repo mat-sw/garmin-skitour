@@ -21,14 +21,17 @@
             <iq:product id="fr255m"/>
         </iq:products>
         <!--
-            Positioning — Toybox.Position (faza 3).
-            Fit        — Toybox.ActivityRecording (faza 3); dokumentacja modułu
-                         podaje wprost „Requires Permission: Fit".
-            Oba dodane już teraz, żeby nie wracać do manifestu.
+            Positioning     — Toybox.Position.
+            Fit             — Toybox.ActivityRecording; dokumentacja modułu podaje
+                              wprost „Requires Permission: Fit".
+            FitContributor  — własne pola zapisywane do pliku FIT. To OSOBNE
+                              uprawnienie: samo "Fit" nie wystarcza i kompilator
+                              odrzuca użycie Toybox.FitContributor bez niego.
         -->
         <iq:permissions>
             <iq:uses-permission id="Positioning"/>
             <iq:uses-permission id="Fit"/>
+            <iq:uses-permission id="FitContributor"/>
         </iq:permissions>
         <iq:languages>
             <iq:language>eng</iq:language>

@@ -48,6 +48,9 @@ Odczytane z `Devices/fr255/{compiler,simulator}.json` w SDK — nie z pamięci.
 - **GNSS:** GPS L1/L5, GALILEO L1/L5, GLONASS, BEIDOU L1/L5, **SatIQ**.
 - **Fonty systemowe:** `xtiny, tiny, small, medium, large` oraz numeryczne
   `numberMild, numberMedium, numberHot, numberThaiHot`. Fontów `FONT_AUX*` **nie ma**.
+- **Uprawnienia w `manifest.xml`:** `Positioning` dla `Toybox.Position`, `Fit` dla
+  `Toybox.ActivityRecording` oraz **osobno** `FitContributor` dla własnych pól FIT.
+  Samo `Fit` nie wystarcza — kompilator odrzuca `Toybox.FitContributor` bez tego wpisu.
 - **Glify:** polskie znaki diakrytyczne i `Σ` renderują się poprawnie, ale minus
   typograficzny `−` (U+2212) daje **pusty prostokąt**. Do wartości ujemnych używaj
   dywizu `-`. Pełna lista sprawdzonych znaków: `docs/EKRANY.md`.

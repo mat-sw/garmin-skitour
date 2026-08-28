@@ -143,6 +143,17 @@ module Config {
     const MENU_DISCARD = 2;
     const MENU_ITEM_COUNT = 3;
 
+    // --- pola FIT lapu ---
+    //
+    // Bez typu segmentu w pliku ani Garmin Connect, ani Strava nie odróżnią
+    // podejść od zjazdów — cała praca z segmentami zostałaby w zegarku.
+    const FIELD_ID_SEGMENT_TYPE = 0;
+    const FIELD_ID_SEGMENT_NUMBER = 1;
+    const FIELD_NAME_SEGMENT_TYPE = "segment_type";
+    const FIELD_NAME_SEGMENT_NUMBER = "segment_number";
+    const SEGMENT_TYPE_ASCENT = 1;
+    const SEGMENT_TYPE_DESCENT = 2;
+
     // --- strony ---
     const PAGE_COUNT = 5;
     const PAGE_MAIN = 0;

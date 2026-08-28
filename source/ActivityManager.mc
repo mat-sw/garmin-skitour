@@ -1,5 +1,6 @@
 import Toybox.Activity;
 import Toybox.Attention;
+import Toybox.FitContributor;
 import Toybox.ActivityRecording;
 import Toybox.Lang;
 import Toybox.Position;
@@ -21,6 +22,10 @@ class ActivityManager {
     private var _stats as StatsManager;
     private var _session as ActivityRecording.Session?;
     private var _timer as Timer.Timer?;
+
+    // Pola własne zapisywane do każdego okrążenia w pliku FIT.
+    private var _fieldSegmentType as FitContributor.Field?;
+    private var _fieldSegmentNumber as FitContributor.Field?;
 
     private var _gpsQuality as Position.Quality = Position.QUALITY_NOT_AVAILABLE;
     private var _gpsAltitude as Float? = null;
@@ -89,11 +94,13 @@ class ActivityManager {
     //! STARTING → RECORDING. Wołane po uzyskaniu fixa albo przez „START MIMO TO”.
     function beginRecording() as Void {
         if (_session == null) {
-            _session = ActivityRecording.createSession({
+            var session = ActivityRecording.createSession({
                 :name => WatchUi.loadResource(Rez.Strings.AppName) as String,
                 :sport => Activity.SPORT_CROSS_COUNTRY_SKIING,
                 :subSport => Activity.SUB_SPORT_BACKCOUNTRY
             });
+            _session = session;
+            createLapFields(session);
         }
         var session = _session;
         if (session != null && !session.isRecording()) {
@@ -103,6 +110,7 @@ class ActivityManager {
 
         // Punkt zerowy pierwszego segmentu; zmiana trybu robi później to samo.
         _state.startActivity();
+        writeSegmentFields();
         _stats.update();
         _stats.resetSegment();
     }
@@ -113,10 +121,56 @@ class ActivityManager {
     //! zeruje wyłącznie statystyki bieżącego segmentu (AGENTS.md §7).
     //! Lap w pliku FIT dokłada faza 6.
     function changeMode() as Void {
+        // Kolejność jest istotna: addLap() zamyka okrążenie z wartościami pól
+        // ustawionymi w trakcie jego trwania, dopiero potem opisujemy nowy segment.
+        closeLap();
         _state.toggleMode();
+        writeSegmentFields();
         _stats.update();
         _stats.resetSegment();
         vibrateFeedback();
+    }
+
+    //! Zamyka bieżące okrążenie. Nieudane addLap() **nie blokuje** zmiany trybu —
+    //! utrata jednego lapu w pliku nie może zatrzymać użytkownika na stoku.
+    private function closeLap() as Void {
+        var session = _session;
+        if (session == null) {
+            return;
+        }
+        if (!session.addLap()) {
+            System.println("addLap() nieudane dla segmentu "
+                + _state.getSegmentNumber().format("%d"));
+        }
+    }
+
+    //! Tworzy pola własne zapisywane do każdego okrążenia.
+    private function createLapFields(session as ActivityRecording.Session) as Void {
+        _fieldSegmentType = session.createField(
+            Config.FIELD_NAME_SEGMENT_TYPE,
+            Config.FIELD_ID_SEGMENT_TYPE,
+            FitContributor.DATA_TYPE_UINT8,
+            { :mesgType => FitContributor.MESG_TYPE_LAP });
+        _fieldSegmentNumber = session.createField(
+            Config.FIELD_NAME_SEGMENT_NUMBER,
+            Config.FIELD_ID_SEGMENT_NUMBER,
+            FitContributor.DATA_TYPE_UINT8,
+            { :mesgType => FitContributor.MESG_TYPE_LAP });
+    }
+
+    //! Opisuje **bieżące, otwarte** okrążenie. Wartość pola lapu trafia do pliku
+    //! przy jego zamknięciu, więc musi być ustawiona w trakcie trwania segmentu.
+    private function writeSegmentFields() as Void {
+        var typeField = _fieldSegmentType;
+        if (typeField != null) {
+            typeField.setData(_state.getMode() == Config.MODE_ASCENT
+                ? Config.SEGMENT_TYPE_ASCENT
+                : Config.SEGMENT_TYPE_DESCENT);
+        }
+        var numberField = _fieldSegmentNumber;
+        if (numberField != null) {
+            numberField.setData(_state.getSegmentNumber());
+        }
     }
 
     //! Potwierdzenie akcji wykonanej w rękawicach, gdy użytkownik nie patrzy
@@ -158,8 +212,7 @@ class ActivityManager {
         if (session != null) {
             session.save();
         }
-        _session = null;
-        _state.set(STATE_IDLE);
+        clearSession();
     }
 
     function discardActivity() as Void {
@@ -167,7 +220,15 @@ class ActivityManager {
         if (session != null) {
             session.discard();
         }
+        clearSession();
+    }
+
+    //! Pola FIT należą do sesji — po jej zamknięciu referencje muszą zniknąć,
+    //! inaczej następna aktywność pisałaby do nieistniejącego pliku.
+    private function clearSession() as Void {
         _session = null;
+        _fieldSegmentType = null;
+        _fieldSegmentNumber = null;
         _state.set(STATE_IDLE);
     }
 
