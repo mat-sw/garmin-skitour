@@ -194,15 +194,15 @@ class StatsManager {
         summary.averageHeartRate = getAverageHeartRate();
         summary.maxHeartRate = getMaxHeartRate();
 
-        summary.ascentCount = _ascentCount;
-        summary.descentCount = _descentCount;
-        summary.ascentTime = _ascentTime;
-        summary.descentTime = _descentTime;
-        summary.ascentDistance = _ascentDistance;
-        summary.descentDistance = _descentDistance;
+        summary.ascentCount = getAscentCount();
+        summary.descentCount = getDescentCount();
+        summary.ascentTime = getAscentTime();
+        summary.descentTime = getDescentTime();
+        summary.ascentDistance = getAscentDistance();
+        summary.descentDistance = getDescentDistance();
         summary.ascentGain = orZero(getTotalAscent());
         summary.descentLoss = orZero(getTotalDescent());
-        summary.maxDescentSpeed = _maxDescentSpeed;
+        summary.maxDescentSpeed = getMaxDescentSpeed();
         summary.laps = laps;
         return summary;
     }
@@ -233,17 +233,6 @@ class StatsManager {
     function getSegmentLoss() as Number? {
         var now = getTotalDescent();
         return (now == null) ? null : now - _segStartDescent;
-    }
-
-    //! Średnia prędkość segmentu, w m/s. Liczona z własnych delt, bo firmware nie
-    //! wie o naszym podziale na podejścia i zjazdy.
-    function getSegmentAverageSpeed() as Float? {
-        var time = getSegmentTime();
-        var distance = getSegmentDistance();
-        if (time == null || distance == null || time <= 0) {
-            return null;
-        }
-        return distance / (time / Fmt.MS_PER_SECOND.toFloat());
     }
 
     private function orZero(value as Number?) as Number {

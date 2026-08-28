@@ -38,11 +38,13 @@ Zmiana trybu **nie** zatrzymuje GPS, **nie** kończy aktywności i **nie** zeruj
 
 | # | Ekran | Zawartość |
 |---|---|---|
-| 1 | Podstawowy | czas, dystans, prędkość, wysokość |
-| 2 | Przewyższenie | elevation gain, elevation loss, aktualna wysokość |
-| 3 | Prędkość | prędkość bieżąca, średnia w segmencie, maksymalna |
-| 4 | Tętno | HR + strefy, wspólny dla obu trybów |
-| 5 | Stan wyprawy | godzina, bateria, czas do zmroku |
+| 1 | Podstawowy | czas segmentu, dystans, prędkość, wysokość, tętno |
+| 2 | Przewyższenie | suma podejść, suma zjazdów, aktualna wysokość |
+| 3 | Tętno | HR + strefy z profilu, wspólny dla obu trybów |
+| 4 | Stan wyprawy | czas aktywności, kalorie, czas do zmroku |
+
+Godzina i poziom baterii są na stałym pasku u góry **każdego** ekranu.
+Zawartość ekranów 1 i 2 różni się między trybem podejścia a zjazdu.
 
 ## Urządzenie docelowe
 

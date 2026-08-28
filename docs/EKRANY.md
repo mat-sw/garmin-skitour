@@ -175,11 +175,10 @@ inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na
 
 | # | Nazwa | Pole główne | Para | Para drobna |
 |---|---|---|---|---|
-| 1 | Podstawowy | **czas podejścia** | dystans · tempo | wysokość · tętno |
-| 2 | Przewyższenie | **przewyższenie w tym podejściu** | od startu · zjazdy | wysokość bezwzględna |
-| 3 | Prędkość | **prędkość bieżąca** | V-ŚR. · V-MAX ZJAZDÓW | czas w ruchu |
-| 4 | Tętno | **tętno** + pasek 5 stref z `UserProfile` | — | średnia · max |
-| 5 | Stan wyprawy | **czas aktywności** | do zmroku · kalorie | godzina startu |
+| 1 | Podstawowy | **czas podejścia** | dystans · prędkość | wysokość · tętno |
+| 2 | Przewyższenie | **przewyższenie w tym podejściu** | podejścia · zjazdy | wysokość bezwzględna |
+| 3 | Tętno | **tętno** + pasek 5 stref z `UserProfile` | — | średnia · max |
+| 4 | Stan wyprawy | **czas aktywności** | do zmroku · kalorie | godzina startu |
 
 Uzasadnienie ekranu 1: na podejściu liczy się tempo i to, ile jeszcze zostało w górę.
 Dlatego czas dostaje najwięcej miejsca, a przewyższenie ma własny, drugi ekran —
@@ -189,16 +188,19 @@ z rozdziałem „w tym podejściu” / „od startu”, bo bez tego rozdziału l
 
 | # | Nazwa | Pole główne | Para | Para drobna |
 |---|---|---|---|---|
-| 1 | Podstawowy | **prędkość bieżąca** | V-MAX · spadek | dystans · tętno |
-| 2 | Przewyższenie | **spadek tego zjazdu** | zjazdy · podejścia | wysokość bezwzględna |
-| 3 | Prędkość | **V-MAX zjazdu** | bieżąca · V-ŚR. | czas zjazdu |
-| 4 | Tętno | identycznie jak ASCENT/4 | — | — |
-| 5 | Stan wyprawy | identycznie jak ASCENT/5 | — | — |
+| 1 | Podstawowy | **prędkość bieżąca** | V-MAX · czas | dystans · tętno |
+| 2 | Przewyższenie | **w tym zjeździe** | podejścia · zjazdy | wysokość bezwzględna |
+| 3 | Tętno | identycznie jak ASCENT/3 | — | — |
+| 4 | Stan wyprawy | identycznie jak ASCENT/4 | — | — |
 
-**Odstępstwo od specyfikacji (sekcja 6).** Specyfikacja wymienia dla ekranu zjazdu
-jednocześnie SPEED, AVG SPEED i MAX SPEED. Średniej prędkości zjazdu nikt nie czyta
-w trakcie jazdy — jest ciekawa dopiero w podsumowaniu. Na ekranie 1 zostają
-prędkość bieżąca i MAX; średnia jest na ekranie 3.
+**Odstępstwo od specyfikacji (sekcja 6 i 12).** Specyfikacja przewiduje osobny ekran
+prędkości z SPEED, AVG SPEED i MAX SPEED. **Tego ekranu nie ma.** Prędkość bieżąca
+i V-MAX mieszczą się na ekranie 1, a średnie są ciekawe dopiero w podsumowaniu —
+osobna strona dla nich to jedno kliknięcie więcej w rękawicy za liczby, na które
+nikt nie patrzy w ruchu.
+
+Z tego samego powodu na podejściu **nie ma tempa (min/km)**: prędkość w km/h wystarcza,
+a dwie miary tej samej wielkości obok siebie tylko zajmują miejsce.
 
 `MAX` zeruje się na starcie każdego segmentu DESCENT — to rekord tego zjazdu, nie dnia.
 

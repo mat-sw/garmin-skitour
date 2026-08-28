@@ -38,16 +38,13 @@ class SkiTourView extends WatchUi.View {
 
     private var _lblAscentTime as String = "";
     private var _lblDistance as String = "";
-    private var _lblPace as String = "";
     private var _lblAltShort as String = "";
     private var _lblHrShort as String = "";
     private var _lblSegmentGain as String = "";
-    private var _lblTotalGain as String = "";
     private var _lblDescents as String = "";
     private var _lblAltitude as String = "";
     private var _lblSpeed as String = "";
     private var _lblVAvg as String = "";
-    private var _lblVMaxDescents as String = "";
     private var _lblElevationGain as String = "";
     private var _lblHrAvg as String = "";
     private var _lblHrMax as String = "";
@@ -94,9 +91,9 @@ class SkiTourView extends WatchUi.View {
     private var _menuDiscard as String = "";
 
     private var _lblDrop as String = "";
+    private var _lblTime as String = "";
     private var _lblDescentDrop as String = "";
     private var _lblAscents as String = "";
-    private var _lblCurrent as String = "";
     private var _lblDescentTime as String = "";
     private var _lblSegment as String = "";
     private var _toastAscentNote as String = "";
@@ -160,7 +157,6 @@ class SkiTourView extends WatchUi.View {
         switch (_page) {
             case Config.PAGE_MAIN:      drawMain(dc);      break;
             case Config.PAGE_ELEVATION: drawElevation(dc); break;
-            case Config.PAGE_SPEED:     drawSpeed(dc);     break;
             case Config.PAGE_HR:        drawHeartRate(dc); break;
             case Config.PAGE_STATUS:    drawStatus(dc);    break;
         }
@@ -235,7 +231,7 @@ class SkiTourView extends WatchUi.View {
             drawPrimary(dc, _lblAscentTime, Fmt.duration(stats.getSegmentTime()));
             drawPair(dc,
                 _lblDistance, Fmt.km(stats.getSegmentDistance()),
-                _lblPace, Fmt.kmh(stats.getCurrentSpeed()));
+                _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
             drawMiniPair(dc,
                 _lblAltShort, Fmt.meters(stats.getAltitude()),
                 _lblHrShort, Fmt.integer(stats.getHeartRate()));
@@ -243,7 +239,7 @@ class SkiTourView extends WatchUi.View {
             drawPrimary(dc, _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
             drawPair(dc,
                 _lblVMax, Fmt.kmh(stats.getSegmentMaxSpeed()),
-                _lblDrop, Fmt.loss(stats.getSegmentLoss()));
+                _lblTime, Fmt.duration(stats.getSegmentTime()));
             drawMiniPair(dc,
                 _lblDistance, Fmt.km(stats.getSegmentDistance()),
                 _lblHrShort, Fmt.integer(stats.getHeartRate()));
@@ -259,39 +255,15 @@ class SkiTourView extends WatchUi.View {
         if (isAscent()) {
             drawPrimary(dc, _lblSegmentGain, Fmt.gain(stats.getSegmentGain()));
             drawPair(dc,
-                _lblTotalGain, Fmt.gain(stats.getTotalAscent()),
+                _lblAscents, Fmt.gain(stats.getTotalAscent()),
                 _lblDescents, Fmt.loss(stats.getTotalDescent()));
         } else {
             drawPrimary(dc, _lblDescentDrop, Fmt.loss(stats.getSegmentLoss()));
             drawPair(dc,
-                _lblDescents, Fmt.loss(stats.getTotalDescent()),
-                _lblAscents, Fmt.gain(stats.getTotalAscent()));
+                _lblAscents, Fmt.gain(stats.getTotalAscent()),
+                _lblDescents, Fmt.loss(stats.getTotalDescent()));
         }
         drawMiniSingle(dc, _lblAltitude, Fmt.meters(stats.getAltitude()));
-    }
-
-    //! MAX to rekord **tego** segmentu, nie całego dnia — zerowany przy każdym
-    //! wejściu w nowy segment (AGENTS.md §7, niezmiennik 4).
-    private function drawSpeed(dc as Dc) as Void {
-        var stats = _manager.getStats();
-        drawTopBar(dc);
-        drawModeBanner(dc);
-        if (isAscent()) {
-            drawPrimary(dc, _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
-            // V-MAX bieżącego podejścia to liczba bez znaczenia — na fokach nie ma
-            // czego bić. Pokazujemy najlepszy zjazd dnia, czyli to, co na podejściu
-            // faktycznie chce się wiedzieć.
-            drawPair(dc,
-                _lblVAvg, Fmt.kmh(stats.getSegmentAverageSpeed()),
-                _lblVMaxDescents, Fmt.kmh(stats.getMaxDescentSpeed()));
-            drawMiniSingle(dc, _lblMoving, Fmt.duration(stats.getTimerTime()));
-        } else {
-            drawPrimary(dc, _lblVMax, Fmt.kmh(stats.getSegmentMaxSpeed()));
-            drawPair(dc,
-                _lblCurrent, Fmt.kmh(stats.getCurrentSpeed()),
-                _lblVAvg, Fmt.kmh(stats.getSegmentAverageSpeed()));
-            drawMiniSingle(dc, _lblDescentTime, Fmt.duration(stats.getSegmentTime()));
-        }
     }
 
     //! Ekran wspólny dla obu trybów — bez paska trybu i bez koloru trybu.
@@ -1041,16 +1013,13 @@ class SkiTourView extends WatchUi.View {
 
         _lblAscentTime = WatchUi.loadResource(Rez.Strings.LblAscentTime) as String;
         _lblDistance = WatchUi.loadResource(Rez.Strings.LblDistance) as String;
-        _lblPace = WatchUi.loadResource(Rez.Strings.LblPace) as String;
         _lblAltShort = WatchUi.loadResource(Rez.Strings.LblAltShort) as String;
         _lblHrShort = WatchUi.loadResource(Rez.Strings.LblHrShort) as String;
         _lblSegmentGain = WatchUi.loadResource(Rez.Strings.LblSegmentGain) as String;
-        _lblTotalGain = WatchUi.loadResource(Rez.Strings.LblTotalGain) as String;
         _lblDescents = WatchUi.loadResource(Rez.Strings.LblDescents) as String;
         _lblAltitude = WatchUi.loadResource(Rez.Strings.LblAltitude) as String;
         _lblSpeed = WatchUi.loadResource(Rez.Strings.LblSpeed) as String;
         _lblVAvg = WatchUi.loadResource(Rez.Strings.LblVAvg) as String;
-        _lblVMaxDescents = WatchUi.loadResource(Rez.Strings.LblVMaxDescents) as String;
         _lblElevationGain = WatchUi.loadResource(Rez.Strings.LblElevationGain) as String;
         _lblHrAvg = WatchUi.loadResource(Rez.Strings.LblHrAvg) as String;
         _lblHrMax = WatchUi.loadResource(Rez.Strings.LblHrMax) as String;
@@ -1106,9 +1075,9 @@ class SkiTourView extends WatchUi.View {
         _menuResume = WatchUi.loadResource(Rez.Strings.MenuResume) as String;
         _menuDiscard = WatchUi.loadResource(Rez.Strings.MenuDiscard) as String;
         _lblDrop = WatchUi.loadResource(Rez.Strings.LblDrop) as String;
+        _lblTime = WatchUi.loadResource(Rez.Strings.LblTime) as String;
         _lblDescentDrop = WatchUi.loadResource(Rez.Strings.LblDescentDrop) as String;
         _lblAscents = WatchUi.loadResource(Rez.Strings.LblAscents) as String;
-        _lblCurrent = WatchUi.loadResource(Rez.Strings.LblCurrent) as String;
         _lblDescentTime = WatchUi.loadResource(Rez.Strings.LblDescentTime) as String;
         _lblSegment = WatchUi.loadResource(Rez.Strings.LblSegment) as String;
         _toastAscentNote = WatchUi.loadResource(Rez.Strings.ToastAscentNote) as String;

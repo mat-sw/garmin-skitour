@@ -244,12 +244,11 @@ module Config {
     const SEGMENT_TYPE_DESCENT = 2;
 
     // --- strony ---
-    const PAGE_COUNT = 5;
+    const PAGE_COUNT = 4;
     const PAGE_MAIN = 0;
     const PAGE_ELEVATION = 1;
-    const PAGE_SPEED = 2;
-    const PAGE_HR = 3;
-    const PAGE_STATUS = 4;
+    const PAGE_HR = 2;
+    const PAGE_STATUS = 3;
 
     // --- kolory ---
     const COLOR_BG = Graphics.COLOR_BLACK;
