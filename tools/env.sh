@@ -21,6 +21,10 @@ if [[ -z "${CIQ_SDK_HOME:-}" ]]; then
     [[ -f "$cfg" ]] && { CIQ_SDK_HOME="$(cat "$cfg")"; break; }
   done
 fi
+# current-sdk.cfg kończy się ukośnikiem. Bez obcięcia każda złożona ścieżka
+# zawiera "//", co psuje dopasowania wzorców (pgrep) i myli komunikaty.
+CIQ_SDK_HOME="${CIQ_SDK_HOME%/}"
+
 [[ -n "${CIQ_SDK_HOME:-}" && -x "$CIQ_SDK_HOME/bin/monkeyc" ]] || {
   echo "Nie znaleziono SDK. Ustaw CIQ_SDK_HOME w .env.local." >&2; exit 1; }
 
