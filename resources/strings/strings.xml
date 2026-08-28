@@ -22,14 +22,20 @@
 
     <!-- Ekran 3 — prędkość -->
     <string id="LblSpeed">PRĘDKOŚĆ</string>
-    <string id="LblAvgAscent">ŚR. PODEJŚCIA</string>
-    <string id="LblMax">MAX</string>
+    <string id="LblVAvg">V-ŚR.</string>
+    <string id="LblVMax">V-MAX</string>
     <string id="LblMoving">W RUCHU</string>
 
     <!-- Ekran 4 — tętno -->
     <string id="UnitBpm">bpm</string>
-    <string id="HrZoneCaption">STREFA 3 · TEMPO</string>
-    <string id="HrStats">ŚREDNIA 138 · MAX 161</string>
+    <string id="LblZone">STREFA</string>
+    <string id="LblAvgShort">ŚREDNIA</string>
+    <string id="LblMaxShort">MAX</string>
+    <string id="Zone1">ROZGRZEWKA</string>
+    <string id="Zone2">LEKKA</string>
+    <string id="Zone3">TEMPO</string>
+    <string id="Zone4">PRÓG</string>
+    <string id="Zone5">MAKSIMUM</string>
 
     <!-- Ekran 5 — stan wyprawy -->
     <string id="LblCalories">KALORIE</string>
@@ -42,7 +48,6 @@
     <string id="LblDescentDrop">SPADEK ZJAZDU</string>
     <string id="LblAscentSum">PODEJŚCIE Σ</string>
     <string id="LblCurrent">BIEŻĄCA</string>
-    <string id="LblAverage">ŚREDNIA</string>
     <string id="LblDescentTime">CZAS ZJAZDU</string>
 
     <!-- Komunikat zmiany trybu -->

@@ -27,11 +27,13 @@
             FitContributor  — własne pola zapisywane do pliku FIT. To OSOBNE
                               uprawnienie: samo "Fit" nie wystarcza i kompilator
                               odrzuca użycie Toybox.FitContributor bez niego.
+            UserProfile     — strefy tętna użytkownika na ekranie 4.
         -->
         <iq:permissions>
             <iq:uses-permission id="Positioning"/>
             <iq:uses-permission id="Fit"/>
             <iq:uses-permission id="FitContributor"/>
+            <iq:uses-permission id="UserProfile"/>
         </iq:permissions>
         <iq:languages>
             <iq:language>eng</iq:language>

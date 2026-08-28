@@ -131,6 +131,7 @@ class ActivityManager {
         writeSegmentFields();
         _autoPause.reset();
         _stats.update();
+        _stats.resetActivity();
         _stats.resetSegment();
     }
 
@@ -142,6 +143,10 @@ class ActivityManager {
     function changeMode() as Void {
         // Kolejność jest istotna: addLap() zamyka okrążenie z wartościami pól
         // ustawionymi w trakcie jego trwania, dopiero potem opisujemy nowy segment.
+        // Domykamy statystyki segmentu, który się kończy — liczy się tryb sprzed
+        // przełączenia, więc kolejność jest istotna.
+        _stats.update();
+        _stats.closeSegment(_state.getMode());
         closeLap();
         _state.toggleMode();
         writeSegmentFields();
@@ -229,6 +234,10 @@ class ActivityManager {
     }
 
     function saveActivity() as Void {
+        // Ostatni segment też musi trafić do agregatów, inaczej podsumowanie
+        // pokazywałoby o jedno podejście lub zjazd za mało.
+        _stats.update();
+        _stats.closeSegment(_state.getMode());
         var session = _session;
         if (session != null) {
             session.save();

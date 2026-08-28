@@ -68,8 +68,10 @@ module Config {
     const HR_ZONE_IDLE_H = 20;
     const HR_CAPTION_Y = 214;
     const HR_STATS_Y = 236;
-    //! Zaślepka do czasu podpięcia UserProfile w fazie 8.
-    const HR_ZONE_STUB = 2;
+    //! getHeartRateZones() zwraca 6 granic: dolną strefy 1 i górne stref 1-5.
+    const HR_ZONE_COUNT = 5;
+    const HR_BOUNDARY_COUNT = 6;
+    const HR_ZONE_NONE = -1;
 
 
     // --- auto-pauza ---
@@ -80,6 +82,24 @@ module Config {
     // Nie "naprawiaj" tego, obniżając próg globalnie (AGENTS.md §8).
     const AUTOPAUSE_IN_ASCENT = false;
     const AUTOPAUSE_IN_DESCENT = true;
+
+    //! Czy auto-pauza obowiązuje w danym trybie.
+    //!
+    //! Istnieją dwa warianty tej funkcji, wybierane przy kompilacji przez adnotacje.
+    //! Build debug wyłącza auto-pauzę całkowicie: podczas pisania aplikacji ciągłe
+    //! wpadanie w pauzę przy zerowej prędkości w symulatorze tylko przeszkadza.
+    //! Build --release włącza ją zgodnie ze stałymi powyżej.
+    //!
+    //! Wymuszenie: CIQ_AUTOPAUSE=on|off w .env.local.
+    (:autopauseDev)
+    function autoPauseApplies(mode as Mode) as Boolean {
+        return false;
+    }
+
+    (:autopauseProd)
+    function autoPauseApplies(mode as Mode) as Boolean {
+        return (mode == MODE_ASCENT) ? AUTOPAUSE_IN_ASCENT : AUTOPAUSE_IN_DESCENT;
+    }
 
     const PAUSE_SPEED_KMH = 3.0;    // poniżej tego -> kandydat do pauzy
     const RESUME_SPEED_KMH = 4.0;   // powyżej tego -> wznowienie

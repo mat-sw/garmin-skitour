@@ -24,6 +24,16 @@ class StatsManager {
     // o naszym podziale na podejścia i zjazdy nie wie — to musimy śledzić sami.
     private var _segMaxSpeed as Float = 0.0;
 
+    // Agregaty per tryb. To jedyne statystyki, które akumulujemy samodzielnie —
+    // firmware nie wie o naszym podziale na podejścia i zjazdy (AGENTS.md §4a).
+    private var _ascentCount as Number = 0;
+    private var _descentCount as Number = 0;
+    private var _ascentTime as Number = 0;
+    private var _descentTime as Number = 0;
+    private var _ascentDistance as Float = 0.0;
+    private var _descentDistance as Float = 0.0;
+    private var _maxDescentSpeed as Float = 0.0;
+
     function initialize() {
         _info = null;
     }
@@ -61,6 +71,11 @@ class StatsManager {
     function getAverageSpeed() as Float? {
         var info = _info;
         return (info == null) ? null : info.averageSpeed;
+    }
+
+    function getMaxHeartRate() as Number? {
+        var info = _info;
+        return (info == null) ? null : info.maxHeartRate;
     }
 
     function getMaxSpeed() as Float? {
@@ -128,6 +143,49 @@ class StatsManager {
     function getSegmentMaxSpeed() as Float {
         return _segMaxSpeed;
     }
+
+    // ------------------------------------------------------- agregaty per tryb
+
+    //! Domyka statystyki kończącego się segmentu. Wołane **przed** zmianą trybu,
+    //! bo liczy się tryb segmentu, który właśnie się kończy.
+    function closeSegment(mode as Config.Mode) as Void {
+        var time = orZero(getSegmentTime());
+        var distance = orZeroFloat(getSegmentDistance());
+
+        if (mode == Config.MODE_ASCENT) {
+            _ascentCount += 1;
+            _ascentTime += time;
+            _ascentDistance += distance;
+            return;
+        }
+
+        _descentCount += 1;
+        _descentTime += time;
+        _descentDistance += distance;
+        if (_segMaxSpeed > _maxDescentSpeed) {
+            _maxDescentSpeed = _segMaxSpeed;
+        }
+    }
+
+    //! Zeruje agregaty. Wołane na starcie nowej aktywności — bez tego druga
+    //! wyprawa tego dnia doliczałaby segmenty pierwszej.
+    function resetActivity() as Void {
+        _ascentCount = 0;
+        _descentCount = 0;
+        _ascentTime = 0;
+        _descentTime = 0;
+        _ascentDistance = 0.0;
+        _descentDistance = 0.0;
+        _maxDescentSpeed = 0.0;
+    }
+
+    function getAscentCount() as Number { return _ascentCount; }
+    function getDescentCount() as Number { return _descentCount; }
+    function getAscentTime() as Number { return _ascentTime; }
+    function getDescentTime() as Number { return _descentTime; }
+    function getAscentDistance() as Float { return _ascentDistance; }
+    function getDescentDistance() as Float { return _descentDistance; }
+    function getMaxDescentSpeed() as Float { return _maxDescentSpeed; }
 
     function getSegmentTime() as Number? {
         var now = getTimerTime();

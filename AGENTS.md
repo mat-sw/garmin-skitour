@@ -48,9 +48,11 @@ Odczytane z `Devices/fr255/{compiler,simulator}.json` w SDK — nie z pamięci.
 - **GNSS:** GPS L1/L5, GALILEO L1/L5, GLONASS, BEIDOU L1/L5, **SatIQ**.
 - **Fonty systemowe:** `xtiny, tiny, small, medium, large` oraz numeryczne
   `numberMild, numberMedium, numberHot, numberThaiHot`. Fontów `FONT_AUX*` **nie ma**.
-- **Uprawnienia w `manifest.xml`:** `Positioning` dla `Toybox.Position`, `Fit` dla
-  `Toybox.ActivityRecording` oraz **osobno** `FitContributor` dla własnych pól FIT.
-  Samo `Fit` nie wystarcza — kompilator odrzuca `Toybox.FitContributor` bez tego wpisu.
+- **Uprawnienia w `manifest.xml`:** każdy moduł wymagający uprawnienia ma **własny** wpis.
+  Aktualnie: `Positioning` (`Toybox.Position`), `Fit` (`Toybox.ActivityRecording`),
+  `FitContributor` (własne pola FIT — samo `Fit` **nie wystarcza**), `UserProfile`
+  (strefy tętna). Kompilator mówi wprost, którego brakuje: `Permission 'X' required for…`.
+  Nie zakładaj, że jedno uprawnienie obsłuży pokrewny moduł.
 - **Glify:** polskie znaki diakrytyczne i `Σ` renderują się poprawnie, ale minus
   typograficzny `−` (U+2212) daje **pusty prostokąt**. Do wartości ujemnych używaj
   dywizu `-`. Pełna lista sprawdzonych znaków: `docs/EKRANY.md`.
@@ -209,6 +211,15 @@ PAUSE_DELAY_SEC       = 3       // jak długo poniżej progu, zanim pauza zadzia
 **Dlaczego auto-pauza jest wyłączona na podejściu:** marszowe tempo na fokach w stromym
 terenie to realnie 2–3 km/h. Próg 3 km/h włączałby pauzę w trakcie normalnego podejścia.
 Nie „napraw” tego, obniżając próg globalnie — progi zjazdowe są dobre i mają zostać.
+
+**Auto-pauza w buildzie debug jest wyłączona.** `Config.autoPauseApplies()` ma dwa
+warianty wybierane adnotacją przy kompilacji: `./tools/build.sh` wyłącza auto-pauzę,
+`./tools/build.sh --release` włącza. Wymuszenie: `CIQ_AUTOPAUSE=on|off` w `.env.local`.
+Skrypt zawsze wypisuje stan, żeby to nigdy nie było niespodzianką.
+
+Adnotacje wyklucza się **wyłącznie przez plik jungle** (`base.excludeAnnotations`);
+opcja `-x` jest przestarzała i niekompatybilna z `-f`. `build.sh` generuje w tym celu
+`bin/autopause.jungle` i przekazuje `-f "monkey.jungle;bin/autopause.jungle"`.
 
 Progi trafiają też do **tekstu na ekranie** (`poniżej 3.0 km/h przez 3 s`, `> 4.0 km/h`) —
 komunikaty są składane z tych stałych, więc zmiana progu automatycznie aktualizuje to,

@@ -4,6 +4,7 @@ import Toybox.Math;
 import Toybox.Position;
 import Toybox.System;
 import Toybox.Timer;
+import Toybox.UserProfile;
 import Toybox.WatchUi;
 
 //! Silnik pięciu ekranów danych.
@@ -44,15 +45,22 @@ class SkiTourView extends WatchUi.View {
     private var _lblTotalLoss as String = "";
     private var _lblAltitude as String = "";
     private var _lblSpeed as String = "";
-    private var _lblAvgAscent as String = "";
-    private var _lblMax as String = "";
+    private var _lblVAvg as String = "";
+    private var _lblVMax as String = "";
     private var _lblMoving as String = "";
     private var _unitBpm as String = "";
-    private var _hrZoneCaption as String = "";
-    private var _hrStats as String = "";
     private var _lblCalories as String = "";
     private var _lblSunset as String = "";
     private var _lblStart as String = "";
+    private var _lblZone as String = "";
+    private var _lblAvgShort as String = "";
+    private var _lblMaxShort as String = "";
+
+    // Strefy tętna i ich kolory pobierane raz — nie zmieniają się w trakcie
+    // aktywności, a onUpdate nie może alokować (AGENTS.md §9).
+    private var _hrZones as Array<Number>?;
+    private var _zoneNames as Array<String> = [];
+    private var _zoneColors as Array<Graphics.ColorType> = [];
 
     private var _titleAcquiring as String = "";
     private var _actionStart as String = "";
@@ -74,7 +82,6 @@ class SkiTourView extends WatchUi.View {
     private var _lblDescentDrop as String = "";
     private var _lblAscentSum as String = "";
     private var _lblCurrent as String = "";
-    private var _lblAverage as String = "";
     private var _lblDescentTime as String = "";
     private var _lblSegment as String = "";
     private var _toastAscentNote as String = "";
@@ -244,42 +251,41 @@ class SkiTourView extends WatchUi.View {
         if (isAscent()) {
             drawPrimary(dc, _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
             drawPair(dc,
-                _lblAvgAscent, Fmt.kmh(stats.getSegmentAverageSpeed()),
-                _lblMax, Fmt.kmh(stats.getSegmentMaxSpeed()));
+                _lblVAvg, Fmt.kmh(stats.getSegmentAverageSpeed()),
+                _lblVMax, Fmt.kmh(stats.getSegmentMaxSpeed()));
             drawMiniSingle(dc, _lblMoving, Fmt.duration(stats.getTimerTime()));
         } else {
             drawPrimary(dc, _lblMaxDescent, Fmt.kmh(stats.getSegmentMaxSpeed()));
             drawPair(dc,
                 _lblCurrent, Fmt.kmh(stats.getCurrentSpeed()),
-                _lblAverage, Fmt.kmh(stats.getSegmentAverageSpeed()));
+                _lblVAvg, Fmt.kmh(stats.getSegmentAverageSpeed()));
             drawMiniSingle(dc, _lblDescentTime, Fmt.duration(stats.getSegmentTime()));
         }
     }
 
     //! Ekran wspólny dla obu trybów — bez paska trybu i bez koloru trybu.
+    //!
+    //! Strefy pochodzą z profilu użytkownika, nie z zaślepki. Gdy tętna nie ma
+    //! albo profil nie zwróci kompletu granic, pasek rysuje się bez podświetlenia.
     private function drawHeartRate(dc as Dc) as Void {
+        var stats = _manager.getStats();
+        var heartRate = stats.getHeartRate();
+        var zone = zoneFor(heartRate);
+
         drawTopBar(dc);
         drawPlainTitle(dc, _titleHr);
 
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.HR_VALUE_X, Config.HR_VALUE_Y, _fontPair,
-            Fmt.integer(_manager.getStats().getHeartRate()),
-            Graphics.TEXT_JUSTIFY_CENTER);
+            Fmt.integer(heartRate), Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.HR_UNIT_X, Config.HR_VALUE_Y, Graphics.FONT_XTINY, _unitBpm,
             Graphics.TEXT_JUSTIFY_LEFT);
 
-        var zoneColors = [
-            Graphics.COLOR_LT_GRAY,
-            Graphics.COLOR_BLUE,
-            Graphics.COLOR_GREEN,
-            Graphics.COLOR_ORANGE,
-            Graphics.COLOR_RED
-        ];
-        for (var i = 0; i < zoneColors.size(); i++) {
-            var active = (i == Config.HR_ZONE_STUB);
-            dc.setColor(zoneColors[i] as Number, Graphics.COLOR_TRANSPARENT);
+        for (var i = 0; i < Config.HR_ZONE_COUNT; i++) {
+            var active = (i == zone);
+            dc.setColor(_zoneColors[i] as Graphics.ColorType, Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(
                 Config.HR_ZONE_FIRST_X + i * Config.HR_ZONE_STEP,
                 active ? Config.HR_ZONE_ACTIVE_TOP : Config.HR_ZONE_IDLE_TOP,
@@ -288,12 +294,32 @@ class SkiTourView extends WatchUi.View {
         }
 
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.HR_CAPTION_Y, Graphics.FONT_XTINY,
-            _hrZoneCaption, Graphics.TEXT_JUSTIFY_CENTER);
+        var caption = (zone == Config.HR_ZONE_NONE)
+            ? Fmt.PLACEHOLDER
+            : _lblZone + " " + (zone + 1).format("%d") + " · " + _zoneNames[zone];
+        drawAt(dc, Config.CENTER_X, Config.HR_CAPTION_Y, Graphics.FONT_XTINY, caption,
+            Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.HR_STATS_Y, Graphics.FONT_XTINY,
-            _hrStats, Graphics.TEXT_JUSTIFY_CENTER);
+            _lblAvgShort + " " + Fmt.integer(stats.getAverageHeartRate()) + " · "
+                + _lblMaxShort + " " + Fmt.integer(stats.getMaxHeartRate()),
+            Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Indeks strefy 0-4 dla danego tętna albo HR_ZONE_NONE.
+    private function zoneFor(heartRate as Number?) as Number {
+        var zones = _hrZones;
+        if (heartRate == null || zones == null
+                || zones.size() < Config.HR_BOUNDARY_COUNT) {
+            return Config.HR_ZONE_NONE;
+        }
+        for (var i = Config.HR_ZONE_COUNT; i > 0; i--) {
+            if (heartRate >= (zones[i - 1] as Number)) {
+                return i - 1;
+            }
+        }
+        return Config.HR_ZONE_NONE;
     }
 
     //! Ekran wspólny dla obu trybów.
@@ -888,15 +914,32 @@ class SkiTourView extends WatchUi.View {
         _lblTotalLoss = WatchUi.loadResource(Rez.Strings.LblTotalLoss) as String;
         _lblAltitude = WatchUi.loadResource(Rez.Strings.LblAltitude) as String;
         _lblSpeed = WatchUi.loadResource(Rez.Strings.LblSpeed) as String;
-        _lblAvgAscent = WatchUi.loadResource(Rez.Strings.LblAvgAscent) as String;
-        _lblMax = WatchUi.loadResource(Rez.Strings.LblMax) as String;
+        _lblVAvg = WatchUi.loadResource(Rez.Strings.LblVAvg) as String;
+        _lblVMax = WatchUi.loadResource(Rez.Strings.LblVMax) as String;
         _lblMoving = WatchUi.loadResource(Rez.Strings.LblMoving) as String;
         _unitBpm = WatchUi.loadResource(Rez.Strings.UnitBpm) as String;
-        _hrZoneCaption = WatchUi.loadResource(Rez.Strings.HrZoneCaption) as String;
-        _hrStats = WatchUi.loadResource(Rez.Strings.HrStats) as String;
         _lblCalories = WatchUi.loadResource(Rez.Strings.LblCalories) as String;
         _lblSunset = WatchUi.loadResource(Rez.Strings.LblSunset) as String;
         _lblStart = WatchUi.loadResource(Rez.Strings.LblStart) as String;
+        _lblZone = WatchUi.loadResource(Rez.Strings.LblZone) as String;
+        _lblAvgShort = WatchUi.loadResource(Rez.Strings.LblAvgShort) as String;
+        _lblMaxShort = WatchUi.loadResource(Rez.Strings.LblMaxShort) as String;
+
+        _hrZones = UserProfile.getHeartRateZones(UserProfile.HR_ZONE_SPORT_GENERIC);
+        _zoneNames = [
+            WatchUi.loadResource(Rez.Strings.Zone1) as String,
+            WatchUi.loadResource(Rez.Strings.Zone2) as String,
+            WatchUi.loadResource(Rez.Strings.Zone3) as String,
+            WatchUi.loadResource(Rez.Strings.Zone4) as String,
+            WatchUi.loadResource(Rez.Strings.Zone5) as String
+        ];
+        _zoneColors = [
+            Graphics.COLOR_LT_GRAY,
+            Graphics.COLOR_BLUE,
+            Graphics.COLOR_GREEN,
+            Graphics.COLOR_ORANGE,
+            Graphics.COLOR_RED
+        ];
 
         _titleAcquiring = WatchUi.loadResource(Rez.Strings.TitleAcquiring) as String;
         _actionStart = WatchUi.loadResource(Rez.Strings.ActionStart) as String;
@@ -918,7 +961,6 @@ class SkiTourView extends WatchUi.View {
         _lblDescentDrop = WatchUi.loadResource(Rez.Strings.LblDescentDrop) as String;
         _lblAscentSum = WatchUi.loadResource(Rez.Strings.LblAscentSum) as String;
         _lblCurrent = WatchUi.loadResource(Rez.Strings.LblCurrent) as String;
-        _lblAverage = WatchUi.loadResource(Rez.Strings.LblAverage) as String;
         _lblDescentTime = WatchUi.loadResource(Rez.Strings.LblDescentTime) as String;
         _lblSegment = WatchUi.loadResource(Rez.Strings.LblSegment) as String;
         _toastAscentNote = WatchUi.loadResource(Rez.Strings.ToastAscentNote) as String;

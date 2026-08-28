@@ -66,9 +66,7 @@ class AutoPauseManager {
     }
 
     private function appliesToCurrentMode() as Boolean {
-        return (_state.getMode() == Config.MODE_ASCENT)
-            ? Config.AUTOPAUSE_IN_ASCENT
-            : Config.AUTOPAUSE_IN_DESCENT;
+        return Config.autoPauseApplies(_state.getMode());
     }
 
     private function toMps(kmh as Float) as Float {

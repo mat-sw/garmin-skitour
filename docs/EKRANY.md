@@ -177,8 +177,8 @@ inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na
 |---|---|---|---|---|
 | 1 | Podstawowy | **czas podejścia** | dystans · tempo | wysokość · tętno |
 | 2 | Przewyższenie | **przewyższenie w tym podejściu** | od startu Σ · zjazd Σ | wysokość bezwzględna |
-| 3 | Prędkość | **prędkość bieżąca** | śr. podejścia · max | czas w ruchu |
-| 4 | Tętno | **tętno** + pasek 5 stref | — | średnia · max |
+| 3 | Prędkość | **prędkość bieżąca** | V-ŚR. · V-MAX | czas w ruchu |
+| 4 | Tętno | **tętno** + pasek 5 stref z `UserProfile` | — | średnia · max |
 | 5 | Stan wyprawy | **czas aktywności** | do zmroku · kalorie | godzina startu |
 
 Uzasadnienie ekranu 1: na podejściu liczy się tempo i to, ile jeszcze zostało w górę.
@@ -191,7 +191,7 @@ z rozdziałem „w tym podejściu” / „od startu”, bo bez tego rozdziału l
 |---|---|---|---|---|
 | 1 | Podstawowy | **prędkość bieżąca** | max zjazdu · spadek | dystans · tętno |
 | 2 | Przewyższenie | **spadek tego zjazdu** | zjazd Σ · podejście Σ | wysokość bezwzględna |
-| 3 | Prędkość | **max zjazdu** | bieżąca · średnia | czas zjazdu |
+| 3 | Prędkość | **max zjazdu** | bieżąca · V-ŚR. | czas zjazdu |
 | 4 | Tętno | identycznie jak ASCENT/4 | — | — |
 | 5 | Stan wyprawy | identycznie jak ASCENT/5 | — | — |
 
