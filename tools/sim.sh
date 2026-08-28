@@ -23,16 +23,11 @@ else
   sleep 3   # symulator potrzebuje chwili na otwarcie portu sterującego
 fi
 
-# Podpięty monkeydo trzyma połączenie sterujące symulatora. Drugi nie zdoła się
-# połączyć, więc przed wgraniem zwalniamy poprzedni.
-if pgrep -f "$CIQ_SDK_HOME/bin/monkeydo" >/dev/null 2>&1; then
-  echo "Zwalniam poprzednie połączenie monkeydo…"
-  pkill -f "$CIQ_SDK_HOME/bin/monkeydo" || true
-  sleep 1
-fi
-
 echo "Wgrywam bin/SkiTour.prg na ${CIQ_DEVICE}…"
 # monkeydo bywa podpięty do symulatora i strumieniuje wyjście System.println —
 # wtedy nie kończy się sam. To nie jest zawieszenie; przerwij Ctrl+C, gdy skończysz.
-# Aplikacja zostaje w symulatorze także po odpięciu.
+#
+# NIE zabijaj tego procesu z zewnątrz (pkill, kill): SIGTERM dla monkeydo zatrzymuje
+# także aplikację w symulatorze i przyciski przestają reagować. Ponowne uruchomienie
+# sim.sh podmienia aplikację samo, bez sprzątania poprzedniego połączenia.
 "$CIQ_SDK_HOME/bin/monkeydo" "$REPO_ROOT/bin/SkiTour.prg" "$CIQ_DEVICE"

@@ -96,7 +96,11 @@ z `current-sdk.cfg`. Wpisuj ją tylko, gdy masz kilka wersji SDK.
 
 `sim.sh` po wgraniu aplikacji bywa **podpięty** do symulatora i strumieniuje wyjście
 `System.println` — wtedy nie kończy się sam. To nie jest zawieszenie; przerwij `Ctrl+C`,
-gdy skończysz. Aplikacja zostaje w symulatorze także po odpięciu.
+gdy skończysz.
+
+**Nie zabijaj `monkeydo` z zewnątrz** (`pkill`, `kill`). SIGTERM dla tego procesu
+zatrzymuje także aplikację w symulatorze — ekran zostaje zamrożony i przyciski
+przestają reagować. Ponowne `./tools/sim.sh` podmienia aplikację samo.
 
 W symulatorze przydatne: *Simulation → Activity Data* (podanie prędkości/wysokości)
 oraz *Simulation → GPS* (wymuszenie fixa).
