@@ -48,6 +48,65 @@ Sam kolor nie wystarczy — MIP w mroźnym słońcu, gogle, daltonizm.
 
 ---
 
+## 2a. Siatka układu — współrzędne
+
+Układ odniesienia: **260 × 260 px, środek (130, 130), promień 130**.
+Wszystkie `y` to **linie bazowe tekstu**, nie górne krawędzie.
+
+| Element | Pozycja | Font | Kolor |
+|---|---|---|---|
+| Godzina | `x=130`, `y=22`, wyśrodkowana | `FONT_XTINY` | szary |
+| Pasek trybu — tło | `rect(0, 30, 260, 34)` | — | kolor trybu |
+| Pasek trybu — tekst | `x=130`, `y=54` | `FONT_MEDIUM` | czarny |
+| Pole główne — etykieta | `x=130`, `y=84` | `FONT_XTINY` | szary |
+| Pole główne — wartość | `x=130`, `y=126` | `FONT_NUMBER_*` | biały |
+| Kreska pozioma | `y=138` | — | ciemnoszary |
+| Para — etykiety | `x=88` i `x=174`, `y=158` | `FONT_XTINY` | szary |
+| Para — wartości | `x=88` i `x=174`, `y=188` | `FONT_NUMBER_MILD` | biały |
+| Kreska pionowa | `x=130`, od `y=146` do `y=196` | — | ciemnoszary |
+| Kreska pozioma | `y=196` | — | ciemnoszary |
+| Para drobna — etykiety | `x=88` i `x=174`, `y=212` | `FONT_XTINY` | szary |
+| Para drobna — wartości | `x=88` i `x=174`, `y=234` | `FONT_TINY` | biały |
+| Kropki stron | `x=248`, `y = 104, 117, 130, 143, 156` | r=3 aktywna, r=2 nieaktywna | biały / szary |
+
+### Ile miejsca jest na danej wysokości
+
+Ekran jest okrągły — dostępna szerokość to `2 · √(130² − (y−130)²)`.
+
+| `y` | Maks. szerokość |
+|---|---|
+| 22 | 144 px |
+| 54 | 211 px |
+| 126 | 260 px |
+| 188 | 233 px |
+| 234 | 156 px |
+
+Wniosek praktyczny: **para drobna na `y=234` ma tylko ~156 px na dwie wartości.**
+Etykiety w tej strefie muszą być krótkie (`WYS`, `HR`), nie pełne słowa.
+
+### Fonty i kolory
+
+Na fr255 dostępne są wyłącznie: `FONT_XTINY`, `FONT_TINY`, `FONT_SMALL`, `FONT_MEDIUM`,
+`FONT_LARGE` oraz numeryczne `FONT_NUMBER_MILD`, `FONT_NUMBER_MEDIUM`, `FONT_NUMBER_HOT`,
+`FONT_NUMBER_THAI_HOT`. **Fontów `FONT_AUX*` nie ma.**
+
+`FONT_LARGE` ma ok. 25 px — duże liczby muszą korzystać z rodziny `FONT_NUMBER_*`.
+**Nie zakładaj wysokości fontu**; zmierz `dc.getFontHeight(font)` i `dc.getTextWidthInPixels()`
+w symulatorze i dobierz wariant tak, aby tekst mieścił się w szerokości z tabeli powyżej.
+
+| Rola | Stała `Graphics` |
+|---|---|
+| Tło ekranu | `COLOR_BLACK` |
+| Tekst główny | `COLOR_WHITE` |
+| Etykiety, wartości drugorzędne | `COLOR_LT_GRAY` |
+| Kreski | `COLOR_DK_GRAY` |
+| Pasek ASCENT | `COLOR_ORANGE` |
+| Pasek DESCENT | `COLOR_BLUE` |
+| Stan dobry (GPS, zapis) | `COLOR_GREEN` |
+| Ostrzeżenie, „Odrzuć” | `COLOR_RED` |
+
+---
+
 ## 3. Ekrany trybu ASCENT
 
 | # | Nazwa | Pole główne | Para | Para drobna |
