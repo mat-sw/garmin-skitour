@@ -5,6 +5,7 @@ enum StateId {
     STATE_IDLE,
     STATE_STARTING,
     STATE_RECORDING,
+    STATE_PAUSED,
     STATE_FINISHED
 }
 
@@ -31,6 +32,11 @@ class ActivityState {
 
     function isRecording() as Boolean {
         return _state == STATE_RECORDING;
+    }
+
+    //! Aktywność trwa — nagrywa albo jest w pauzie. Sesja w obu przypadkach istnieje.
+    function isActive() as Boolean {
+        return _state == STATE_RECORDING || _state == STATE_PAUSED;
     }
 
     function getMode() as Config.Mode {

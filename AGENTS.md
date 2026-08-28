@@ -188,6 +188,9 @@ Niezmienniki, których agentowi nie wolno złamać:
    „Okrążenie” — lap powstaje wyłącznie przy zmianie trybu przyciskiem BACK. Dwa sposoby
    na to samo zdarzenie tylko myliłyby użytkownika.
 8. Pauza ręczna **nie tworzy lapu**, tak jak w natywnych aktywnościach Garmina.
+9. Zmiana trybu na taki, w którym auto-pauza nie działa, **wznawia nagrywanie**.
+   Bez tej reguły użytkownik, który przełączył się na ASCENT w trakcie auto-pauzy,
+   zostałby w pauzie, z której nic by go nie wyciągnęło. Do potwierdzenia w #10.
 
 ## 8. Parametry strojeniowe
 
@@ -206,6 +209,10 @@ PAUSE_DELAY_SEC       = 3       // jak długo poniżej progu, zanim pauza zadzia
 **Dlaczego auto-pauza jest wyłączona na podejściu:** marszowe tempo na fokach w stromym
 terenie to realnie 2–3 km/h. Próg 3 km/h włączałby pauzę w trakcie normalnego podejścia.
 Nie „napraw” tego, obniżając próg globalnie — progi zjazdowe są dobre i mają zostać.
+
+Progi trafiają też do **tekstu na ekranie** (`poniżej 3.0 km/h przez 3 s`, `> 4.0 km/h`) —
+komunikaty są składane z tych stałych, więc zmiana progu automatycznie aktualizuje to,
+co widzi użytkownik. Nie wpisuj wartości progów do `strings.xml`.
 
 ## 9. Bateria — twarde reguły
 
@@ -341,8 +348,10 @@ Agent, który natrafi na jedną z nich, **pyta**, nie decyduje sam.
 1. **Ekran utraty fixa GPS** — poza specyfikacją, ale realny na wielogodzinnej trasie.
 2. **Prezentacja `SUB_SPORT_BACKCOUNTRY` w Garmin Connect** — do sprawdzenia na pierwszym
    realnym zapisie FIT, nie da się rozstrzygnąć w symulatorze.
-3. **Zmiana trybu w stanie `PAUSED`** — zachowanie niezdefiniowane; do rozstrzygnięcia
-   w fazie 10 (#10, scenariusz 6) i dopisania tutaj jako niezmiennik.
+3. **Zmiana trybu w stanie `PAUSED`** — zachowanie wstępnie zdefiniowane
+   (niezmiennik 9: przejście na tryb bez auto-pauzy wznawia nagrywanie),
+   ale wymaga potwierdzenia w #10, scenariusz 6. Otwarte pozostaje, czy
+   `Session.addLap()` w ogóle działa na zatrzymanej sesji.
 4. **Warianty `fr255s` / `fr255sm` (218 × 218)** — czy w ogóle je wspierać. Wymagałoby
    drugiego zestawu współrzędnych układu.
 

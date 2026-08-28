@@ -16,6 +16,7 @@ class SkiTourApp extends Application.AppBase {
         var manager = new ActivityManager();
         _manager = manager;
         var view = new SkiTourView(manager);
+        manager.setToastSink(view);
         return [ view, new SkiTourDelegate(manager, view) ];
     }
 

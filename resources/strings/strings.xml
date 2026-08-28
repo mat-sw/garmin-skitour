@@ -50,6 +50,17 @@
     <string id="ToastAscentNote">Licznik podejścia od zera</string>
     <string id="ToastDescentNote">MAX wyzerowany</string>
 
+    <!-- Auto-pauza -->
+    <string id="TitlePause">PAUZA</string>
+    <string id="ToastAutoPause">AUTO-PAUZA</string>
+    <string id="ToastOnlyDescent">TYLKO NA ZJEŹDZIE</string>
+    <string id="ToastRecording">NAGRYWANIE</string>
+    <string id="LblResumeAt">WZNOWIENIE PRZY</string>
+    <string id="WordBelow">poniżej</string>
+    <string id="WordFor">przez</string>
+    <string id="UnitKmh">km/h</string>
+    <string id="UnitSec">s</string>
+
     <!-- Ekrany startu i zakończenia -->
     <string id="TitleAcquiring">SZUKAM GPS</string>
     <string id="ActionStart">START</string>

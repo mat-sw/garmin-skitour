@@ -222,7 +222,7 @@ na ekranie obsługiwanym przyciskami zaznaczenie musi być widoczne z odległoś
 |---|---|
 | `IDLE` | tytuł `SKI TOUR`, słupki jakości GPS, status, wysokość i bateria, przycisk `▶ START`, podpowiedź `BACK — wyjście` |
 | `STARTING` | `SZUKAM GPS`, słupki jakości, licznik sekund, opcja `START MIMO TO`, `BACK — anuluj` |
-| `PAUSED` | pasek `⏸ PAUZA`, wartości **zamrożone, ale widoczne i przygaszone**, na dole warunek wznowienia: `> 4.0 km/h` |
+| `PAUSED` | pasek `PAUZA` (biały, czarny tekst), pole główne = czas segmentu, para = `DYSTANS` i `PRĘDKOŚĆ`, wszystko **przygaszone**; zamiast pary drobnej `WZNOWIENIE PRZY` (`y=216`) i `> 4.0 km/h` (`y=240`, lodowy) |
 | `FINISHED` | `ZAKOŃCZYĆ?` + bilans, przyciski `ZAPISZ` (wypełniony), `WZNÓW` (obrys), za kreską `ODRZUĆ` (czerwony obrys) |
 | Podsumowanie | `ZAPISANO`, czas całkowity, `↑ n podejść / +X m`, `↓ n zjazdów / −Y m`, dystans i max, liczba lapów w FIT |
 
@@ -246,8 +246,16 @@ Pełnoekranowe, ~2 s, potem powrót do ostatnio oglądanego ekranu danych.
 |---|---|
 | → DESCENT | tło lodowe, `↓`, `DESCENT`, `SEGMENT n`, `MAX wyzerowany` |
 | → ASCENT | tło bursztynowe, `↑`, `ASCENT`, `SEGMENT n`, `Licznik podejścia od zera` |
-| Auto-pauza | czarne tło, ikona pauzy, `AUTO-PAUZA`, `poniżej 3.0 km/h`, `przez 3 s` |
+| Auto-pauza | czarne tło, ikona pauzy, `AUTO-PAUZA`, `poniżej 3.0 km/h przez 3 s`, `TYLKO NA ZJEŹDZIE` |
 | Wznowienie | czarne tło, ikona play na zielono, `NAGRYWANIE`, aktualna prędkość, tryb i numer segmentu |
+
+Ikona pauzy i wznowienia: okrąg `r=42` o środku `(130, 112)`, grubość obrysu 3.
+W pauzie dwa prostokąty `8 × 36` na `x=118` i `x=134`, `y=94`. Przy wznowieniu
+trójkąt `(116, 92) → (154, 112) → (116, 132)` w kolorze zielonym.
+Tytuł `y=190`, pierwszy wiersz `y=214`, drugi `y=238`.
+
+Teksty progów są **składane ze stałych z `Config.mc`**, nie wpisane na sztywno —
+zmiana progu automatycznie zmienia to, co widzi użytkownik.
 
 Komunikat auto-pauzy podaje **powód**. Bez powodu pauza wygląda jak zawieszenie zegarka.
 

@@ -85,6 +85,45 @@ module Config {
     const BATTERY_BAR_W = 128;
     const BATTERY_BAR_H = 10;
 
+    // --- auto-pauza ---
+    //
+    // Działa WYŁĄCZNIE na zjeździe. Marszowe tempo na fokach w stromym terenie
+    // to realnie 2-3 km/h, więc próg zjazdowy pauzowałby w trakcie normalnego
+    // podejścia. Na podejściu pauzuje się ręcznie przyciskiem START/STOP.
+    // Nie "naprawiaj" tego, obniżając próg globalnie (AGENTS.md §8).
+    const AUTOPAUSE_IN_ASCENT = false;
+    const AUTOPAUSE_IN_DESCENT = true;
+
+    const PAUSE_SPEED_KMH = 3.0;    // poniżej tego -> kandydat do pauzy
+    const RESUME_SPEED_KMH = 4.0;   // powyżej tego -> wznowienie
+    const PAUSE_DELAY_SEC = 3;      // jak długo poniżej progu, zanim pauza zadziała
+
+    // --- rodzaje komunikatów pełnoekranowych ---
+    const TOAST_NONE = 0;
+    const TOAST_MODE = 1;
+    const TOAST_PAUSE = 2;
+    const TOAST_RESUME = 3;
+
+    // --- ekran pauzy ---
+    const PAUSE_HINT_LABEL_Y = 216;
+    const PAUSE_HINT_VALUE_Y = 240;
+
+    // --- ikona w komunikacie pauzy i wznowienia ---
+    const ICON_CENTER_Y = 112;
+    const ICON_RADIUS = 42;
+    const ICON_BAR_W = 8;
+    const ICON_BAR_H = 36;
+    const ICON_BAR_LEFT_X = 118;
+    const ICON_BAR_RIGHT_X = 134;
+    const ICON_BAR_TOP = 94;
+    const ICON_PLAY_LEFT = 116;
+    const ICON_PLAY_RIGHT = 154;
+    const ICON_PLAY_TOP = 92;
+    const ICON_PLAY_BOTTOM = 132;
+    const ICON_TITLE_Y = 190;
+    const ICON_LINE1_Y = 214;
+    const ICON_LINE2_Y = 238;
+
     // --- komunikat zmiany trybu (pełny ekran, ~2 s) ---
     const TOAST_MS = 2000;
     const TOAST_ARROW_TOP = 52;

@@ -19,10 +19,10 @@ class SkiTourView extends WatchUi.View {
     private var _page as Number = Config.PAGE_MAIN;
     private var _menuIndex as Number = Config.MENU_SAVE;
 
-    // Komunikat zmiany trybu. Jeden timer tworzony raz — restartowany, nie alokowany
-    // ponownie przy każdej zmianie.
+    // Komunikaty pełnoekranowe. Jeden timer tworzony raz — restartowany, nie
+    // alokowany ponownie przy każdym komunikacie.
     private var _toastTimer as Timer.Timer;
-    private var _toastVisible as Boolean = false;
+    private var _toastKind as Number = Config.TOAST_NONE;
 
     // Fonty dobrane raz, w onLayout — patrz Config.SAMPLE_*.
     private var _fontPrimary as FontType = Graphics.FONT_NUMBER_MILD;
@@ -81,6 +81,16 @@ class SkiTourView extends WatchUi.View {
     private var _lblSegment as String = "";
     private var _toastAscentNote as String = "";
     private var _toastDescentNote as String = "";
+
+    private var _titlePause as String = "";
+    private var _toastAutoPause as String = "";
+    private var _toastOnlyDescent as String = "";
+    private var _toastRecording as String = "";
+    private var _lblResumeAt as String = "";
+    private var _wordBelow as String = "";
+    private var _wordFor as String = "";
+    private var _unitKmh as String = "";
+    private var _unitSec as String = "";
     private var _stubSunset as String = "";
 
     function initialize(manager as ActivityManager) {
@@ -105,16 +115,17 @@ class SkiTourView extends WatchUi.View {
         dc.setColor(Config.COLOR_VALUE, Config.COLOR_BG);
         dc.clear();
 
-        // Komunikat pokazujemy wyłącznie w trakcie nagrywania — gdyby użytkownik
-        // w tym czasie nacisnął START, menu nie może zostać zasłonięte.
-        if (_toastVisible && _manager.getState().isRecording()) {
-            drawModeToast(dc);
+        // Komunikat pokazujemy wyłącznie w trakcie trwającej aktywności — gdyby
+        // użytkownik w tym czasie nacisnął START, menu nie może zostać zasłonięte.
+        if (_toastKind != Config.TOAST_NONE && _manager.getState().isActive()) {
+            drawToast(dc);
             return;
         }
 
         switch (_manager.getState().get()) {
             case STATE_IDLE:      drawIdle(dc);      return;
             case STATE_STARTING:  drawAcquiring(dc); return;
+            case STATE_PAUSED:    drawPaused(dc);    return;
             case STATE_FINISHED:  drawFinish(dc);    return;
         }
 
@@ -155,16 +166,16 @@ class SkiTourView extends WatchUi.View {
         _menuIndex = Config.MENU_SAVE;
     }
 
-    //! Pokazuje potwierdzenie zmiany trybu. Po jego zniknięciu wracamy do **tego
+    //! Pokazuje komunikat pełnoekranowy. Po jego zniknięciu wracamy do **tego
     //! samego** ekranu danych, który był oglądany — _page nie jest ruszane.
-    function showModeToast() as Void {
-        _toastVisible = true;
+    function showToast(kind as Number) as Void {
+        _toastKind = kind;
         _toastTimer.stop();
-        _toastTimer.start(method(:hideModeToast), Config.TOAST_MS, false);
+        _toastTimer.start(method(:hideToast), Config.TOAST_MS, false);
     }
 
-    function hideModeToast() as Void {
-        _toastVisible = false;
+    function hideToast() as Void {
+        _toastKind = Config.TOAST_NONE;
         WatchUi.requestUpdate();
     }
 
@@ -302,6 +313,116 @@ class SkiTourView extends WatchUi.View {
             _statusFooter, Graphics.TEXT_JUSTIFY_CENTER);
 
         drawBatteryBar(dc, battery);
+    }
+
+    private function drawToast(dc as Dc) as Void {
+        switch (_toastKind) {
+            case Config.TOAST_PAUSE:  drawPauseToast(dc);  return;
+            case Config.TOAST_RESUME: drawResumeToast(dc); return;
+        }
+        drawModeToast(dc);
+    }
+
+    //! Wejście w auto-pauzę. Komunikat podaje **powód** — bez niego pauza wygląda
+    //! jak zawieszenie zegarka.
+    private function drawPauseToast(dc as Dc) as Void {
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(3);
+        dc.drawCircle(Config.CENTER_X, Config.ICON_CENTER_Y, Config.ICON_RADIUS);
+        dc.setPenWidth(1);
+        dc.fillRectangle(Config.ICON_BAR_LEFT_X, Config.ICON_BAR_TOP,
+            Config.ICON_BAR_W, Config.ICON_BAR_H);
+        dc.fillRectangle(Config.ICON_BAR_RIGHT_X, Config.ICON_BAR_TOP,
+            Config.ICON_BAR_W, Config.ICON_BAR_H);
+
+        drawAt(dc, Config.CENTER_X, Config.ICON_TITLE_Y, Graphics.FONT_SMALL,
+            _toastAutoPause, Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        var reason = _wordBelow + " " + Config.PAUSE_SPEED_KMH.format("%.1f") + " "
+            + _unitKmh + " " + _wordFor + " "
+            + Config.PAUSE_DELAY_SEC.format("%d") + " " + _unitSec;
+        drawAt(dc, Config.CENTER_X, Config.ICON_LINE1_Y, Graphics.FONT_XTINY, reason,
+            Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_DESCENT, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.ICON_LINE2_Y, Graphics.FONT_XTINY,
+            _toastOnlyDescent, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Wznowienie — symetryczne potwierdzenie powrotu do nagrywania.
+    private function drawResumeToast(dc as Dc) as Void {
+        var stats = _manager.getStats();
+
+        dc.setColor(Config.COLOR_OK, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(3);
+        dc.drawCircle(Config.CENTER_X, Config.ICON_CENTER_Y, Config.ICON_RADIUS);
+        dc.setPenWidth(1);
+        dc.fillPolygon([
+            [Config.ICON_PLAY_LEFT, Config.ICON_PLAY_TOP],
+            [Config.ICON_PLAY_RIGHT, Config.ICON_CENTER_Y],
+            [Config.ICON_PLAY_LEFT, Config.ICON_PLAY_BOTTOM]
+        ] as Array<Point2D>);
+
+        drawAt(dc, Config.CENTER_X, Config.ICON_TITLE_Y, Graphics.FONT_SMALL,
+            _toastRecording, Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.ICON_LINE1_Y, Graphics.FONT_XTINY,
+            Fmt.kmh(stats.getCurrentSpeed()) + " " + _unitKmh,
+            Graphics.TEXT_JUSTIFY_CENTER);
+
+        var segment = (isAscent() ? _modeAscent : _modeDescent) + " · "
+            + _lblSegment.toLower() + " "
+            + _manager.getState().getSegmentNumber().format("%d");
+        drawAt(dc, Config.CENTER_X, Config.ICON_LINE2_Y, Graphics.FONT_XTINY, segment,
+            Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Ekran pauzy. Wartości zamrożone, ale **widoczne i przygaszone** — zamrożone
+    //! dane to nadal dane. Na dole warunek wznowienia napisany wprost: bez niego
+    //! użytkownik przy 3,5 km/h nie wie, czy zegarek działa zgodnie z projektem.
+    private function drawPaused(dc as Dc) as Void {
+        var stats = _manager.getStats();
+        drawClock(dc);
+
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, Config.BANNER_TOP, dc.getWidth(), Config.BANNER_H);
+        dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.BANNER_TEXT_Y, Graphics.FONT_MEDIUM,
+            _titlePause, Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.PRIMARY_LABEL_Y, Graphics.FONT_XTINY,
+            isAscent() ? _lblAscentTime : _lblDescentTime, Graphics.TEXT_JUSTIFY_CENTER);
+        drawAt(dc, Config.CENTER_X, Config.PRIMARY_VALUE_Y, _fontPrimary,
+            Fmt.duration(stats.getSegmentTime()), Graphics.TEXT_JUSTIFY_CENTER);
+
+        drawRule(dc, Config.RULE_TOP_Y);
+        drawDivider(dc, Config.DIVIDER_TOP_Y, Config.DIVIDER_BOTTOM_Y);
+        drawDimmedField(dc, Config.PAIR_LEFT_X, _lblDistance,
+            Fmt.km(stats.getSegmentDistance()));
+        drawDimmedField(dc, Config.PAIR_RIGHT_X, _lblSpeed,
+            Fmt.kmh(stats.getCurrentSpeed()));
+        drawRule(dc, Config.RULE_BOTTOM_Y);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.PAUSE_HINT_LABEL_Y, Graphics.FONT_XTINY,
+            _lblResumeAt, Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_DESCENT, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.PAUSE_HINT_VALUE_Y, Graphics.FONT_TINY,
+            "> " + Config.RESUME_SPEED_KMH.format("%.1f") + " " + _unitKmh,
+            Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function drawDimmedField(dc as Dc, x as Number, label as String,
+                                     value as String) as Void {
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, x, Config.PAIR_LABEL_Y, Graphics.FONT_XTINY, label,
+            Graphics.TEXT_JUSTIFY_CENTER);
+        drawAt(dc, x, Config.PAIR_VALUE_Y, _fontPair, value,
+            Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     //! Pełnoekranowe potwierdzenie zmiany trybu. Musi być czytelne kątem oka,
@@ -736,6 +857,16 @@ class SkiTourView extends WatchUi.View {
         _lblSegment = WatchUi.loadResource(Rez.Strings.LblSegment) as String;
         _toastAscentNote = WatchUi.loadResource(Rez.Strings.ToastAscentNote) as String;
         _toastDescentNote = WatchUi.loadResource(Rez.Strings.ToastDescentNote) as String;
+
+        _titlePause = WatchUi.loadResource(Rez.Strings.TitlePause) as String;
+        _toastAutoPause = WatchUi.loadResource(Rez.Strings.ToastAutoPause) as String;
+        _toastOnlyDescent = WatchUi.loadResource(Rez.Strings.ToastOnlyDescent) as String;
+        _toastRecording = WatchUi.loadResource(Rez.Strings.ToastRecording) as String;
+        _lblResumeAt = WatchUi.loadResource(Rez.Strings.LblResumeAt) as String;
+        _wordBelow = WatchUi.loadResource(Rez.Strings.WordBelow) as String;
+        _wordFor = WatchUi.loadResource(Rez.Strings.WordFor) as String;
+        _unitKmh = WatchUi.loadResource(Rez.Strings.UnitKmh) as String;
+        _unitSec = WatchUi.loadResource(Rez.Strings.UnitSec) as String;
         _stubSunset = WatchUi.loadResource(Rez.Strings.StubSunset) as String;
     }
 }

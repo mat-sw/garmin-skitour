@@ -20,6 +20,11 @@ class ActivityManager {
 
     private var _state as ActivityState;
     private var _stats as StatsManager;
+    private var _autoPause as AutoPauseManager;
+
+    //! Widok, któremu zgłaszamy komunikaty pełnoekranowe. Ustawiany po utworzeniu
+    //! widoku — manager działa też bez niego (np. w testach).
+    private var _toastSink as SkiTourView?;
     private var _session as ActivityRecording.Session?;
     private var _timer as Timer.Timer?;
 
@@ -34,6 +39,7 @@ class ActivityManager {
     function initialize() {
         _state = new ActivityState();
         _stats = new StatsManager();
+        _autoPause = new AutoPauseManager(_state, _stats);
         _session = null;
 
         // GPS włączamy od razu, żeby ekran startowy pokazywał realną jakość fixa,
@@ -55,6 +61,10 @@ class ActivityManager {
     }
 
     // ------------------------------------------------------------------ odczyty
+
+    function setToastSink(view as SkiTourView) as Void {
+        _toastSink = view;
+    }
 
     function getState() as ActivityState {
         return _state;
@@ -111,6 +121,7 @@ class ActivityManager {
         // Punkt zerowy pierwszego segmentu; zmiana trybu robi później to samo.
         _state.startActivity();
         writeSegmentFields();
+        _autoPause.reset();
         _stats.update();
         _stats.resetSegment();
     }
@@ -126,6 +137,7 @@ class ActivityManager {
         closeLap();
         _state.toggleMode();
         writeSegmentFields();
+        _autoPause.reset();
         _stats.update();
         _stats.resetSegment();
         vibrateFeedback();
@@ -204,6 +216,7 @@ class ActivityManager {
         if (session != null && !session.isRecording()) {
             session.start();
         }
+        _autoPause.reset();
         _state.set(STATE_RECORDING);
     }
 
@@ -250,6 +263,52 @@ class ActivityManager {
             _acquiringSeconds += 1;
         }
         _stats.update();
+        applyAutoPause();
         WatchUi.requestUpdate();
+    }
+
+    //! Auto-pauza nie zmienia trybu i nie tworzy lapu (AGENTS.md §7, niezmiennik 5).
+    //! Pauza idzie przez Session.stop()/start(), żeby czas w pliku FIT był prawdziwy.
+    private function applyAutoPause() as Void {
+        if (!_state.isActive()) {
+            return;
+        }
+        switch (_autoPause.evaluate()) {
+            case AUTOPAUSE_PAUSE:
+                pauseAutomatically();
+                break;
+            case AUTOPAUSE_RESUME:
+                resumeFromAutoPause();
+                break;
+        }
+    }
+
+    private function pauseAutomatically() as Void {
+        var session = _session;
+        if (session != null && session.isRecording()) {
+            session.stop();
+        }
+        _state.set(STATE_PAUSED);
+        _autoPause.reset();
+        vibrateFeedback();
+        notifyToast(Config.TOAST_PAUSE);
+    }
+
+    private function resumeFromAutoPause() as Void {
+        var session = _session;
+        if (session != null && !session.isRecording()) {
+            session.start();
+        }
+        _state.set(STATE_RECORDING);
+        _autoPause.reset();
+        vibrateFeedback();
+        notifyToast(Config.TOAST_RESUME);
+    }
+
+    private function notifyToast(kind as Number) as Void {
+        var sink = _toastSink;
+        if (sink != null) {
+            sink.showToast(kind);
+        }
     }
 }

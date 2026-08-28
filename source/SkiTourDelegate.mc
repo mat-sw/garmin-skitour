@@ -44,6 +44,7 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
                 _manager.beginRecording();
                 break;
             case STATE_RECORDING:
+            case STATE_PAUSED:
                 _view.resetMenu();
                 _manager.requestFinish();
                 break;
@@ -85,8 +86,9 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
                 _manager.cancelAcquiring();
                 break;
             case STATE_RECORDING:
+            case STATE_PAUSED:
                 _manager.changeMode();
-                _view.showModeToast();
+                _view.showToast(Config.TOAST_MODE);
                 break;
             case STATE_FINISHED:
                 _manager.resumeRecording();
