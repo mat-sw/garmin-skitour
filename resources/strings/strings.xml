@@ -28,6 +28,8 @@
     <!-- Ekran 4 — tętno -->
     <string id="UnitBpm">bpm</string>
     <string id="LblZone">STREFA</string>
+    <!-- Formy krótkie na ciasną linię ekranu tętna, gdzie kontekst daje tytuł
+         ekranu. Pary LblHrAvg / LblHrMax używa podsumowanie, gdzie kontekstu nie ma. -->
     <string id="LblAvgShort">ŚREDNIA</string>
     <string id="LblMaxShort">MAX</string>
     <string id="Zone1">ROZGRZEWKA</string>
@@ -38,6 +40,8 @@
 
     <!-- Ekran 5 — stan wyprawy -->
     <string id="LblCalories">KALORIE</string>
+    <!-- Rzeczownik: godzina startu aktywności. Osobny od ActionStart, który jest
+         czasownikiem na przycisku - ta sama forma po polsku, różne role. -->
     <string id="LblStart">START</string>
     <string id="LblSunset">DO ZMROKU</string>
 
@@ -97,11 +101,6 @@
 
     <!-- Rotujące podsumowanie na ekranie zakończenia (co 3 s) -->
     <string id="StatTime">CZAS AKTYWNOŚCI</string>
-    <string id="StatDistance">DYSTANS</string>
-    <string id="StatHr">ŚREDNIE TĘTNO</string>
-    <string id="StatCalories">KALORIE</string>
-    <string id="StatAscent">SUMA PODEJŚĆ</string>
-    <string id="StatMaxSpeed">MAX PRĘDKOŚĆ</string>
     <string id="MenuSave">ZAPISZ</string>
     <string id="MenuResume">WZNÓW</string>
     <string id="MenuDiscard">ODRZUĆ</string>

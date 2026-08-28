@@ -119,11 +119,6 @@ class SkiTourView extends WatchUi.View {
     private var _unitMeters as String = "";
 
     private var _statTime as String = "";
-    private var _statDistance as String = "";
-    private var _statHr as String = "";
-    private var _statCalories as String = "";
-    private var _statAscent as String = "";
-    private var _statMaxSpeed as String = "";
 
     function initialize(manager as ActivityManager) {
         View.initialize();
@@ -680,23 +675,23 @@ class SkiTourView extends WatchUi.View {
         var value = Fmt.duration(stats.getElapsedTime());
         switch (index) {
             case Config.FINISH_STAT_DISTANCE:
-                label = _statDistance;
+                label = _lblDistance;
                 value = Fmt.km(stats.getDistance()) + " " + _unitKm;
                 break;
             case Config.FINISH_STAT_HR:
-                label = _statHr;
+                label = _lblHrAvg;
                 value = Fmt.integer(stats.getAverageHeartRate());
                 break;
             case Config.FINISH_STAT_CALORIES:
-                label = _statCalories;
+                label = _lblCalories;
                 value = Fmt.integer(stats.getCalories()) + " " + _unitKcal;
                 break;
             case Config.FINISH_STAT_ASCENT:
-                label = _statAscent;
+                label = _lblAscents;
                 value = Fmt.gain(stats.getTotalAscent()) + " " + _unitMeters;
                 break;
             case Config.FINISH_STAT_MAX_SPEED:
-                label = _statMaxSpeed;
+                label = _lblVMax;
                 value = Fmt.kmh(stats.getMaxSpeed()) + " " + _unitKmh;
                 break;
         }
@@ -1108,10 +1103,5 @@ class SkiTourView extends WatchUi.View {
         _unitMeters = WatchUi.loadResource(Rez.Strings.UnitMeters) as String;
 
         _statTime = WatchUi.loadResource(Rez.Strings.StatTime) as String;
-        _statDistance = WatchUi.loadResource(Rez.Strings.StatDistance) as String;
-        _statHr = WatchUi.loadResource(Rez.Strings.StatHr) as String;
-        _statCalories = WatchUi.loadResource(Rez.Strings.StatCalories) as String;
-        _statAscent = WatchUi.loadResource(Rez.Strings.StatAscent) as String;
-        _statMaxSpeed = WatchUi.loadResource(Rez.Strings.StatMaxSpeed) as String;
     }
 }
