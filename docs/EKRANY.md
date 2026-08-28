@@ -120,17 +120,14 @@ Ekran 4 — tętno:
 | podpis strefy | `x=130`, `y=214` | `FONT_XTINY`, biały |
 | średnia i max | `x=130`, `y=236` | `FONT_XTINY`, szary |
 
-Ekran 5 — stan wyprawy:
+Ekran 5 — stan wyprawy: **standardowa siatka z §2a**, bez własnych współrzędnych.
+Slot nagłówka zajmuje tytuł `STAN WYPRAWY`, pole główne czas aktywności,
+para `DO ZMROKU` i `KALORIE`, pole drobne godzina startu.
 
-| Element | Pozycja | Font |
-|---|---|---|
-| godzina | `x=130`, `y=110` | numeryczny |
-| kreska pozioma | `y=126` | — |
-| para — etykiety / wartości: `KALORIE` i `DO ZMROKU` | `y=150` / `y=180`, `x=88` i `x=174` | `FONT_XTINY` / numeryczny |
-| kreska pionowa | `x=130`, `y=138..190` | — |
-| kreska pozioma | `y=190` | — |
-| stopka | `x=130`, `y=210` | `FONT_XTINY`, szary |
-| pasek baterii | `rect(66, 220, 128, 10)`, wypełnienie od `(68, 222)` | — |
+Wielkiej godziny tu **nie ma**: jest na pasku górnym na każdym ekranie, więc
+powtarzanie jej zajmowałoby najlepsze miejsce bez żadnej nowej informacji.
+Czas aktywności to jedyne miejsce, gdzie widać go w trakcie nagrywania —
+ekran 1 pokazuje czas segmentu, ekran 3 czas w ruchu.
 
 ### Ile miejsca jest na danej wysokości
 
@@ -182,7 +179,7 @@ inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na
 | 2 | Przewyższenie | **przewyższenie w tym podejściu** | od startu Σ · zjazd Σ | wysokość bezwzględna |
 | 3 | Prędkość | **prędkość bieżąca** | śr. podejścia · max | czas w ruchu |
 | 4 | Tętno | **tętno** + pasek 5 stref | — | średnia · max |
-| 5 | Stan wyprawy | **godzina** | kalorie · do zmroku | czas od startu |
+| 5 | Stan wyprawy | **czas aktywności** | do zmroku · kalorie | godzina startu |
 
 Uzasadnienie ekranu 1: na podejściu liczy się tempo i to, ile jeszcze zostało w górę.
 Dlatego czas dostaje najwięcej miejsca, a przewyższenie ma własny, drugi ekran —

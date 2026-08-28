@@ -1,5 +1,6 @@
 import Toybox.Activity;
 import Toybox.Lang;
+import Toybox.Time;
 
 //! Odczyt danych aktywności.
 //!
@@ -70,6 +71,11 @@ class StatsManager {
     function getHeartRate() as Number? {
         var info = _info;
         return (info == null) ? null : info.currentHeartRate;
+    }
+
+    function getStartTime() as Time.Moment? {
+        var info = _info;
+        return (info == null) ? null : info.startTime;
     }
 
     function getCalories() as Number? {

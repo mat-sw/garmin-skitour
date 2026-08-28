@@ -71,19 +71,6 @@ module Config {
     //! Zaślepka do czasu podpięcia UserProfile w fazie 8.
     const HR_ZONE_STUB = 2;
 
-    // --- ekran stanu wyprawy ---
-    const STATUS_TIME_Y = 110;
-    const STATUS_RULE_TOP_Y = 126;
-    const STATUS_LABEL_Y = 150;
-    const STATUS_VALUE_Y = 180;
-    const STATUS_DIVIDER_TOP_Y = 138;
-    const STATUS_DIVIDER_BOTTOM_Y = 190;
-    const STATUS_RULE_BOTTOM_Y = 190;
-    const STATUS_FOOTER_Y = 210;
-    const BATTERY_BAR_X = 66;
-    const BATTERY_BAR_Y = 220;
-    const BATTERY_BAR_W = 128;
-    const BATTERY_BAR_H = 10;
 
     // --- auto-pauza ---
     //
@@ -234,6 +221,5 @@ module Config {
     //! aktywności przy przejściu z 9:59 na 10:00.
     const SAMPLE_PRIMARY_LONG = "00:00:00";
     const SAMPLE_PAIR = "-8888";
-    const SAMPLE_CLOCK = "00:00";
     const SAMPLE_HR = "888";
 }

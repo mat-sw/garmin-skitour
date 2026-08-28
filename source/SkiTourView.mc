@@ -27,7 +27,6 @@ class SkiTourView extends WatchUi.View {
     // Fonty dobrane raz, w onLayout — patrz Config.SAMPLE_*.
     private var _fontPrimary as FontType = Graphics.FONT_NUMBER_MILD;
     private var _fontPair as FontType = Graphics.FONT_NUMBER_MILD;
-    private var _fontBig as FontType = Graphics.FONT_NUMBER_MILD;
 
     // Teksty wczytane raz — onUpdate nie może alokować (AGENTS.md §9).
     private var _modeAscent as String = "";
@@ -53,7 +52,7 @@ class SkiTourView extends WatchUi.View {
     private var _hrStats as String = "";
     private var _lblCalories as String = "";
     private var _lblSunset as String = "";
-    private var _statusFooter as String = "";
+    private var _lblStart as String = "";
 
     private var _titleAcquiring as String = "";
     private var _actionStart as String = "";
@@ -116,8 +115,6 @@ class SkiTourView extends WatchUi.View {
             usableWidth(Config.PRIMARY_VALUE_Y));
         _fontPair = pickNumberFont(dc, Config.SAMPLE_PAIR,
             usableWidth(Config.PAIR_VALUE_Y) / 2 - 8);
-        _fontBig = pickNumberFont(dc, Config.SAMPLE_CLOCK,
-            usableWidth(Config.STATUS_TIME_Y));
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -299,33 +296,22 @@ class SkiTourView extends WatchUi.View {
             _hrStats, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    //! Ekran wspólny dla obu trybów. Godzina i bateria są prawdziwe już w fazie 2 —
-    //! nie wymagają sesji aktywności.
+    //! Ekran wspólny dla obu trybów.
+    //!
+    //! Wielka godzina zniknęła: jest na pasku górnym na każdym ekranie, więc
+    //! powtarzanie jej tutaj było marnowaniem najlepszego miejsca. Pole główne
+    //! dostał **całkowity czas aktywności** — jedyne miejsce, gdzie widać go
+    //! w trakcie nagrywania (ekran 1 pokazuje czas segmentu, ekran 3 czas w ruchu).
     private function drawStatus(dc as Dc) as Void {
+        var stats = _manager.getStats();
         drawTopBar(dc);
         drawPlainTitle(dc, _titleStatus);
 
-        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.STATUS_TIME_Y, _fontBig, formatClock(),
-            Graphics.TEXT_JUSTIFY_CENTER);
-
-        drawRule(dc, Config.STATUS_RULE_TOP_Y);
-        drawDivider(dc, Config.STATUS_DIVIDER_TOP_Y, Config.STATUS_DIVIDER_BOTTOM_Y);
-
-        // Bateria przeniosła się na pasek górny, więc to miejsce dostaje kalorie.
-        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.STATUS_LABEL_Y,
-            Config.STATUS_VALUE_Y, _lblCalories,
-            Fmt.integer(_manager.getStats().getCalories()), _fontPair);
-        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.STATUS_LABEL_Y,
-            Config.STATUS_VALUE_Y, _lblSunset, _stubSunset, _fontPair);
-
-        drawRule(dc, Config.STATUS_RULE_BOTTOM_Y);
-
-        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.STATUS_FOOTER_Y, Graphics.FONT_XTINY,
-            _statusFooter, Graphics.TEXT_JUSTIFY_CENTER);
-
-        drawBatteryBar(dc, System.getSystemStats().battery);
+        drawPrimary(dc, _statTime, Fmt.duration(stats.getElapsedTime()));
+        drawPair(dc,
+            _lblSunset, _stubSunset,
+            _lblCalories, Fmt.integer(stats.getCalories()));
+        drawMiniSingle(dc, _lblStart, Fmt.clockAt(stats.getStartTime()));
     }
 
     private function drawToast(dc as Dc) as Void {
@@ -828,16 +814,6 @@ class SkiTourView extends WatchUi.View {
         }
     }
 
-    private function drawBatteryBar(dc as Dc, battery as Float) as Void {
-        dc.setColor(Config.COLOR_RULE, Graphics.COLOR_TRANSPARENT);
-        dc.drawRectangle(Config.BATTERY_BAR_X, Config.BATTERY_BAR_Y,
-            Config.BATTERY_BAR_W, Config.BATTERY_BAR_H);
-        var innerW = ((Config.BATTERY_BAR_W - 4) * battery / 100.0).toNumber();
-        dc.setColor(Config.COLOR_BATTERY, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(Config.BATTERY_BAR_X + 2, Config.BATTERY_BAR_Y + 2,
-            innerW, Config.BATTERY_BAR_H - 4);
-    }
-
     // -------------------------------------------------------------- narzędzia
 
     //! drawText pozycjonuje po górnej krawędzi, a siatka w docs/EKRANY.md §2a
@@ -920,7 +896,7 @@ class SkiTourView extends WatchUi.View {
         _hrStats = WatchUi.loadResource(Rez.Strings.HrStats) as String;
         _lblCalories = WatchUi.loadResource(Rez.Strings.LblCalories) as String;
         _lblSunset = WatchUi.loadResource(Rez.Strings.LblSunset) as String;
-        _statusFooter = WatchUi.loadResource(Rez.Strings.StatusFooter) as String;
+        _lblStart = WatchUi.loadResource(Rez.Strings.LblStart) as String;
 
         _titleAcquiring = WatchUi.loadResource(Rez.Strings.TitleAcquiring) as String;
         _actionStart = WatchUi.loadResource(Rez.Strings.ActionStart) as String;

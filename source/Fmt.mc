@@ -1,4 +1,6 @@
 import Toybox.Lang;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
 
 //! Formatowanie wartości do postaci pokazywanej na ekranie.
 //!
@@ -81,6 +83,15 @@ module Fmt {
             return PLACEHOLDER;
         }
         return value.format("%d");
+    }
+
+    //! Godzina zegarowa z momentu w czasie, np. dla początku aktywności.
+    function clockAt(moment as Time.Moment?) as String {
+        if (moment == null) {
+            return PLACEHOLDER;
+        }
+        var when = Gregorian.info(moment, Time.FORMAT_SHORT);
+        return when.hour.format("%02d") + ":" + when.min.format("%02d");
     }
 
     function seconds(value as Number) as String {
