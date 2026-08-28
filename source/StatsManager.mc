@@ -72,6 +72,16 @@ class StatsManager {
         return (info == null) ? null : info.currentHeartRate;
     }
 
+    function getCalories() as Number? {
+        var info = _info;
+        return (info == null) ? null : info.calories;
+    }
+
+    function getAverageHeartRate() as Number? {
+        var info = _info;
+        return (info == null) ? null : info.averageHeartRate;
+    }
+
     function getAltitude() as Float? {
         var info = _info;
         return (info == null) ? null : info.altitude;

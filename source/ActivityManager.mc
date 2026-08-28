@@ -36,6 +36,10 @@ class ActivityManager {
     private var _gpsAltitude as Float? = null;
     private var _acquiringSeconds as Number = 0;
 
+    //! Sekundy od uruchomienia aplikacji. Widok używa ich do rotacji podsumowania —
+    //! taniej niż drugi timer działający przez całą wyprawę.
+    private var _ticks as Number = 0;
+
     function initialize() {
         _state = new ActivityState();
         _stats = new StatsManager();
@@ -84,6 +88,10 @@ class ActivityManager {
 
     function getAcquiringSeconds() as Number {
         return _acquiringSeconds;
+    }
+
+    function getTicks() as Number {
+        return _ticks;
     }
 
     function isGpsReady() as Boolean {
@@ -259,6 +267,7 @@ class ActivityManager {
     //! Jedyne miejsce odświeżające dane i ekran. Raz na sekundę — nie częściej
     //! i nie w pętli (AGENTS.md §9).
     function onTick() as Void {
+        _ticks += 1;
         if (_state.get() == STATE_STARTING) {
             _acquiringSeconds += 1;
         }

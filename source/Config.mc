@@ -20,8 +20,8 @@ module Config {
     //! Margines od krawędzi okręgu — tekst nigdy nie dotyka obwodu.
     const EDGE_MARGIN = 16;
 
-    // --- pasek górny ---
-    const CLOCK_Y = 22;
+    // --- pasek górny: godzina i bateria, obecne na każdym ekranie ---
+    const TOPBAR_Y = 22;
     const BANNER_TOP = 30;
     const BANNER_H = 34;
     const BANNER_TEXT_Y = 54;
@@ -164,23 +164,38 @@ module Config {
     const HINT_Y = 240;
 
     // --- ekran FINISHED ---
-    const FINISH_TITLE_Y = 44;
-    const FINISH_SUMMARY_Y = 68;
     const FINISH_ITEM_X = 46;
     const FINISH_ITEM_W = 168;
     const FINISH_ITEM_H = 36;
-    const FINISH_SAVE_TOP = 86;
-    const FINISH_RESUME_TOP = 130;
+    const FINISH_FIRST_TOP = 86;
+    const FINISH_SECOND_TOP = 130;
     const FINISH_SEPARATOR_Y = 182;
     const FINISH_DISCARD_X = 56;
     const FINISH_DISCARD_TOP = 196;
     const FINISH_DISCARD_W = 148;
     const FINISH_DISCARD_H = 34;
 
-    const MENU_SAVE = 0;
-    const MENU_RESUME = 1;
+    // Kolejność jak w natywnych aktywnościach: najpierw wyjście najmniej
+    // kosztowne, na końcu nieodwracalne.
+    const MENU_RESUME = 0;
+    const MENU_SAVE = 1;
     const MENU_DISCARD = 2;
     const MENU_ITEM_COUNT = 3;
+    const MENU_ICON_SIZE = 18;
+    const MENU_ICON_GAP = 12;
+
+    // --- rotujące podsumowanie na ekranie FINISHED ---
+    const FINISH_STAT_LABEL_Y = 42;
+    const FINISH_STAT_VALUE_Y = 74;
+    const FINISH_STAT_COUNT = 6;
+    const FINISH_STAT_SECONDS = 3;
+
+    const FINISH_STAT_TIME = 0;
+    const FINISH_STAT_DISTANCE = 1;
+    const FINISH_STAT_HR = 2;
+    const FINISH_STAT_CALORIES = 3;
+    const FINISH_STAT_ASCENT = 4;
+    const FINISH_STAT_MAX_SPEED = 5;
 
     // --- pola FIT lapu ---
     //

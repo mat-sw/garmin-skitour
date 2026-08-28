@@ -33,8 +33,10 @@ Każda zmiana trybu potwierdzana **wibracją** (`Attention.vibrate`).
 
 Od góry:
 
-1. **Godzina** — drobna, wyszarzona, wyśrodkowana. *Poza specyfikacją:* na wielogodzinnej
-   trasie godzina jest decyzją bezpieczeństwa i nie powinna wymagać czterech kliknięć.
+1. **Pasek górny: `godzina | % baterii`** — drobny, wyszarzony, wyśrodkowany.
+   *Poza specyfikacją:* na wielogodzinnej trasie obie te wartości są decyzją
+   bezpieczeństwa i nie powinny wymagać szukania po ekranach. Pasek jest obecny
+   na **każdym** ekranie, także w `IDLE`, `STARTING` i `PAUSED`.
 2. **Pasek trybu** — pełna szerokość, kolor tła zależny od trybu, w środku strzałka i słowo.
 3. **Pole główne** — jedna duża liczba, ta najważniejsza w danym trybie.
 4. **Para pól** — dwie kolumny rozdzielone pionową kreską.
@@ -59,7 +61,7 @@ Wszystkie `y` to **linie bazowe tekstu**, nie górne krawędzie.
 
 | Element | Pozycja | Font | Kolor |
 |---|---|---|---|
-| Godzina | `x=130`, `y=22`, wyśrodkowana | `FONT_XTINY` | szary |
+| Pasek górny `HH:MM \| NN%` | `x=130`, `y=22`, wyśrodkowany | `FONT_XTINY` | szary |
 | Pasek trybu — tło | `rect(0, 30, 260, 34)` | — | kolor trybu |
 | Pasek trybu — tekst | `x=130`, `y=54` | `FONT_MEDIUM` | czarny |
 | Pole główne — etykieta | `x=130`, `y=84` | `FONT_XTINY` | szary |
@@ -124,7 +126,7 @@ Ekran 5 — stan wyprawy:
 |---|---|---|
 | godzina | `x=130`, `y=110` | numeryczny |
 | kreska pozioma | `y=126` | — |
-| para — etykiety / wartości | `y=150` / `y=180`, `x=88` i `x=174` | `FONT_XTINY` / numeryczny |
+| para — etykiety / wartości: `KALORIE` i `DO ZMROKU` | `y=150` / `y=180`, `x=88` i `x=174` | `FONT_XTINY` / numeryczny |
 | kreska pionowa | `x=130`, `y=138..190` | — |
 | kreska pozioma | `y=190` | — |
 | stopka | `x=130`, `y=210` | `FONT_XTINY`, szary |
@@ -180,7 +182,7 @@ inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na
 | 2 | Przewyższenie | **przewyższenie w tym podejściu** | od startu Σ · zjazd Σ | wysokość bezwzględna |
 | 3 | Prędkość | **prędkość bieżąca** | śr. podejścia · max | czas w ruchu |
 | 4 | Tętno | **tętno** + pasek 5 stref | — | średnia · max |
-| 5 | Stan wyprawy | **godzina** | bateria · do zmroku | czas od startu |
+| 5 | Stan wyprawy | **godzina** | kalorie · do zmroku | czas od startu |
 
 Uzasadnienie ekranu 1: na podejściu liczy się tempo i to, ile jeszcze zostało w górę.
 Dlatego czas dostaje najwięcej miejsca, a przewyższenie ma własny, drugi ekran —
@@ -223,7 +225,7 @@ na ekranie obsługiwanym przyciskami zaznaczenie musi być widoczne z odległoś
 | `IDLE` | tytuł `SKI TOUR`, słupki jakości GPS, status, wysokość i bateria, przycisk `▶ START`, podpowiedź `BACK — wyjście` |
 | `STARTING` | `SZUKAM GPS`, słupki jakości, licznik sekund, opcja `START MIMO TO`, `BACK — anuluj` |
 | `PAUSED` | pasek `PAUZA` (biały, czarny tekst), pole główne = czas segmentu, para = `DYSTANS` i `PRĘDKOŚĆ`, wszystko **przygaszone**; zamiast pary drobnej `WZNOWIENIE PRZY` (`y=216`) i `> 4.0 km/h` (`y=240`, lodowy) |
-| `FINISHED` | `ZAKOŃCZYĆ?` + bilans, przyciski `ZAPISZ` (wypełniony), `WZNÓW` (obrys), za kreską `ODRZUĆ` (czerwony obrys) |
+| `FINISHED` | rotujące podsumowanie u góry, poniżej `WZNÓW`, `ZAPISZ`, za kreską `ODRZUĆ`; każda pozycja z ikoną |
 | Podsumowanie | `ZAPISANO`, czas całkowity, `↑ n podejść / +X m`, `↓ n zjazdów / −Y m`, dystans i max, liczba lapów w FIT |
 
 Liczby satelitów **nie da się pokazać** — `Position.Info` udostępnia wyłącznie
@@ -232,6 +234,38 @@ licznik sekund oczekiwania.
 
 `STARTING` **nie blokuje startu** — pokazuje jakość fixa i pozwala ruszyć na własną
 odpowiedzialność. Zablokowany start przy słabym sygnale w kotle to gwarantowana frustracja.
+
+### Ekran `FINISHED`
+
+Zamiast pytania „zakończyć?” górne 68 pikseli zajmuje **rotujące podsumowanie** —
+pytanie i tak wynika z widocznych opcji, a te liczby nigdzie indziej nie są dostępne.
+Kolejna wartość co **3 sekundy**, w pętli:
+
+| # | Etykieta | Źródło |
+|---|---|---|
+| 1 | `CZAS AKTYWNOŚCI` | `info.elapsedTime` |
+| 2 | `DYSTANS` | `info.elapsedDistance` |
+| 3 | `ŚREDNIE TĘTNO` | `info.averageHeartRate` |
+| 4 | `KALORIE` | `info.calories` |
+| 5 | `SUMA PODEJŚĆ` | `info.totalAscent` |
+| 6 | `MAX PRĘDKOŚĆ` | `info.maxSpeed` |
+
+Etykieta `y=42` (`FONT_XTINY`, szara), wartość `y=74` (`FONT_TINY`, biała).
+
+Kolejność akcji — od najtańszej do nieodwracalnej, jak w natywnych aktywnościach:
+
+| Pozycja | Ikona | Kolor | Prostokąt |
+|---|---|---|---|
+| `WZNÓW` | trójkąt play | biały | `(46, 86, 168, 36)` |
+| `ZAPISZ` | strzałka w dół nad podstawką | zielony | `(46, 130, 168, 36)` |
+| `ODRZUĆ` | kosz | czerwony | `(56, 196, 148, 34)`, za kreską `y=182` |
+
+Domyślnie zaznaczone jest **`WZNÓW`**: START naciska się też przez pomyłkę,
+a wtedy najtańszym wyjściem jest powrót do nagrywania.
+
+Ikona i tekst tworzą jedną grupę wyśrodkowaną w przycisku: `18 + 12 + szerokość_tekstu`.
+Ikona mówi, co się stanie, szybciej niż przeczytane słowo — a w rękawicach
+i przy mrozie to jest różnica między pomyłką a jej brakiem.
 
 `PAUSED` pokazuje warunek wznowienia wprost. Bez tego użytkownik przy 3,5 km/h
 nie wie, czy zegarek się zawiesił, czy działa zgodnie z projektem.

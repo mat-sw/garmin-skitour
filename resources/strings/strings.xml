@@ -32,7 +32,7 @@
     <string id="HrStats">ŚREDNIA 138 · MAX 161</string>
 
     <!-- Ekran 5 — stan wyprawy -->
-    <string id="LblBattery">BATERIA</string>
+    <string id="LblCalories">KALORIE</string>
     <string id="LblSunset">DO ZMROKU</string>
     <string id="StatusFooter">START 09:04 · CZAS 01:43</string>
 
@@ -60,6 +60,9 @@
     <string id="WordFor">przez</string>
     <string id="UnitKmh">km/h</string>
     <string id="UnitSec">s</string>
+    <string id="UnitKm">km</string>
+    <string id="UnitKcal">kcal</string>
+    <string id="UnitMeters">m</string>
 
     <!-- Ekrany startu i zakończenia -->
     <string id="TitleAcquiring">SZUKAM GPS</string>
@@ -73,7 +76,13 @@
     <string id="GpsLastKnown">OSTATNIA POZYCJA</string>
     <string id="GpsNone">BRAK SYGNAŁU</string>
 
-    <string id="FinishTitle">ZAKOŃCZYĆ?</string>
+    <!-- Rotujące podsumowanie na ekranie zakończenia (co 3 s) -->
+    <string id="StatTime">CZAS AKTYWNOŚCI</string>
+    <string id="StatDistance">DYSTANS</string>
+    <string id="StatHr">ŚREDNIE TĘTNO</string>
+    <string id="StatCalories">KALORIE</string>
+    <string id="StatAscent">SUMA PODEJŚĆ</string>
+    <string id="StatMaxSpeed">MAX PRĘDKOŚĆ</string>
     <string id="MenuSave">ZAPISZ</string>
     <string id="MenuResume">WZNÓW</string>
     <string id="MenuDiscard">ODRZUĆ</string>
