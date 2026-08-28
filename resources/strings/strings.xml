@@ -54,11 +54,8 @@
     <string id="MenuDiscard">ODRZUĆ</string>
 
     <!--
-        Wartości zaślepkowe. Przewyższenia wchodzą w fazie 4, zachód słońca
-        w fazie 9 — patrz AGENTS.md §12.
+        Ostatnia wartość zaślepkowa. Zachód słońca wchodzi w fazie 9 —
+        patrz AGENTS.md §12.
     -->
-    <string id="StubSegmentGain">+624</string>
-    <string id="StubTotalGain">+1240</string>
-    <string id="StubTotalLoss">-480</string>
     <string id="StubSunset">4:12</string>
 </strings>

@@ -98,6 +98,10 @@ class ActivityManager {
             session.start();
         }
         _state.set(STATE_RECORDING);
+
+        // Punkt zerowy pierwszego segmentu. Od fazy 5 to samo robi zmiana trybu.
+        _stats.update();
+        _stats.resetSegment();
     }
 
     function cancelAcquiring() as Void {

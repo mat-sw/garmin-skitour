@@ -64,9 +64,6 @@ class SkiTourView extends WatchUi.View {
     private var _menuSave as String = "";
     private var _menuResume as String = "";
     private var _menuDiscard as String = "";
-    private var _stubSegmentGain as String = "";
-    private var _stubTotalGain as String = "";
-    private var _stubTotalLoss as String = "";
     private var _stubSunset as String = "";
 
     function initialize(manager as ActivityManager) {
@@ -145,9 +142,9 @@ class SkiTourView extends WatchUi.View {
         var stats = _manager.getStats();
         drawClock(dc);
         drawModeBanner(dc);
-        drawPrimary(dc, _lblAscentTime, Fmt.duration(stats.getTimerTime()));
+        drawPrimary(dc, _lblAscentTime, Fmt.duration(stats.getSegmentTime()));
         drawPair(dc,
-            _lblDistance, Fmt.km(stats.getDistance()),
+            _lblDistance, Fmt.km(stats.getSegmentDistance()),
             _lblPace, Fmt.kmh(stats.getCurrentSpeed()));
         drawMiniPair(dc,
             _lblAltShort, Fmt.meters(stats.getAltitude()),
@@ -158,8 +155,10 @@ class SkiTourView extends WatchUi.View {
         var stats = _manager.getStats();
         drawClock(dc);
         drawModeBanner(dc);
-        drawPrimary(dc, _lblSegmentGain, _stubSegmentGain);
-        drawPair(dc, _lblTotalGain, _stubTotalGain, _lblTotalLoss, _stubTotalLoss);
+        drawPrimary(dc, _lblSegmentGain, Fmt.gain(stats.getSegmentGain()));
+        drawPair(dc,
+            _lblTotalGain, Fmt.gain(stats.getTotalAscent()),
+            _lblTotalLoss, Fmt.loss(stats.getTotalDescent()));
         drawMiniSingle(dc, _lblAltitude, Fmt.meters(stats.getAltitude()));
     }
 
@@ -169,7 +168,7 @@ class SkiTourView extends WatchUi.View {
         drawModeBanner(dc);
         drawPrimary(dc, _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
         drawPair(dc,
-            _lblAvgAscent, Fmt.kmh(stats.getAverageSpeed()),
+            _lblAvgAscent, Fmt.kmh(stats.getSegmentAverageSpeed()),
             _lblMax, Fmt.kmh(stats.getMaxSpeed()));
         drawMiniSingle(dc, _lblMoving, Fmt.duration(stats.getTimerTime()));
     }
@@ -623,9 +622,6 @@ class SkiTourView extends WatchUi.View {
         _menuSave = WatchUi.loadResource(Rez.Strings.MenuSave) as String;
         _menuResume = WatchUi.loadResource(Rez.Strings.MenuResume) as String;
         _menuDiscard = WatchUi.loadResource(Rez.Strings.MenuDiscard) as String;
-        _stubSegmentGain = WatchUi.loadResource(Rez.Strings.StubSegmentGain) as String;
-        _stubTotalGain = WatchUi.loadResource(Rez.Strings.StubTotalGain) as String;
-        _stubTotalLoss = WatchUi.loadResource(Rez.Strings.StubTotalLoss) as String;
         _stubSunset = WatchUi.loadResource(Rez.Strings.StubSunset) as String;
     }
 }

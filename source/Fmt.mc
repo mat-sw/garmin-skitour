@@ -56,14 +56,24 @@ module Fmt {
         return value.format("%d");
     }
 
-    //! Przewyższenie ze znakiem. Używamy dywisu, nie minusa typograficznego —
-    //! U+2212 nie ma glifu w foncie fr255 (docs/EKRANY.md).
-    function signedMeters(value as Numeric?) as String {
+    //! Przewyższenie w górę: "+624".
+    function gain(value as Numeric?) as String {
         if (value == null) {
             return PLACEHOLDER;
         }
-        var rounded = value.toNumber();
-        return (rounded > 0) ? "+" + rounded.format("%d") : rounded.format("%d");
+        return "+" + value.toNumber().format("%d");
+    }
+
+    //! Przewyższenie w dół: "-482". Activity.Info podaje totalDescent jako wartość
+    //! dodatnią, znak dokładamy tutaj.
+    //!
+    //! Używamy dywisu, nie minusa typograficznego — U+2212 nie ma glifu w foncie
+    //! fr255 i renderuje się jako pusty prostokąt (docs/EKRANY.md).
+    function loss(value as Numeric?) as String {
+        if (value == null) {
+            return PLACEHOLDER;
+        }
+        return "-" + value.toNumber().abs().format("%d");
     }
 
     function integer(value as Number?) as String {
