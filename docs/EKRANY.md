@@ -18,8 +18,12 @@ Wszystko, co wychodzi poza okrąg wpisany w kwadrat 260 × 260, jest niewidoczne
 | `down` | lewy dolny | następny ekran danych | — |
 | — | LIGHT, lewy górny | obsługiwany przez system | — |
 
-Menu pod START/STOP: **Wznów / Zapisz / Odrzuć**. „Odrzuć” wizualnie odseparowane
-od pozostałych — kliknięcie go przez pomyłkę w rękawicy kasuje całą wycieczkę.
+Menu pod START/STOP: **Wznów / Zapisz / Odrzuć** — i nic więcej. „Odrzuć” wizualnie
+odseparowane od pozostałych, bo kliknięcie go przez pomyłkę w rękawicy kasuje całą wycieczkę.
+
+Świadomie **bez pozycji „Okrążenie”**, którą ma menu natywne: u nas lap powstaje wyłącznie
+przy zmianie trybu przyciskiem BACK. Dwa sposoby wywołania tego samego zdarzenia tylko
+myliłyby użytkownika. Z tego samego powodu **pauza ręczna nie tworzy lapu**.
 
 Każda zmiana trybu potwierdzana **wibracją** (`Attention.vibrate`).
 

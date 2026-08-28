@@ -25,7 +25,7 @@ od maszyny, siedzi w `.env.local` (poza gitem, szablon w `.env.example`).
 | Element | Skąd |
 |---|---|
 | SDK | `CIQ_SDK_HOME` z `.env.local`, inaczej auto-detekcja z `current-sdk.cfg` |
-| Urządzenie docelowe | `CIQ_DEVICE` (domyślnie `fr255`; warianty `fr255m`, `fr255s`, `fr255sm`) |
+| Urządzenie docelowe | `CIQ_DEVICE` (domyślnie `fr255`; obsługiwany też `fr255m`) |
 | Klucz dewelopera | `CIQ_DEVELOPER_KEY` z `.env.local` — plik trzymany **poza** repo |
 | Docs API offline | `$CIQ_SDK_HOME/doc/Toybox/**` |
 
@@ -37,6 +37,10 @@ Odczytane z `Devices/fr255/{compiler,simulator}.json` w SDK — nie z pamięci.
 
 - **API level 5.2.0** (`deviceGroup: "API level 5.2"`). API nowsze niż 5.2.0 **nie istnieje** na tym zegarku.
 - **Ekran:** 260 × 260 px, okrągły (`round-260x260`), typ **MIP**, **8 bpp = 64 kolory**.
+- **Uwaga o wariantach:** `fr255` i `fr255m` mają 260 × 260 (`round-260x260`), ale
+  **`fr255s` i `fr255sm` mają 218 × 218** (`round-218x218`). Siatka układu w `docs/EKRANY.md`
+  jest wyliczona dla 260 × 260, więc małe warianty są **poza zakresem** — dodanie ich wymaga
+  osobnego zestawu współrzędnych. Nie wpisuj ich do `manifest.xml` „na zapas”.
 - **Brak ekranu dotykowego.** Cała obsługa wyłącznie przyciskami.
 - **Limit pamięci Device App:** 524 288 B (512 KB).
 - **Barometr:** obecny (`Activity.Info.ambientPressure` ma `fr255` na liście Supported Devices),
@@ -169,6 +173,10 @@ Niezmienniki, których agentowi nie wolno złamać:
 5. Auto-pauza nie zmienia trybu ASCENT/DESCENT i **nie** tworzy lapu.
 6. Pauza — ręczna i automatyczna — jest realizowana przez `Session.stop()` / `Session.start()`,
    żeby czas w pliku FIT był prawdziwy. Nie prowadź własnego „moving time” obok.
+7. Menu pod START/STOP zawiera **wyłącznie `Wznów / Zapisz / Odrzuć`**. Bez pozycji
+   „Okrążenie” — lap powstaje wyłącznie przy zmianie trybu przyciskiem BACK. Dwa sposoby
+   na to samo zdarzenie tylko myliłyby użytkownika.
+8. Pauza ręczna **nie tworzy lapu**, tak jak w natywnych aktywnościach Garmina.
 
 ## 8. Parametry strojeniowe
 
@@ -319,12 +327,13 @@ Aktywność zapisujemy jako `SPORT_CROSS_COUNTRY_SKIING` + `SUB_SPORT_BACKCOUNTR
 
 Agent, który natrafi na jedną z nich, **pyta**, nie decyduje sam.
 
-1. **Czy menu pod START/STOP ma zawierać „Okrążenie”?** Natywnie tak, ale u nas BACK już
-   tworzy lap wraz ze zmianą trybu. Osobne „okrążenie” bez zmiany trybu może być mylące.
-2. **Czy pauza ręczna ma tworzyć lap?** Natywne aktywności tego nie robią; propozycja: nie robić.
-3. **Ekran utraty fixa GPS** — poza specyfikacją, ale realny na wielogodzinnej trasie.
-4. **Prezentacja `SUB_SPORT_BACKCOUNTRY` w Garmin Connect** — do sprawdzenia na pierwszym
+1. **Ekran utraty fixa GPS** — poza specyfikacją, ale realny na wielogodzinnej trasie.
+2. **Prezentacja `SUB_SPORT_BACKCOUNTRY` w Garmin Connect** — do sprawdzenia na pierwszym
    realnym zapisie FIT, nie da się rozstrzygnąć w symulatorze.
+3. **Zmiana trybu w stanie `PAUSED`** — zachowanie niezdefiniowane; do rozstrzygnięcia
+   w fazie 10 (#10, scenariusz 6) i dopisania tutaj jako niezmiennik.
+4. **Warianty `fr255s` / `fr255sm` (218 × 218)** — czy w ogóle je wspierać. Wymagałoby
+   drugiego zestawu współrzędnych układu.
 
 ## 15. Prywatność repozytorium
 
