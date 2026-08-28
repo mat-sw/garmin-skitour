@@ -66,6 +66,38 @@ Scenariusze 4 i 6 wymagają buildu z włączoną auto-pauzą:
 CIQ_AUTOPAUSE=on ./tools/build.sh && ./tools/sim.sh
 ```
 
+### Jak sterować prędkością i wysokością w symulatorze
+
+W trybie **Data Simulation** symulator generuje własny strumień danych i **nie da się
+wpisać konkretnej prędkości** — panel „Activity Data” ma tylko sterowanie timerem
+i suwak przewijania. Żeby przetestować progi auto-pauzy, trzeba podać plik:
+
+1. `python3 tools/make-test-track.py` — generuje `bin/test-track.gpx`
+   i wypisuje harmonogram scenariusza.
+2. W symulatorze: okno **Activity Data** → `Data Source` przełącz z `Data Simulation`
+   na **`Data Playback`**.
+3. **`Load File`** → wskaż `bin/test-track.gpx`.
+4. Odtwarzaj i wykonuj akcje z harmonogramu.
+
+Trasa ma 30 minut i przechodzi przez wszystkie progi:
+
+| Czas | Prędkość | Co sprawdza |
+|---|---|---|
+| 00:00 | 3,0 km/h | podejście, tempo marszowe |
+| 05:00 | 0 km/h | **auto-pauza nie może zadziałać na podejściu** |
+| 12:00 | 30 km/h | zjazd |
+| 17:00 | 3,5 km/h | **histereza — stan nie może migotać** |
+| 20:00 | 1,0 km/h | auto-pauza po 3 s |
+| 22:00 | 25 km/h | natychmiastowe wznowienie |
+| 25:00 | 3,0 km/h | drugie podejście |
+
+Zmiany trybu (BACK) wykonuje człowiek — plik podaje tylko prędkość i wysokość.
+
+> Format pliku wywnioskowany z filtra okna dialogowego symulatora
+> (`FIT and GPX files (*.fit;*.gpx)`). Jeśli `Data Playback` nie zasili
+> `Activity.Info.currentSpeed`, alternatywą jest nagranie własnej aktywności
+> na zegarku i odtworzenie jej pliku FIT.
+
 ### Scenariusz 6 — rozstrzygnięcie
 
 Zachowanie **zostało zdefiniowane** przy implementacji #7, bo brak definicji dawał

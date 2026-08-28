@@ -154,6 +154,7 @@ docs/
 tools/
   build.sh sim.sh env.sh
   ciq-api.py           # weryfikator API
+  make-test-track.py   # trasa GPX do testów w symulatorze
   check-privacy.sh     # kontrola przed upublicznieniem repo
 ```
 

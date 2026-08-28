@@ -135,6 +135,7 @@ source/                    kod Monkey C
 resources/                 layouty, stringi, fonty
 tools/build.sh sim.sh      kompilacja i uruchomienie w symulatorze
 tools/ciq-api.py           weryfikator dostępności API na fr255
+tools/make-test-track.py   generator trasy GPX do testów w symulatorze
 tools/check-privacy.sh     kontrola przed upublicznieniem repozytorium
 .env.example               szablon konfiguracji lokalnej
 ```
