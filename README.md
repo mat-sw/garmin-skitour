@@ -84,6 +84,16 @@ cp .env.example .env.local
 ./tools/sim.sh                # symulator + wgranie aplikacji
 ```
 
+Gdy coś nie działa, uruchom z `CIQ_VERBOSE=1`, żeby zobaczyć, jaką ścieżkę SDK,
+urządzenie i klucz widzą skrypty:
+
+```bash
+CIQ_VERBOSE=1 ./tools/sim.sh
+```
+
+Pusta wartość `CIQ_SDK_HOME` w `.env.local` jest **poprawna** — oznacza autodetekcję
+z `current-sdk.cfg`. Wpisuj ją tylko, gdy masz kilka wersji SDK.
+
 `sim.sh` po wgraniu aplikacji bywa **podpięty** do symulatora i strumieniuje wyjście
 `System.println` — wtedy nie kończy się sam. To nie jest zawieszenie; przerwij `Ctrl+C`,
 gdy skończysz. Aplikacja zostaje w symulatorze także po odpięciu.
