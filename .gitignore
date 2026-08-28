@@ -1,0 +1,24 @@
+# Konfiguracja lokalna — ścieżki maszyny dewelopera
+.env.local
+AGENTS.local.md
+CLAUDE.local.md
+
+# Podpis dewelopera — NIGDY nie commitować
+*.der
+*.pem
+developer_key*
+
+# Connect IQ build artifacts
+bin/
+gen/
+*.prg
+*.prg.debug.xml
+*.iq
+
+# Symulator / narzędzia
+.tmp/
+*.log
+
+# macOS / IDE
+.DS_Store
+.vscode/settings.json

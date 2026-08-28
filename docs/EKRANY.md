@@ -1,0 +1,136 @@
+# Ekrany i sterowanie
+
+Tekstowe źródło prawdy dla fazy 2 i dalszych. Wersja wizualna (rendery 260 × 260)
+powstała osobno jako makieta — ten plik ma pierwszeństwo przy sporze.
+
+Ekran: **260 × 260 px, okrągły, MIP, 64 kolory, bez dotyku.**
+Wszystko, co wychodzi poza okrąg wpisany w kwadrat 260 × 260, jest niewidoczne.
+
+---
+
+## 1. Mapa przycisków
+
+| Klawisz CIQ | Fizyczny | Krótkie | Przytrzymanie |
+|---|---|---|---|
+| `enter` | START/STOP, prawy górny | start aktywności · potem pauza + menu | — |
+| `esc` | BACK/LAP, prawy dolny | **zmiana trybu ASCENT ⇄ DESCENT + lap** | wyjście / anulowanie |
+| `up` | lewy środkowy | poprzedni ekran danych | menu systemowe |
+| `down` | lewy dolny | następny ekran danych | — |
+| — | LIGHT, lewy górny | obsługiwany przez system | — |
+
+Menu pod START/STOP: **Wznów / Zapisz / Odrzuć**. „Odrzuć” wizualnie odseparowane
+od pozostałych — kliknięcie go przez pomyłkę w rękawicy kasuje całą wycieczkę.
+
+Każda zmiana trybu potwierdzana **wibracją** (`Attention.vibrate`).
+
+---
+
+## 2. Zasady wspólne dla ekranów danych
+
+Od góry:
+
+1. **Godzina** — drobna, wyszarzona, wyśrodkowana. *Poza specyfikacją:* na wielogodzinnej
+   trasie godzina jest decyzją bezpieczeństwa i nie powinna wymagać czterech kliknięć.
+2. **Pasek trybu** — pełna szerokość, kolor tła zależny od trybu, w środku strzałka i słowo.
+3. **Pole główne** — jedna duża liczba, ta najważniejsza w danym trybie.
+4. **Para pól** — dwie kolumny rozdzielone pionową kreską.
+5. **Para pól drobnych** — kontekst, w tym tętno.
+6. **Wskaźnik stron** — pionowa kolumna kropek przy prawej krawędzi (`x ≈ 248`).
+
+**Tryb sygnalizują trzy rzeczy naraz:** kolor paska, słowo `ASCENT`/`DESCENT` i strzałka `↑`/`↓`.
+Sam kolor nie wystarczy — MIP w mroźnym słońcu, gogle, daltonizm.
+
+| Tryb | Kolor paska |
+|---|---|
+| ASCENT | bursztyn |
+| DESCENT | lodowy błękit |
+| PAUZA | biel na czarnym, bez koloru trybu |
+
+---
+
+## 3. Ekrany trybu ASCENT
+
+| # | Nazwa | Pole główne | Para | Para drobna |
+|---|---|---|---|---|
+| 1 | Podstawowy | **czas podejścia** | dystans · tempo | wysokość · tętno |
+| 2 | Przewyższenie | **przewyższenie w tym podejściu** | od startu Σ · zjazd Σ | wysokość bezwzględna |
+| 3 | Prędkość | **prędkość bieżąca** | śr. podejścia · max | czas w ruchu |
+| 4 | Tętno | **tętno** + pasek 5 stref | — | średnia · max |
+| 5 | Stan wyprawy | **godzina** | bateria · do zmroku | czas od startu |
+
+Uzasadnienie ekranu 1: na podejściu liczy się tempo i to, ile jeszcze zostało w górę.
+Dlatego czas dostaje najwięcej miejsca, a przewyższenie ma własny, drugi ekran —
+z rozdziałem „w tym podejściu” / „od startu”, bo bez tego rozdziału liczba nic nie znaczy.
+
+## 4. Ekrany trybu DESCENT
+
+| # | Nazwa | Pole główne | Para | Para drobna |
+|---|---|---|---|---|
+| 1 | Podstawowy | **prędkość bieżąca** | max zjazdu · spadek | dystans · tętno |
+| 2 | Przewyższenie | **spadek tego zjazdu** | zjazd Σ · podejście Σ | wysokość bezwzględna |
+| 3 | Prędkość | **max zjazdu** | bieżąca · średnia | czas zjazdu |
+| 4 | Tętno | identycznie jak ASCENT/4 | — | — |
+| 5 | Stan wyprawy | identycznie jak ASCENT/5 | — | — |
+
+**Odstępstwo od specyfikacji (sekcja 6).** Specyfikacja wymienia dla ekranu zjazdu
+jednocześnie SPEED, AVG SPEED i MAX SPEED. Średniej prędkości zjazdu nikt nie czyta
+w trakcie jazdy — jest ciekawa dopiero w podsumowaniu. Na ekranie 1 zostają
+prędkość bieżąca i MAX; średnia jest na ekranie 3.
+
+`MAX` zeruje się na starcie każdego segmentu DESCENT — to rekord tego zjazdu, nie dnia.
+
+Ekrany 4 i 5 są **wspólne dla obu trybów** i nie zmieniają koloru — spójność
+jest tu ważniejsza niż konsekwencja kolorystyczna.
+
+---
+
+## 5. Stany poza nagrywaniem
+
+| Stan | Treść ekranu |
+|---|---|
+| `IDLE` | tytuł `SKI TOUR`, słupki jakości GPS, status, wysokość i bateria, przycisk `▶ START`, podpowiedź `BACK — wyjście` |
+| `STARTING` | `SZUKAM GPS`, słupki jakości, licznik czasu i liczba satelitów, opcja `START MIMO TO`, `BACK — anuluj` |
+| `PAUSED` | pasek `⏸ PAUZA`, wartości **zamrożone, ale widoczne i przygaszone**, na dole warunek wznowienia: `> 4.0 km/h` |
+| `FINISHED` | `ZAKOŃCZYĆ?` + bilans, przyciski `ZAPISZ` (wypełniony), `WZNÓW` (obrys), za kreską `ODRZUĆ` (czerwony obrys) |
+| Podsumowanie | `ZAPISANO`, czas całkowity, `↑ n podejść / +X m`, `↓ n zjazdów / −Y m`, dystans i max, liczba lapów w FIT |
+
+`STARTING` **nie blokuje startu** — pokazuje jakość fixa i pozwala ruszyć na własną
+odpowiedzialność. Zablokowany start przy słabym sygnale w kotle to gwarantowana frustracja.
+
+`PAUSED` pokazuje warunek wznowienia wprost. Bez tego użytkownik przy 3,5 km/h
+nie wie, czy zegarek się zawiesił, czy działa zgodnie z projektem.
+
+---
+
+## 6. Komunikaty przejść
+
+Pełnoekranowe, ~2 s, potem powrót do ostatnio oglądanego ekranu danych.
+
+| Zdarzenie | Treść |
+|---|---|
+| → DESCENT | tło lodowe, `↓`, `DESCENT`, `SEGMENT n`, `MAX wyzerowany` |
+| → ASCENT | tło bursztynowe, `↑`, `ASCENT`, `SEGMENT n`, `Licznik podejścia od zera` |
+| Auto-pauza | czarne tło, ikona pauzy, `AUTO-PAUZA`, `poniżej 3.0 km/h`, `przez 3 s` |
+| Wznowienie | czarne tło, ikona play na zielono, `NAGRYWANIE`, aktualna prędkość, tryb i numer segmentu |
+
+Komunikat auto-pauzy podaje **powód**. Bez powodu pauza wygląda jak zawieszenie zegarka.
+
+---
+
+## 7. Graf przejść
+
+```
+IDLE ──START──► STARTING ──fix──► RECORDING_ASCENT ◄──BACK──► RECORDING_DESCENT
+                                                                     │
+                                              auto-pauza (tylko DESCENT, < 3 km/h przez 3 s)
+                                                                     ▼
+                                                                  PAUSED
+                                                                     │  > 4 km/h
+                                                                     ▼
+                                                          (powrót do DESCENT)
+
+dowolny stan RECORDING/PAUSED ──START/STOP──► menu ──► FINISHED ──► zapis FIT
+```
+
+Auto-pauza jest **jedynym** przejściem, którego nie wywołuje człowiek, i działa
+**wyłącznie w trybie DESCENT** — patrz `AGENTS.md` §8.
