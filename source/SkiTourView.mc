@@ -92,6 +92,12 @@ class SkiTourView extends WatchUi.View {
 
     private var _lblDrop as String = "";
     private var _lblTime as String = "";
+
+    // Teksty składane ze stałych, a nie z danych — budowane raz, bo onUpdate
+    // nie ma powodu ich odtwarzać co sekundę przez całą wyprawę (AGENTS.md §9).
+    private var _pauseReason as String = "";
+    private var _resumeCondition as String = "";
+    private var _segmentWord as String = "";
     private var _lblDescentDrop as String = "";
     private var _lblAscents as String = "";
     private var _lblDescentTime as String = "";
@@ -124,6 +130,16 @@ class SkiTourView extends WatchUi.View {
         _manager = manager;
         _toastTimer = new Timer.Timer();
         loadStrings();
+        buildConstantStrings();
+    }
+
+    //! Teksty, które nie zależą od danych — składane raz zamiast co klatkę.
+    private function buildConstantStrings() as Void {
+        _pauseReason = _wordBelow + " " + Config.PAUSE_SPEED_KMH.format("%.1f") + " "
+            + _unitKmh + " " + _wordFor + " "
+            + Config.PAUSE_DELAY_SEC.format("%d") + " " + _unitSec;
+        _resumeCondition = "> " + Config.RESUME_SPEED_KMH.format("%.1f") + " " + _unitKmh;
+        _segmentWord = _lblSegment.toLower();
     }
 
     //! Dobór fontów pod najszerszą możliwą wartość. Robimy to raz — rozmiar cyfr
@@ -470,11 +486,8 @@ class SkiTourView extends WatchUi.View {
             _toastAutoPause, Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        var reason = _wordBelow + " " + Config.PAUSE_SPEED_KMH.format("%.1f") + " "
-            + _unitKmh + " " + _wordFor + " "
-            + Config.PAUSE_DELAY_SEC.format("%d") + " " + _unitSec;
-        drawAt(dc, Config.CENTER_X, Config.ICON_LINE1_Y, Graphics.FONT_XTINY, reason,
-            Graphics.TEXT_JUSTIFY_CENTER);
+        drawAt(dc, Config.CENTER_X, Config.ICON_LINE1_Y, Graphics.FONT_XTINY,
+            _pauseReason, Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Config.COLOR_DESCENT, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.ICON_LINE2_Y, Graphics.FONT_XTINY,
@@ -503,9 +516,8 @@ class SkiTourView extends WatchUi.View {
             Fmt.kmh(stats.getCurrentSpeed()) + " " + _unitKmh,
             Graphics.TEXT_JUSTIFY_CENTER);
 
-        var segment = (isAscent() ? _modeAscent : _modeDescent) + " · "
-            + _lblSegment.toLower() + " "
-            + _manager.getState().getSegmentNumber().format("%d");
+        var segment = (isAscent() ? _modeAscent : _modeDescent) + " · " + _segmentWord
+            + " " + _manager.getState().getSegmentNumber().format("%d");
         drawAt(dc, Config.CENTER_X, Config.ICON_LINE2_Y, Graphics.FONT_XTINY, segment,
             Graphics.TEXT_JUSTIFY_CENTER);
     }
@@ -543,8 +555,7 @@ class SkiTourView extends WatchUi.View {
 
         dc.setColor(Config.COLOR_DESCENT, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.PAUSE_HINT_VALUE_Y, Graphics.FONT_TINY,
-            "> " + Config.RESUME_SPEED_KMH.format("%.1f") + " " + _unitKmh,
-            Graphics.TEXT_JUSTIFY_CENTER);
+            _resumeCondition, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawDimmedField(dc as Dc, x as Number, label as String,

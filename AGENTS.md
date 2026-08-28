@@ -150,6 +150,7 @@ source/
 resources/
 docs/
   EKRANY.md            # układ ekranów i mapa przycisków
+  TESTY.md             # scenariusze testowe i pomiary
 tools/
   build.sh sim.sh env.sh
   ciq-api.py           # weryfikator API
@@ -236,7 +237,10 @@ multiband wyłącznie jako świadomy wybór użytkownika, nigdy jako domyślny.
 
 Poza tym:
 - `WatchUi.requestUpdate()` **wyłącznie** gdy dane faktycznie się zmieniły albo raz na sekundę timera — nigdy w pętli.
-- Zero alokacji obiektów w `onUpdate()`. Bufory twórz raz, w `initialize()`.
+- Zero **dających się wyciągnąć** alokacji w `onUpdate()`. Bufory, tablice, zasoby
+  tekstowe i stringi składane wyłącznie ze stałych twórz raz, w `initialize()`.
+  Formatowanie zmiennych wartości (`Fmt.duration`, `Fmt.km`) alokuje z definicji
+  i jest w porządku — nie da się sformatować liczby bez utworzenia stringa.
 - Ciężkie obliczenia (średnie, konwersje) rób w handlerze danych, nie w rysowaniu.
 - Nie odpytuj `Activity.getActivityInfo()` wielokrotnie w jednym cyklu — pobierz raz, przekaż dalej.
 
@@ -359,10 +363,10 @@ Agent, który natrafi na jedną z nich, **pyta**, nie decyduje sam.
 1. **Ekran utraty fixa GPS** — poza specyfikacją, ale realny na wielogodzinnej trasie.
 2. **Prezentacja `SUB_SPORT_BACKCOUNTRY` w Garmin Connect** — do sprawdzenia na pierwszym
    realnym zapisie FIT, nie da się rozstrzygnąć w symulatorze.
-3. **Zmiana trybu w stanie `PAUSED`** — zachowanie wstępnie zdefiniowane
-   (niezmiennik 9: przejście na tryb bez auto-pauzy wznawia nagrywanie),
-   ale wymaga potwierdzenia w #10, scenariusz 6. Otwarte pozostaje, czy
-   `Session.addLap()` w ogóle działa na zatrzymanej sesji.
+3. **Czy `Session.addLap()` działa na zatrzymanej sesji** — zmiana trybu w stanie
+   `PAUSED` woła `addLap()`, gdy sesja jest po `stop()`. Zachowanie niezmiennika 9
+   jest zdefiniowane, ale sam lap może wtedy nie powstać. Do sprawdzenia na pliku FIT
+   (#10, sekcja 5).
 4. **Warianty `fr255s` / `fr255sm` (218 × 218)** — czy w ogóle je wspierać. Wymagałoby
    drugiego zestawu współrzędnych układu.
 

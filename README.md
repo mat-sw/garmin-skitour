@@ -130,6 +130,7 @@ AGENTS.md                  instrukcje dla agentów AI (kontrakt pracy)
 CLAUDE.md                  wskaźnik na AGENTS.md
 Ski_Tour-Cel_projektu.md   specyfikacja produktowa — źródło prawdy
 docs/EKRANY.md             układ ekranów, mapa przycisków, graf przejść
+docs/TESTY.md              scenariusze testowe, pomiary pamięci i baterii
 source/                    kod Monkey C
 resources/                 layouty, stringi, fonty
 tools/build.sh sim.sh      kompilacja i uruchomienie w symulatorze
