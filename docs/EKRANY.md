@@ -176,8 +176,8 @@ inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na
 | # | Nazwa | Pole główne | Para | Para drobna |
 |---|---|---|---|---|
 | 1 | Podstawowy | **czas podejścia** | dystans · tempo | wysokość · tętno |
-| 2 | Przewyższenie | **przewyższenie w tym podejściu** | od startu Σ · zjazd Σ | wysokość bezwzględna |
-| 3 | Prędkość | **prędkość bieżąca** | V-ŚR. · V-MAX | czas w ruchu |
+| 2 | Przewyższenie | **przewyższenie w tym podejściu** | od startu · zjazdy | wysokość bezwzględna |
+| 3 | Prędkość | **prędkość bieżąca** | V-ŚR. · V-MAX ZJAZDÓW | czas w ruchu |
 | 4 | Tętno | **tętno** + pasek 5 stref z `UserProfile` | — | średnia · max |
 | 5 | Stan wyprawy | **czas aktywności** | do zmroku · kalorie | godzina startu |
 
@@ -189,9 +189,9 @@ z rozdziałem „w tym podejściu” / „od startu”, bo bez tego rozdziału l
 
 | # | Nazwa | Pole główne | Para | Para drobna |
 |---|---|---|---|---|
-| 1 | Podstawowy | **prędkość bieżąca** | max zjazdu · spadek | dystans · tętno |
-| 2 | Przewyższenie | **spadek tego zjazdu** | zjazd Σ · podejście Σ | wysokość bezwzględna |
-| 3 | Prędkość | **max zjazdu** | bieżąca · V-ŚR. | czas zjazdu |
+| 1 | Podstawowy | **prędkość bieżąca** | V-MAX · spadek | dystans · tętno |
+| 2 | Przewyższenie | **spadek tego zjazdu** | zjazdy · podejścia | wysokość bezwzględna |
+| 3 | Prędkość | **V-MAX zjazdu** | bieżąca · V-ŚR. | czas zjazdu |
 | 4 | Tętno | identycznie jak ASCENT/4 | — | — |
 | 5 | Stan wyprawy | identycznie jak ASCENT/5 | — | — |
 
@@ -234,8 +234,24 @@ odpowiedzialność. Zablokowany start przy słabym sygnale w kotle to gwarantowa
 
 ### Ekran podsumowania po zapisie
 
-Pokazywany **po** `session.save()`, przed powrotem do `IDLE`. Wyjście dowolnym
-z przycisków START lub BACK.
+Pokazywany **po** `session.save()`, przed powrotem do `IDLE`. **Cztery strony**
+przewijane UP/DOWN, ze wskaźnikiem kropek. Wyjście przyciskiem START lub BACK.
+
+| # | Strona | Pole główne | Para | Pole drobne |
+|---|---|---|---|---|
+| 1 | Bilans | czas całkowity | `DYSTANS` · `V-MAX` | liczba okrążeń w FIT |
+| 2 | `PODEJŚCIA` (bursztyn) | łączny czas podejść | `DYSTANS` · `V-ŚR.` | `PRZEWYŻSZENIE` |
+| 3 | `ZJAZDY` (lodowy) | łączny czas zjazdów | `DYSTANS` · `V-MAX` | `SPADEK` |
+| 4 | `WYSIŁEK` | `KALORIE` | `ŚR. TĘTNO` · `MAX TĘTNO` | `W RUCHU` |
+
+Strony 2–4 używają **standardowej siatki z §2a**; nagłówek zajmuje slot paska trybu,
+w kolorze odpowiadającym trybowi.
+
+> **Ekran czyta migawkę, nie `Activity.Info`.** Po `session.save()` firmware zwraca
+> zera i nulle — bez migawki wartości pokazują się przez ułamek sekundy, po czym gasną.
+> Migawkę robi `StatsManager.snapshot()` **przed** wywołaniem `save()`.
+
+Strona 1 ma własny układ:
 
 | Element | Pozycja | Font |
 |---|---|---|
@@ -249,7 +265,7 @@ z przycisków START lub BACK.
 | stopka: liczba okrążeń w FIT | `x=130`, `y=232` | `FONT_XTINY`, szary |
 
 Rozbicie na podejścia i zjazdy to **jedyna rzecz, której nie pokazuje rotujące
-podsumowanie** na ekranie `FINISHED` — i jedyny powód, dla którego ten ekran istnieje.
+podsumowanie** na ekranie `FINISHED`.
 
 Liczebniki są odmieniane: `1 podejście`, `2 podejścia`, `5 podejść`.
 Reguła w `Fmt.plural()`; bez niej aplikacja pisałaby „4 podejść”.

@@ -179,6 +179,34 @@ class StatsManager {
         _maxDescentSpeed = 0.0;
     }
 
+    //! Migawka na potrzeby ekranu podsumowania. Po session.save() Activity.Info
+    //! przestaje zwracać dane, więc wartości trzeba przepisać, zanim to nastąpi.
+    function snapshot(laps as Number) as ActivitySummary {
+        var summary = new ActivitySummary();
+        summary.elapsedTime = getElapsedTime();
+        summary.movingTime = getTimerTime();
+        summary.distance = getDistance();
+        summary.totalAscent = getTotalAscent();
+        summary.totalDescent = getTotalDescent();
+        summary.maxSpeed = getMaxSpeed();
+        summary.averageSpeed = getAverageSpeed();
+        summary.calories = getCalories();
+        summary.averageHeartRate = getAverageHeartRate();
+        summary.maxHeartRate = getMaxHeartRate();
+
+        summary.ascentCount = _ascentCount;
+        summary.descentCount = _descentCount;
+        summary.ascentTime = _ascentTime;
+        summary.descentTime = _descentTime;
+        summary.ascentDistance = _ascentDistance;
+        summary.descentDistance = _descentDistance;
+        summary.ascentGain = orZero(getTotalAscent());
+        summary.descentLoss = orZero(getTotalDescent());
+        summary.maxDescentSpeed = _maxDescentSpeed;
+        summary.laps = laps;
+        return summary;
+    }
+
     function getAscentCount() as Number { return _ascentCount; }
     function getDescentCount() as Number { return _descentCount; }
     function getAscentTime() as Number { return _ascentTime; }

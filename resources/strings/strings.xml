@@ -17,7 +17,7 @@
     <!-- Ekran 2 — przewyższenie -->
     <string id="LblSegmentGain">W TYM PODEJŚCIU</string>
     <string id="LblTotalGain">OD STARTU</string>
-    <string id="LblTotalLoss">ZJAZD Σ</string>
+    <string id="LblDescents">ZJAZDY</string>
     <string id="LblAltitude">WYSOKOŚĆ</string>
 
     <!-- Ekran 3 — prędkość -->
@@ -43,12 +43,16 @@
     <string id="LblSunset">DO ZMROKU</string>
 
     <!-- Etykiety trybu DESCENT -->
-    <string id="LblMaxDescent">MAX ZJAZDU</string>
+    <string id="LblVMaxDescents">V-MAX ZJAZDÓW</string>
     <string id="LblDrop">SPADEK</string>
     <string id="LblDescentDrop">SPADEK ZJAZDU</string>
-    <string id="LblAscentSum">PODEJŚCIE Σ</string>
+    <string id="LblAscents">PODEJŚCIA</string>
     <string id="LblCurrent">BIEŻĄCA</string>
     <string id="LblDescentTime">CZAS ZJAZDU</string>
+    <string id="LblElevationGain">PRZEWYŻSZENIE</string>
+    <string id="LblHrAvg">ŚR. TĘTNO</string>
+    <string id="LblHrMax">MAX TĘTNO</string>
+    <string id="TitleEffort">WYSIŁEK</string>
 
     <!-- Komunikat zmiany trybu -->
     <string id="LblSegment">SEGMENT</string>

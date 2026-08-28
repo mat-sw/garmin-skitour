@@ -198,6 +198,12 @@ module Config {
     const MENU_ICON_GAP = 12;
 
     // --- ekran podsumowania po zapisie ---
+    const SUMMARY_PAGE_COUNT = 4;
+    const SUMMARY_PAGE_BALANCE = 0;
+    const SUMMARY_PAGE_ASCENTS = 1;
+    const SUMMARY_PAGE_DESCENTS = 2;
+    const SUMMARY_PAGE_EFFORT = 3;
+
     const SUMMARY_TITLE_Y = 40;
     const SUMMARY_TIME_Y = 78;
     const SUMMARY_RULE_TOP_Y = 92;

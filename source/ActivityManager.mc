@@ -41,6 +41,9 @@ class ActivityManager {
     //! Zachód słońca liczymy raz na fix — to obliczenie astronomiczne z pozycji,
     //! nie zapytanie sieciowe, ale nie ma powodu powtarzać go co sekundę.
     private var _sunset as Time.Moment? = null;
+
+    //! Migawka statystyk z chwili zapisu. Patrz ActivitySummary.
+    private var _summary as ActivitySummary?;
     private var _acquiringSeconds as Number = 0;
 
     //! Sekundy od uruchomienia aplikacji. Widok używa ich do rotacji podsumowania —
@@ -90,6 +93,10 @@ class ActivityManager {
 
     function getStats() as StatsManager {
         return _stats;
+    }
+
+    function getSummary() as ActivitySummary? {
+        return _summary;
     }
 
     function getGpsQuality() as Position.Quality {
@@ -273,11 +280,13 @@ class ActivityManager {
         // pokazywałoby o jedno podejście lub zjazd za mało.
         _stats.update();
         _stats.closeSegment(_state.getMode());
+        // Migawkę robimy PRZED save(): potem Activity.Info zwraca już zera.
+        _summary = _stats.snapshot(_state.getSegmentNumber());
+
         var session = _session;
         if (session != null) {
             session.save();
         }
-        // Statystyki muszą przeżyć do ekranu podsumowania, więc nie zerujemy ich tutaj.
         clearSession(STATE_SUMMARY);
     }
 

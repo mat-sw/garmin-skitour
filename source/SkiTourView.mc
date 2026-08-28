@@ -19,6 +19,7 @@ class SkiTourView extends WatchUi.View {
     private var _manager as ActivityManager;
     private var _page as Number = Config.PAGE_MAIN;
     private var _menuIndex as Number = Config.MENU_RESUME;
+    private var _summaryPage as Number = Config.SUMMARY_PAGE_BALANCE;
 
     // Komunikaty pełnoekranowe. Jeden timer tworzony raz — restartowany, nie
     // alokowany ponownie przy każdym komunikacie.
@@ -42,10 +43,15 @@ class SkiTourView extends WatchUi.View {
     private var _lblHrShort as String = "";
     private var _lblSegmentGain as String = "";
     private var _lblTotalGain as String = "";
-    private var _lblTotalLoss as String = "";
+    private var _lblDescents as String = "";
     private var _lblAltitude as String = "";
     private var _lblSpeed as String = "";
     private var _lblVAvg as String = "";
+    private var _lblVMaxDescents as String = "";
+    private var _lblElevationGain as String = "";
+    private var _lblHrAvg as String = "";
+    private var _lblHrMax as String = "";
+    private var _titleEffort as String = "";
     private var _lblVMax as String = "";
     private var _lblMoving as String = "";
     private var _unitBpm as String = "";
@@ -87,10 +93,9 @@ class SkiTourView extends WatchUi.View {
     private var _menuResume as String = "";
     private var _menuDiscard as String = "";
 
-    private var _lblMaxDescent as String = "";
     private var _lblDrop as String = "";
     private var _lblDescentDrop as String = "";
-    private var _lblAscentSum as String = "";
+    private var _lblAscents as String = "";
     private var _lblCurrent as String = "";
     private var _lblDescentTime as String = "";
     private var _lblSegment as String = "";
@@ -160,7 +165,7 @@ class SkiTourView extends WatchUi.View {
             case Config.PAGE_STATUS:    drawStatus(dc);    break;
         }
 
-        drawPageDots(dc);
+        drawPageDots(dc, _page, Config.PAGE_COUNT);
     }
 
     // ---------------------------------------------------------------- nawigacja
@@ -171,6 +176,19 @@ class SkiTourView extends WatchUi.View {
 
     function previousPage() as Void {
         _page = (_page + Config.PAGE_COUNT - 1) % Config.PAGE_COUNT;
+    }
+
+    function nextSummaryPage() as Void {
+        _summaryPage = (_summaryPage + 1) % Config.SUMMARY_PAGE_COUNT;
+    }
+
+    function previousSummaryPage() as Void {
+        _summaryPage = (_summaryPage + Config.SUMMARY_PAGE_COUNT - 1)
+            % Config.SUMMARY_PAGE_COUNT;
+    }
+
+    function resetSummary() as Void {
+        _summaryPage = Config.SUMMARY_PAGE_BALANCE;
     }
 
     function nextMenuItem() as Void {
@@ -224,7 +242,7 @@ class SkiTourView extends WatchUi.View {
         } else {
             drawPrimary(dc, _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
             drawPair(dc,
-                _lblMaxDescent, Fmt.kmh(stats.getSegmentMaxSpeed()),
+                _lblVMax, Fmt.kmh(stats.getSegmentMaxSpeed()),
                 _lblDrop, Fmt.loss(stats.getSegmentLoss()));
             drawMiniPair(dc,
                 _lblDistance, Fmt.km(stats.getSegmentDistance()),
@@ -242,12 +260,12 @@ class SkiTourView extends WatchUi.View {
             drawPrimary(dc, _lblSegmentGain, Fmt.gain(stats.getSegmentGain()));
             drawPair(dc,
                 _lblTotalGain, Fmt.gain(stats.getTotalAscent()),
-                _lblTotalLoss, Fmt.loss(stats.getTotalDescent()));
+                _lblDescents, Fmt.loss(stats.getTotalDescent()));
         } else {
             drawPrimary(dc, _lblDescentDrop, Fmt.loss(stats.getSegmentLoss()));
             drawPair(dc,
-                _lblTotalLoss, Fmt.loss(stats.getTotalDescent()),
-                _lblAscentSum, Fmt.gain(stats.getTotalAscent()));
+                _lblDescents, Fmt.loss(stats.getTotalDescent()),
+                _lblAscents, Fmt.gain(stats.getTotalAscent()));
         }
         drawMiniSingle(dc, _lblAltitude, Fmt.meters(stats.getAltitude()));
     }
@@ -260,12 +278,15 @@ class SkiTourView extends WatchUi.View {
         drawModeBanner(dc);
         if (isAscent()) {
             drawPrimary(dc, _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
+            // V-MAX bieżącego podejścia to liczba bez znaczenia — na fokach nie ma
+            // czego bić. Pokazujemy najlepszy zjazd dnia, czyli to, co na podejściu
+            // faktycznie chce się wiedzieć.
             drawPair(dc,
                 _lblVAvg, Fmt.kmh(stats.getSegmentAverageSpeed()),
-                _lblVMax, Fmt.kmh(stats.getSegmentMaxSpeed()));
+                _lblVMaxDescents, Fmt.kmh(stats.getMaxDescentSpeed()));
             drawMiniSingle(dc, _lblMoving, Fmt.duration(stats.getTimerTime()));
         } else {
-            drawPrimary(dc, _lblMaxDescent, Fmt.kmh(stats.getSegmentMaxSpeed()));
+            drawPrimary(dc, _lblVMax, Fmt.kmh(stats.getSegmentMaxSpeed()));
             drawPair(dc,
                 _lblCurrent, Fmt.kmh(stats.getCurrentSpeed()),
                 _lblVAvg, Fmt.kmh(stats.getSegmentAverageSpeed()));
@@ -350,41 +371,90 @@ class SkiTourView extends WatchUi.View {
         drawMiniSingle(dc, _lblStart, Fmt.clockAt(stats.getStartTime()));
     }
 
-    //! Bilans po zapisie, w rozbiciu na podejścia i zjazdy — to jedyna rzecz,
-    //! której nie pokazuje rotujące podsumowanie na ekranie zakończenia.
+    //! Podsumowanie po zapisie: cztery strony przewijane UP/DOWN.
+    //!
+    //! Czyta **migawkę**, nie Activity.Info — po session.save() firmware zwraca zera
+    //! i ekran gasł po ułamku sekundy (patrz ActivitySummary).
     private function drawSummary(dc as Dc) as Void {
-        var stats = _manager.getStats();
+        var summary = _manager.getSummary();
+        if (summary == null) {
+            return;
+        }
+        switch (_summaryPage) {
+            case Config.SUMMARY_PAGE_ASCENTS:  drawSummaryAscents(dc, summary);  break;
+            case Config.SUMMARY_PAGE_DESCENTS: drawSummaryDescents(dc, summary); break;
+            case Config.SUMMARY_PAGE_EFFORT:   drawSummaryEffort(dc, summary);   break;
+            default:                           drawSummaryBalance(dc, summary);  break;
+        }
+        drawPageDots(dc, _summaryPage, Config.SUMMARY_PAGE_COUNT);
+    }
 
+    //! Strona 1 — rozbicie na podejścia i zjazdy. Jedyna rzecz, której nie pokazuje
+    //! rotujące podsumowanie na ekranie zakończenia.
+    private function drawSummaryBalance(dc as Dc, summary as ActivitySummary) as Void {
         dc.setColor(Config.COLOR_OK, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.SUMMARY_TITLE_Y, Graphics.FONT_XTINY,
             _titleSaved, Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.SUMMARY_TIME_Y, _fontPair,
-            Fmt.duration(stats.getElapsedTime()), Graphics.TEXT_JUSTIFY_CENTER);
+            Fmt.duration(summary.elapsedTime), Graphics.TEXT_JUSTIFY_CENTER);
 
         drawRule(dc, Config.SUMMARY_RULE_TOP_Y);
-        drawSummaryRow(dc, Config.SUMMARY_ASCENT_Y, true,
-            stats.getAscentCount(),
-            Fmt.plural(stats.getAscentCount(), _ascentOne, _ascentFew, _ascentMany),
-            Fmt.gain(stats.getTotalAscent()) + " " + _unitMeters);
-        drawSummaryRow(dc, Config.SUMMARY_DESCENT_Y, false,
-            stats.getDescentCount(),
-            Fmt.plural(stats.getDescentCount(), _descentOne, _descentFew, _descentMany),
-            Fmt.loss(stats.getTotalDescent()) + " " + _unitMeters);
+        drawSummaryRow(dc, Config.SUMMARY_ASCENT_Y, true, summary.ascentCount,
+            Fmt.plural(summary.ascentCount, _ascentOne, _ascentFew, _ascentMany),
+            Fmt.gain(summary.totalAscent) + " " + _unitMeters);
+        drawSummaryRow(dc, Config.SUMMARY_DESCENT_Y, false, summary.descentCount,
+            Fmt.plural(summary.descentCount, _descentOne, _descentFew, _descentMany),
+            Fmt.loss(summary.totalDescent) + " " + _unitMeters);
         drawRule(dc, Config.SUMMARY_RULE_BOTTOM_Y);
 
         drawLabelValue(dc, Config.PAIR_LEFT_X, Config.SUMMARY_PAIR_LABEL_Y,
-            Config.SUMMARY_PAIR_VALUE_Y, _lblDistance,
-            Fmt.km(stats.getDistance()), _fontPair);
+            Config.SUMMARY_PAIR_VALUE_Y, _lblDistance, Fmt.km(summary.distance),
+            _fontPair);
         drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.SUMMARY_PAIR_LABEL_Y,
-            Config.SUMMARY_PAIR_VALUE_Y, _lblVMax,
-            Fmt.kmh(stats.getMaxSpeed()), _fontPair);
+            Config.SUMMARY_PAIR_VALUE_Y, _lblVMax, Fmt.kmh(summary.maxSpeed), _fontPair);
 
-        var laps = _manager.getState().getSegmentNumber();
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.SUMMARY_FOOTER_Y, Graphics.FONT_XTINY,
-            laps.format("%d") + " " + Fmt.plural(laps, _lapOne, _lapFew, _lapMany),
+            summary.laps.format("%d") + " "
+                + Fmt.plural(summary.laps, _lapOne, _lapFew, _lapMany),
+            Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function drawSummaryAscents(dc as Dc, summary as ActivitySummary) as Void {
+        drawSummaryHeader(dc, _lblAscents, Config.COLOR_ASCENT);
+        drawPrimary(dc, _statTime, Fmt.duration(summary.ascentTime));
+        drawPair(dc,
+            _lblDistance, Fmt.km(summary.ascentDistance),
+            _lblVAvg, Fmt.kmh(summary.getAscentAverageSpeed()));
+        drawMiniSingle(dc, _lblElevationGain, Fmt.gain(summary.totalAscent));
+    }
+
+    private function drawSummaryDescents(dc as Dc, summary as ActivitySummary) as Void {
+        drawSummaryHeader(dc, _lblDescents, Config.COLOR_DESCENT);
+        drawPrimary(dc, _statTime, Fmt.duration(summary.descentTime));
+        drawPair(dc,
+            _lblDistance, Fmt.km(summary.descentDistance),
+            _lblVMax, Fmt.kmh(summary.maxDescentSpeed));
+        drawMiniSingle(dc, _lblDrop, Fmt.loss(summary.totalDescent));
+    }
+
+    private function drawSummaryEffort(dc as Dc, summary as ActivitySummary) as Void {
+        drawSummaryHeader(dc, _titleEffort, Config.COLOR_VALUE);
+        drawPrimary(dc, _lblCalories, Fmt.integer(summary.calories));
+        drawPair(dc,
+            _lblHrAvg, Fmt.integer(summary.averageHeartRate),
+            _lblHrMax, Fmt.integer(summary.maxHeartRate));
+        drawMiniSingle(dc, _lblMoving, Fmt.duration(summary.movingTime));
+    }
+
+    //! Nagłówek stron 2-4: kolorowe słowo w miejscu paska trybu, żeby od razu
+    //! było wiadomo, czy patrzy się na podejścia, czy na zjazdy.
+    private function drawSummaryHeader(dc as Dc, title as String,
+                                       color as Graphics.ColorType) as Void {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.BANNER_TEXT_Y, Graphics.FONT_SMALL, title,
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 
@@ -894,9 +964,10 @@ class SkiTourView extends WatchUi.View {
         dc.drawLine(Config.CENTER_X, topY, Config.CENTER_X, bottomY);
     }
 
-    private function drawPageDots(dc as Dc) as Void {
-        for (var i = 0; i < Config.PAGE_COUNT; i++) {
-            var active = (i == _page);
+    private function drawPageDots(dc as Dc, current as Number,
+                                  total as Number) as Void {
+        for (var i = 0; i < total; i++) {
+            var active = (i == current);
             dc.setColor(active ? Config.COLOR_VALUE : Config.COLOR_RULE,
                 Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(Config.DOTS_X, Config.DOTS_FIRST_Y + i * Config.DOTS_STEP,
@@ -975,10 +1046,15 @@ class SkiTourView extends WatchUi.View {
         _lblHrShort = WatchUi.loadResource(Rez.Strings.LblHrShort) as String;
         _lblSegmentGain = WatchUi.loadResource(Rez.Strings.LblSegmentGain) as String;
         _lblTotalGain = WatchUi.loadResource(Rez.Strings.LblTotalGain) as String;
-        _lblTotalLoss = WatchUi.loadResource(Rez.Strings.LblTotalLoss) as String;
+        _lblDescents = WatchUi.loadResource(Rez.Strings.LblDescents) as String;
         _lblAltitude = WatchUi.loadResource(Rez.Strings.LblAltitude) as String;
         _lblSpeed = WatchUi.loadResource(Rez.Strings.LblSpeed) as String;
         _lblVAvg = WatchUi.loadResource(Rez.Strings.LblVAvg) as String;
+        _lblVMaxDescents = WatchUi.loadResource(Rez.Strings.LblVMaxDescents) as String;
+        _lblElevationGain = WatchUi.loadResource(Rez.Strings.LblElevationGain) as String;
+        _lblHrAvg = WatchUi.loadResource(Rez.Strings.LblHrAvg) as String;
+        _lblHrMax = WatchUi.loadResource(Rez.Strings.LblHrMax) as String;
+        _titleEffort = WatchUi.loadResource(Rez.Strings.TitleEffort) as String;
         _lblVMax = WatchUi.loadResource(Rez.Strings.LblVMax) as String;
         _lblMoving = WatchUi.loadResource(Rez.Strings.LblMoving) as String;
         _unitBpm = WatchUi.loadResource(Rez.Strings.UnitBpm) as String;
@@ -1029,11 +1105,9 @@ class SkiTourView extends WatchUi.View {
         _menuSave = WatchUi.loadResource(Rez.Strings.MenuSave) as String;
         _menuResume = WatchUi.loadResource(Rez.Strings.MenuResume) as String;
         _menuDiscard = WatchUi.loadResource(Rez.Strings.MenuDiscard) as String;
-
-        _lblMaxDescent = WatchUi.loadResource(Rez.Strings.LblMaxDescent) as String;
         _lblDrop = WatchUi.loadResource(Rez.Strings.LblDrop) as String;
         _lblDescentDrop = WatchUi.loadResource(Rez.Strings.LblDescentDrop) as String;
-        _lblAscentSum = WatchUi.loadResource(Rez.Strings.LblAscentSum) as String;
+        _lblAscents = WatchUi.loadResource(Rez.Strings.LblAscents) as String;
         _lblCurrent = WatchUi.loadResource(Rez.Strings.LblCurrent) as String;
         _lblDescentTime = WatchUi.loadResource(Rez.Strings.LblDescentTime) as String;
         _lblSegment = WatchUi.loadResource(Rez.Strings.LblSegment) as String;

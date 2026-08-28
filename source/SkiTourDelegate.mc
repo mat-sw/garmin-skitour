@@ -49,6 +49,7 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
                 _manager.requestFinish();
                 break;
             case STATE_FINISHED:
+                _view.resetSummary();
                 confirmMenu();
                 break;
             case STATE_SUMMARY:
@@ -60,20 +61,20 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onNextPage() as Boolean {
-        if (_manager.getState().get() == STATE_FINISHED) {
-            _view.nextMenuItem();
-        } else {
-            _view.nextPage();
+        switch (_manager.getState().get()) {
+            case STATE_FINISHED: _view.nextMenuItem();   break;
+            case STATE_SUMMARY:  _view.nextSummaryPage(); break;
+            default:             _view.nextPage();        break;
         }
         WatchUi.requestUpdate();
         return true;
     }
 
     function onPreviousPage() as Boolean {
-        if (_manager.getState().get() == STATE_FINISHED) {
-            _view.previousMenuItem();
-        } else {
-            _view.previousPage();
+        switch (_manager.getState().get()) {
+            case STATE_FINISHED: _view.previousMenuItem();   break;
+            case STATE_SUMMARY:  _view.previousSummaryPage(); break;
+            default:             _view.previousPage();        break;
         }
         WatchUi.requestUpdate();
         return true;
