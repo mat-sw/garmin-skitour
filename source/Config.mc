@@ -23,6 +23,13 @@ module Config {
 
     // --- pasek górny: godzina i bateria, obecne na każdym ekranie ---
     const TOPBAR_Y = 22;
+
+    //! Poniżej tej jakości fixa pasek górny zamienia się w ostrzeżenie.
+    //! QUALITY_POOR jeszcze podaje pozycję, tylko niedokładną — ostrzegamy dopiero
+    //! przy realnej utracie sygnału, inaczej w lesie pasek świeciłby bez przerwy.
+    const GPS_WARN_BELOW = Position.QUALITY_POOR;
+    const WARN_BAR_TOP = 8;
+    const WARN_BAR_H = 22;
     const BANNER_TOP = 30;
     const BANNER_H = 34;
     const BANNER_TEXT_Y = 54;

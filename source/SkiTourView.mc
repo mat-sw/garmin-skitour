@@ -29,6 +29,7 @@ class SkiTourView extends WatchUi.View {
     // Fonty dobrane raz, w onLayout — patrz Config.SAMPLE_*.
     private var _fontPrimary as FontType = Graphics.FONT_NUMBER_MILD;
     private var _fontPair as FontType = Graphics.FONT_NUMBER_MILD;
+    private var _fontHalf as FontType = Graphics.FONT_NUMBER_MILD;
 
     // Teksty wczytane raz — onUpdate nie może alokować (AGENTS.md §9).
     private var _modeAscent as String = "";
@@ -85,6 +86,7 @@ class SkiTourView extends WatchUi.View {
     private var _gpsLastKnown as String = "";
     private var _gpsNone as String = "";
     private var _gpsUnavailable as String = "";
+    private var _gpsLost as String = "";
     private var _appName as String = "";
     private var _menuSave as String = "";
     private var _menuResume as String = "";
@@ -144,6 +146,9 @@ class SkiTourView extends WatchUi.View {
             usableWidth(Config.PRIMARY_VALUE_Y));
         _fontPair = pickNumberFont(dc, Config.SAMPLE_PAIR,
             usableWidth(Config.PAIR_VALUE_Y) / 2 - 8);
+        // Górny wiersz ekranu stanu: pełny czas aktywności w połowie szerokości.
+        _fontHalf = pickNumberFont(dc, Config.SAMPLE_PRIMARY_LONG,
+            usableWidth(Config.PRIMARY_VALUE_Y) / 2 - 8);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -349,11 +354,20 @@ class SkiTourView extends WatchUi.View {
         drawTopBar(dc);
         drawPlainTitle(dc, _titleStatus);
 
-        drawPrimary(dc, _statTime, Fmt.duration(stats.getElapsedTime()));
+        // Górny wiersz w układzie pary: dystans **całej aktywności** nie był
+        // dostępny nigdzie indziej — ekrany 1 i 2 pokazują wyłącznie segment.
+        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PRIMARY_LABEL_Y,
+            Config.PRIMARY_VALUE_Y, _statTime, Fmt.duration(stats.getElapsedTime()),
+            _fontHalf);
+        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PRIMARY_LABEL_Y,
+            Config.PRIMARY_VALUE_Y, _lblDistance, Fmt.km(stats.getDistance()),
+            _fontHalf);
+        drawDivider(dc, Config.PRIMARY_LABEL_Y - 12, Config.PRIMARY_VALUE_Y + 6);
+
         drawPair(dc,
-            _lblSunset, Fmt.hoursMinutes(_manager.getSecondsToSunset()),
-            _lblCalories, Fmt.integer(stats.getCalories()));
-        drawMiniSingle(dc, _lblStart, Fmt.clockAt(stats.getStartTime()));
+            _lblStart, Fmt.clockAt(stats.getStartTime()),
+            _lblSunset, Fmt.hoursMinutes(_manager.getSecondsToSunset()));
+        drawMiniSingle(dc, _lblCalories, Fmt.integer(stats.getCalories()));
     }
 
     //! Podsumowanie po zapisie: cztery strony przewijane UP/DOWN.
@@ -841,11 +855,37 @@ class SkiTourView extends WatchUi.View {
     //! Na wielogodzinnej trasie obie są decyzją bezpieczeństwa i nie powinny
     //! wymagać szukania po ekranach.
     private function drawTopBar(dc as Dc) as Void {
+        if (isGpsLost()) {
+            drawGpsWarningBar(dc);
+            return;
+        }
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
         var battery = System.getSystemStats().battery;
         drawAt(dc, Config.CENTER_X, Config.TOPBAR_Y, Graphics.FONT_XTINY,
             formatClock() + " | " + battery.format("%d") + "%",
             Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Utrata fixa w trakcie nagrywania zabiera pasek godziny i baterii.
+    //! Bez tego dystans po prostu przestaje rosnąć, a użytkownik dowiaduje się
+    //! o tym dopiero po wycieczce, patrząc na ucięty ślad.
+    private function drawGpsWarningBar(dc as Dc) as Void {
+        dc.setColor(Config.COLOR_WARN, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, Config.WARN_BAR_TOP, dc.getWidth(), Config.WARN_BAR_H);
+        dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.TOPBAR_Y, Graphics.FONT_XTINY,
+            _manager.getGnssMode() == GNSS_UNAVAILABLE ? _gpsUnavailable : _gpsLost,
+            Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Tylko w trakcie trwającej aktywności — na ekranie startowym stan GPS
+    //! jest i tak pokazany słupkami i opisem.
+    private function isGpsLost() as Boolean {
+        if (!_manager.getState().isActive()) {
+            return false;
+        }
+        return _manager.getGnssMode() == GNSS_UNAVAILABLE
+            || _manager.getGpsQuality() < Config.GPS_WARN_BELOW;
     }
 
     //! Pasek trybu: kolor, słowo i strzałka. Trzy nośniki tej samej informacji —
@@ -1089,6 +1129,7 @@ class SkiTourView extends WatchUi.View {
         _gpsLastKnown = WatchUi.loadResource(Rez.Strings.GpsLastKnown) as String;
         _gpsNone = WatchUi.loadResource(Rez.Strings.GpsNone) as String;
         _gpsUnavailable = WatchUi.loadResource(Rez.Strings.GpsUnavailable) as String;
+        _gpsLost = WatchUi.loadResource(Rez.Strings.GpsLost) as String;
         _appName = WatchUi.loadResource(Rez.Strings.AppName) as String;
         _menuSave = WatchUi.loadResource(Rez.Strings.MenuSave) as String;
         _menuResume = WatchUi.loadResource(Rez.Strings.MenuResume) as String;

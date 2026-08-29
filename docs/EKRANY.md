@@ -33,7 +33,14 @@ Każda zmiana trybu potwierdzana **wibracją** (`Attention.vibrate`).
 
 Od góry:
 
-1. **Pasek górny: `godzina | % baterii`** — drobny, wyszarzony, wyśrodkowany.
+1. **Pasek górny: `godzina | % baterii`**, a przy utracie fixa w trakcie
+   nagrywania — **pomarańczowy pasek ostrzegawczy** `BRAK SYGNAŁU GPS`
+   (`rect(0, 8, 260, 22)`, czarny tekst). Bez niego dystans po prostu przestaje
+   rosnąć, a użytkownik dowiaduje się o tym po wycieczce, patrząc na ucięty ślad.
+   Próg: poniżej `QUALITY_POOR` — `QUALITY_POOR` jeszcze podaje pozycję, więc
+   ostrzegamy dopiero przy realnej utracie, inaczej w lesie pasek świeciłby stale.
+   Ostrzeżenie pojawia się tylko w stanie aktywnym; na ekranie startowym stan GPS
+   jest i tak pokazany słupkami. — drobny, wyszarzony, wyśrodkowany.
    *Poza specyfikacją:* na wielogodzinnej trasie obie te wartości są decyzją
    bezpieczeństwa i nie powinny wymagać szukania po ekranach. Pasek jest obecny
    na **każdym** ekranie, także w `IDLE`, `STARTING` i `PAUSED`.
@@ -120,9 +127,13 @@ Ekran 4 — tętno:
 | podpis strefy | `x=130`, `y=214` | `FONT_XTINY`, biały |
 | średnia i max | `x=130`, `y=236` | `FONT_XTINY`, szary |
 
-Ekran 5 — stan wyprawy: **standardowa siatka z §2a**, bez własnych współrzędnych.
-Slot nagłówka zajmuje tytuł `STAN WYPRAWY`, pole główne czas aktywności,
-para `DO ZMROKU` i `KALORIE`, pole drobne godzina startu.
+Ekran stanu wyprawy: **standardowa siatka z §2a**, bez własnych współrzędnych.
+Slot nagłówka zajmuje tytuł `STAN WYPRAWY`. Slot pola głównego jest **podzielony
+na parę**: `CZAS AKTYWNOŚCI` i `DYSTANS`. Niżej para `START` i `DO ZMROKU`,
+na dole `KALORIE`.
+
+To jedyne miejsce z **dystansem całej aktywności** — ekrany 1 i 2 pokazują
+wyłącznie bieżący segment.
 
 Wielkiej godziny tu **nie ma**: jest na pasku górnym na każdym ekranie, więc
 powtarzanie jej zajmowałoby najlepsze miejsce bez żadnej nowej informacji.
@@ -178,7 +189,7 @@ inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na
 | 1 | Podstawowy | **czas podejścia** | V-ŚR. · prędkość | dystans · tętno |
 | 2 | Przewyższenie | **przewyższenie w tym podejściu** | podejścia · zjazdy | wysokość bezwzględna |
 | 3 | Tętno | **tętno** + pasek 5 stref z `UserProfile` | — | średnia · max |
-| 4 | Stan wyprawy | **czas aktywności** | do zmroku · kalorie | godzina startu |
+| 4 | Stan wyprawy | czas aktywności · **dystans całkowity** | start · do zmroku | kalorie |
 
 Uzasadnienie ekranu 1: na podejściu liczy się tempo i to, ile jeszcze zostało w górę.
 Dlatego czas dostaje najwięcej miejsca, a przewyższenie ma własny, drugi ekran —

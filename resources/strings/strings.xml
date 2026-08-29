@@ -98,6 +98,7 @@
     <string id="GpsLastKnown">OSTATNIA POZYCJA</string>
     <string id="GpsNone">BRAK SYGNAŁU</string>
     <string id="GpsUnavailable">GPS NIEDOSTĘPNY</string>
+    <string id="GpsLost">BRAK SYGNAŁU GPS</string>
 
     <!-- Rotujące podsumowanie na ekranie zakończenia (co 3 s) -->
     <string id="StatTime">CZAS AKTYWNOŚCI</string>
