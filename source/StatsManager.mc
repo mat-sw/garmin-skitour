@@ -1,5 +1,6 @@
 import Toybox.Activity;
 import Toybox.Lang;
+import Toybox.Position;
 import Toybox.Time;
 
 //! Odczyt danych aktywności.
@@ -91,6 +92,13 @@ class StatsManager {
     function getStartTime() as Time.Moment? {
         var info = _info;
         return (info == null) ? null : info.startTime;
+    }
+
+    //! Jakość fixa odświeżana przez firmware co cykl — w odróżnieniu od zdarzeń
+    //! Position, które po utracie sygnału po prostu przestają przychodzić.
+    function getLocationAccuracy() as Position.Quality? {
+        var info = _info;
+        return (info == null) ? null : info.currentLocationAccuracy;
     }
 
     function getCalories() as Number? {

@@ -126,6 +126,7 @@ wyciek, który po kilku godzinach wywróci aplikację w terenie.
 | Data | Objaw | Przyczyna | Naprawione |
 |---|---|---|---|
 | 2026-08-29 | „IQ!” z czerwonym wykrzyknikiem przy starcie aplikacji | `Position.enableLocationEvents()` z `:configuration => CONFIGURATION_SAT_IQ` rzucał wyjątek w konstruktorze `ActivityManager` | tak — łańcuch awaryjny w `startPositioning()` |
+| 2026-08-29 | utrata fixa w trakcie nagrywania nie zapalała paska ostrzegawczego | jakość fixa czytana wyłącznie ze zdarzeń `Position`, które po utracie sygnału przestają przychodzić — wartość zamrażała się na ostatnim dobrym odczycie | tak — źródłem jest `Activity.Info.currentLocationAccuracy`, odświeżana przez firmware co cykl |
 
 Log z zegarka: `GARMIN/APPS/LOGS/CIQ_LOG.YML`. Zawiera surowe adresy, bo build
 `--release` nie ma symboli. Zamiana adresu na linię kodu:

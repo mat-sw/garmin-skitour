@@ -132,7 +132,19 @@ class ActivityManager {
         return _summary;
     }
 
+    //! Jakość fixa. Kolejność źródeł jest istotna.
+    //!
+    //! Zdarzenia Position po utracie sygnału **przestają przychodzić**, więc
+    //! wartość z listenera zamraża się na ostatnim dobrym odczycie i nigdy nie
+    //! spada. Utrata fixa w trakcie nagrywania byłaby wtedy niewykrywalna.
+    //! Activity.Info.currentLocationAccuracy odświeża firmware co cykl.
     function getGpsQuality() as Position.Quality {
+        var live = _stats.getLocationAccuracy();
+        if (live != null) {
+            return live;
+        }
+        // Przed rozpoczęciem sesji Activity.Info nie ma jeszcze tego pola —
+        // wtedy jedynym źródłem jest listener.
         return _gpsQuality;
     }
 
@@ -175,7 +187,7 @@ class ActivityManager {
     }
 
     function isGpsReady() as Boolean {
-        return _gpsQuality >= QUALITY_READY;
+        return getGpsQuality() >= QUALITY_READY;
     }
 
     // ---------------------------------------------------------------- przejścia

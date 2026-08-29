@@ -46,7 +46,6 @@
 
     <!-- Etykiety trybu DESCENT -->
     <string id="LblDrop">W DÓŁ</string>
-    <string id="LblTime">CZAS</string>
     <string id="LblDescentDrop">W TYM ZJEŹDZIE</string>
     <string id="LblAscents">PODEJŚCIA</string>
     <string id="LblDescentTime">CZAS ZJAZDU</string>

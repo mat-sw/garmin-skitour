@@ -186,7 +186,7 @@ inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na
 
 | # | Nazwa | Pole główne | Para | Para drobna |
 |---|---|---|---|---|
-| 1 | Podstawowy | **czas podejścia** | V-ŚR. · prędkość | dystans · tętno |
+| 1 | Podstawowy | **czas podejścia** | V-ŚR. · PRĘDKOŚĆ | dystans · tętno |
 | 2 | Przewyższenie | **przewyższenie w tym podejściu** | podejścia · zjazdy | wysokość bezwzględna |
 | 3 | Tętno | **tętno** + pasek 5 stref z `UserProfile` | — | średnia · max |
 | 4 | Stan wyprawy | czas aktywności · **dystans całkowity** | start · do zmroku | kalorie |
@@ -199,10 +199,18 @@ z rozdziałem „w tym podejściu” / „od startu”, bo bez tego rozdziału l
 
 | # | Nazwa | Pole główne | Para | Para drobna |
 |---|---|---|---|---|
-| 1 | Podstawowy | **prędkość bieżąca** | V-MAX · czas | dystans · tętno |
+| 1 | Podstawowy | **czas zjazdu** | V-MAX · PRĘDKOŚĆ | dystans · tętno |
 | 2 | Przewyższenie | **w tym zjeździe** | podejścia · zjazdy | wysokość bezwzględna |
 | 3 | Tętno | identycznie jak ASCENT/3 | — | — |
 | 4 | Stan wyprawy | identycznie jak ASCENT/4 | — | — |
+
+**Ekran 1 ma identyczny układ w obu trybach**: pole główne to czas segmentu,
+lewa kolumna pary to statystyka charakterystyczna dla trybu (`V-ŚR.` pod górę,
+`V-MAX` w dół), prawa to prędkość bieżąca, na dole dystans i tętno.
+
+Wzrok trafia w to samo miejsce niezależnie od trybu, a o tym, który tryb jest
+aktywny, i tak mówi pasek. Rozjechany układ zmuszał do czytania etykiet
+za każdym razem po zmianie trybu.
 
 **Odstępstwo od specyfikacji (sekcja 6 i 12).** Specyfikacja przewiduje osobny ekran
 prędkości z SPEED, AVG SPEED i MAX SPEED. **Tego ekranu nie ma.** Prędkość bieżąca

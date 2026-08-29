@@ -93,7 +93,6 @@ class SkiTourView extends WatchUi.View {
     private var _menuDiscard as String = "";
 
     private var _lblDrop as String = "";
-    private var _lblTime as String = "";
 
     // Teksty składane ze stałych, a nie z danych — budowane raz, bo onUpdate
     // nie ma powodu ich odtwarzać co sekundę przez całą wyprawę (AGENTS.md §9).
@@ -236,9 +235,10 @@ class SkiTourView extends WatchUi.View {
 
     // ------------------------------------------------------------------- ekrany
 
-    //! Na podejściu liczy się tempo i to, ile jeszcze zostało w górę — pole główne
-    //! dostaje czas. Na zjeździe nikt nie czyta zegarka dłużej niż sekundę, więc
-    //! główna jest jedna wielka liczba: prędkość.
+    //! Ten sam układ w obu trybach: czas segmentu jako pole główne, po lewej
+    //! statystyka charakterystyczna dla trybu (średnia pod górę, maksymalna w dół),
+    //! po prawej prędkość bieżąca. Wzrok trafia w to samo miejsce niezależnie
+    //! od trybu — a tryb i tak sygnalizuje pasek.
     private function drawMain(dc as Dc) as Void {
         var stats = _manager.getStats();
         drawTopBar(dc);
@@ -254,10 +254,10 @@ class SkiTourView extends WatchUi.View {
                 _lblDistance, Fmt.km(stats.getSegmentDistance()),
                 _lblHrShort, Fmt.integer(stats.getHeartRate()));
         } else {
-            drawPrimary(dc, _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
+            drawPrimary(dc, _lblDescentTime, Fmt.duration(stats.getSegmentTime()));
             drawPair(dc,
                 _lblVMax, Fmt.kmh(stats.getSegmentMaxSpeed()),
-                _lblTime, Fmt.duration(stats.getSegmentTime()));
+                _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
             drawMiniPair(dc,
                 _lblDistance, Fmt.km(stats.getSegmentDistance()),
                 _lblHrShort, Fmt.integer(stats.getHeartRate()));
@@ -1135,7 +1135,6 @@ class SkiTourView extends WatchUi.View {
         _menuResume = WatchUi.loadResource(Rez.Strings.MenuResume) as String;
         _menuDiscard = WatchUi.loadResource(Rez.Strings.MenuDiscard) as String;
         _lblDrop = WatchUi.loadResource(Rez.Strings.LblDrop) as String;
-        _lblTime = WatchUi.loadResource(Rez.Strings.LblTime) as String;
         _lblDescentDrop = WatchUi.loadResource(Rez.Strings.LblDescentDrop) as String;
         _lblAscents = WatchUi.loadResource(Rez.Strings.LblAscents) as String;
         _lblDescentTime = WatchUi.loadResource(Rez.Strings.LblDescentTime) as String;
