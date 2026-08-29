@@ -193,6 +193,8 @@ module Config {
     //! Ikony przy krawędzi wskazujące, co robi który fizyczny przycisk.
     //! START jest wyżej po prawej, BACK niżej — tak jak na obudowie.
     const KEYHINT_X = 226;
+    //! DOWN jest po lewej stronie obudowy, na wysokości BACK.
+    const KEYHINT_LEFT_X = 16;
     const KEYHINT_START_Y = 96;
     const KEYHINT_BACK_Y = 176;
     const KEYHINT_SIZE = 18;

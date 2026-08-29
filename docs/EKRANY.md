@@ -269,11 +269,19 @@ dnia stoi w jednym punkcie.
 |---|---|
 | `AUTOZAPIS ZA` | `x=130`, `y=70`, `FONT_XTINY`, szary |
 | pozostałe sekundy | `x=130`, `y=150`, font numeryczny |
-| `dowolny przycisk - anuluj` | `x=130`, `y=194`, `FONT_XTINY`, szary |
 | pierścień odliczania | okrąg `r=124`, grubość 7, od godziny 12 zgodnie z ruchem wskazówek |
+| ikony przycisków | zapis przy START (`x=226`, `y=96`, zielony), cofnięcie przy BACK (`x=226`, `y=176`) i przy DOWN (`x=16`, `y=176`) |
 
-Wibracja przy **30, 20 i 10** sekundach. Dowolny przycisk anuluje i zeruje licznik
-pauzy — użytkownik właśnie pokazał, że jest przy zegarku.
+Ekran **nie ma zdania z instrukcją** — w trzydzieści sekund nikt go nie przeczyta.
+Zamiast tego trzy ikony przy krawędziach, na wysokości fizycznych klawiszy.
+
+| Przycisk | Akcja |
+|---|---|
+| START | **zapisuje natychmiast**, bez czekania na koniec odliczania |
+| BACK, DOWN, UP | anulują: powrót do menu i wyzerowanie licznika pauzy |
+
+Wibracja przy **30, 20 i 10** sekundach. Anulowanie zeruje licznik pauzy —
+użytkownik właśnie pokazał, że jest przy zegarku.
 
 Kolor pierścienia to zieleń aplikacji, ta sama co przycisk `ZAPISZ`. Connect IQ
 **nie udostępnia koloru motywu zegarka** — `DeviceSettings` nie ma takiego pola.

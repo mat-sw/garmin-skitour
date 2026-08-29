@@ -64,7 +64,6 @@ class SkiTourView extends WatchUi.View {
     private var _hintConfirm as String = "";
     private var _hintCancelDown as String = "";
     private var _autosaveLabel as String = "";
-    private var _autosaveHint as String = "";
     private var _ascentOne as String = "";
     private var _ascentFew as String = "";
     private var _ascentMany as String = "";
@@ -671,11 +670,7 @@ class SkiTourView extends WatchUi.View {
         ] as Array<Point2D>);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon([
-            [Config.KEYHINT_X + size, Config.KEYHINT_BACK_Y - half],
-            [Config.KEYHINT_X, Config.KEYHINT_BACK_Y],
-            [Config.KEYHINT_X + size, Config.KEYHINT_BACK_Y + half]
-        ] as Array<Point2D>);
+        drawBackIcon(dc, Config.KEYHINT_X, Config.KEYHINT_BACK_Y, size);
     }
 
     //! Oczekiwanie na fix. Start nie jest blokowany — zablokowany start przy słabym
@@ -767,11 +762,33 @@ class SkiTourView extends WatchUi.View {
         drawAt(dc, Config.CENTER_X, Config.AUTOSAVE_VALUE_Y, _fontPrimary,
             remaining.format("%d"), Graphics.TEXT_JUSTIFY_CENTER);
 
-        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.AUTOSAVE_HINT_Y, Graphics.FONT_XTINY,
-            _autosaveHint, Graphics.TEXT_JUSTIFY_CENTER);
-
+        drawAutosaveHints(dc);
         drawCountdownRing(dc, remaining);
+    }
+
+    //! Ikony przy krawędziach, na wysokości fizycznych klawiszy: zapis pod START,
+    //! cofnięcie pod BACK i pod DOWN. Sam kształt mówi, co się stanie — szybciej
+    //! niż zdanie, którego i tak nikt nie przeczyta w trzydzieści sekund.
+    private function drawAutosaveHints(dc as Dc) as Void {
+        var size = Config.KEYHINT_SIZE;
+
+        dc.setColor(Config.COLOR_OK, Graphics.COLOR_TRANSPARENT);
+        drawMenuIcon(dc, Config.MENU_SAVE, Config.KEYHINT_X,
+            Config.KEYHINT_START_Y, size);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawBackIcon(dc, Config.KEYHINT_X, Config.KEYHINT_BACK_Y, size);
+        drawBackIcon(dc, Config.KEYHINT_LEFT_X, Config.KEYHINT_BACK_Y, size);
+    }
+
+    private function drawBackIcon(dc as Dc, left as Number, centerY as Number,
+                                  size as Number) as Void {
+        var half = size / 2;
+        dc.fillPolygon([
+            [left + size, centerY - half],
+            [left, centerY],
+            [left + size, centerY + half]
+        ] as Array<Point2D>);
     }
 
     private function drawCountdownRing(dc as Dc, remaining as Number) as Void {
@@ -1216,7 +1233,6 @@ class SkiTourView extends WatchUi.View {
         _hintConfirm = WatchUi.loadResource(Rez.Strings.HintConfirm) as String;
         _hintCancelDown = WatchUi.loadResource(Rez.Strings.HintCancelDown) as String;
         _autosaveLabel = WatchUi.loadResource(Rez.Strings.AutosaveLabel) as String;
-        _autosaveHint = WatchUi.loadResource(Rez.Strings.AutosaveHint) as String;
         _ascentOne = WatchUi.loadResource(Rez.Strings.AscentOne) as String;
         _ascentFew = WatchUi.loadResource(Rez.Strings.AscentFew) as String;
         _ascentMany = WatchUi.loadResource(Rez.Strings.AscentMany) as String;

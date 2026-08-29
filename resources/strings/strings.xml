@@ -109,6 +109,5 @@
     <string id="HintConfirm">START - odrzuć</string>
     <string id="HintCancelDown">DOWN - wróć</string>
     <string id="AutosaveLabel">AUTOZAPIS ZA</string>
-    <string id="AutosaveHint">dowolny przycisk - anuluj</string>
     <string id="LblTotalTime">CZAS CAŁKOWITY</string>
 </strings>

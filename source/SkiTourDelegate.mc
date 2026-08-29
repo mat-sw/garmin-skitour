@@ -53,7 +53,8 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
                 confirmMenu();
                 break;
             case STATE_AUTOSAVE:
-                _manager.cancelAutosave();
+                // START nie czeka na koniec odliczania — zapisuje od razu.
+                _manager.saveActivity();
                 break;
             case STATE_SUMMARY:
                 _manager.dismissSummary();
