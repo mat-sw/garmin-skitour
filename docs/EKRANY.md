@@ -250,6 +250,21 @@ liczy się liczba kresek, nie ich odcień, a biel na czarnym tle czyta się najl
 Zieleń zostaje tylko na pełnym sygnale, bo jest równie czytelna i od razu mówi „gotowe”.
 Niewypełnione: ciemnoszare.
 
+### Ikony przycisków
+
+Środki leżą na okręgu o promieniu ~108 px, pod kątami odpowiadającymi rozmieszczeniu
+klawiszy na obudowie FR255:
+
+| Klawisz | Pozycja na tarczy | Środek ikony |
+|---|---|---|
+| START | 1:30 | `(212, 60)` |
+| BACK | 4:30 | `(212, 200)` |
+| DOWN | 7:30 | `(48, 200)` |
+
+Rozmiar 18 px. Ikona cofnięcia to **strzałka zawracająca** — dolna kreska, półokrąg
+po prawej, górna kreska z grotem w lewo. Sam trójkąt czytał się jak „poprzedni”,
+a chodzi o „wróć”.
+
 W menu `FINISHED` zaznaczona pozycja jest **wypełniona**, pozostałe mają sam obrys —
 na ekranie obsługiwanym przyciskami zaznaczenie musi być widoczne z odległości.
 
@@ -270,7 +285,7 @@ dnia stoi w jednym punkcie.
 | `AUTOZAPIS ZA` | `x=130`, `y=70`, `FONT_XTINY`, szary |
 | pozostałe sekundy | `x=130`, `y=150`, font numeryczny |
 | pierścień odliczania | okrąg `r=124`, grubość 7, od godziny 12 zgodnie z ruchem wskazówek |
-| ikony przycisków | zapis przy START (`x=226`, `y=96`, zielony), cofnięcie przy BACK (`x=226`, `y=176`) i przy DOWN (`x=16`, `y=176`) |
+| ikony przycisków | zapis przy START, strzałka zawracająca przy BACK i przy DOWN |
 
 Ekran **nie ma zdania z instrukcją** — w trzydzieści sekund nikt go nie przeczyta.
 Zamiast tego trzy ikony przy krawędziach, na wysokości fizycznych klawiszy.
@@ -288,23 +303,20 @@ Kolor pierścienia to zieleń aplikacji, ta sama co przycisk `ZAPISZ`. Connect I
 
 | Stan | Treść ekranu |
 |---|---|
-| `IDLE` | tytuł `SKI TOUR`, słupki jakości GPS, status, wysokość oraz **ikony przycisków przy prawej krawędzi**: play na wysokości START (`y=96`), strzałka wstecz na wysokości BACK (`y=176`), obie `x=226`, rozmiar 18 |
-| `STARTING` | `SZUKAM GPS`, słupki jakości, licznik sekund, opcja `START MIMO TO`, `BACK — anuluj` |
+| `IDLE` | tytuł `SKI TOUR`, słupki jakości GPS, status, wysokość oraz **ikony przycisków**: play przy START, strzałka zawracająca przy BACK |
 | `PAUSED` | pasek `PAUZA` (biały, czarny tekst), pole główne = czas segmentu, para = `DYSTANS` i `PRĘDKOŚĆ`, wszystko **przygaszone**; zamiast pary drobnej `WZNOWIENIE PRZY` (`y=206`) i `> 4.0 km/h` (`y=232`, lodowy) |
 | `FINISHED` | rotujące podsumowanie u góry, poniżej `WZNÓW`, `ZAPISZ`, za kreską `ODRZUĆ`; każda pozycja z ikoną |
 | Podsumowanie | `ZAPISANO`, czas całkowity, `↑ n podejść / +X m`, `↓ n zjazdów / -Y m`, dystans i V-MAX, liczba okrążeń w FIT |
 
-Liczby satelitów **nie da się pokazać** — `Position.Info` udostępnia wyłącznie
-`accuracy`, `altitude`, `heading`, `position`, `speed` i `when`. Zamiast niej jest
-licznik sekund oczekiwania.
+**Ekranu oczekiwania na fix nie ma.** START uruchamia nagrywanie od razu: jakość
+sygnału widać na ekranie startowym przed naciśnięciem, a jego brak w trakcie
+sygnalizuje pasek ostrzegawczy. Osobny ekran „szukam GPS” tylko opóźniał start
+i powtarzał informację, którą użytkownik już miał.
 
 Ekran `IDLE` **nie ma przycisku potwierdzenia**: stan GPS widać wprost ze słupków
 i opisu, więc dodatkowe „naciśnij START, aby zacząć” byłoby powtórzeniem tego, co
 użytkownik już wie. Zamiast tego przy krawędzi stoją ikony pokazujące, co robi który
 fizyczny klawisz.
-
-`STARTING` **nie blokuje startu** — pokazuje jakość fixa i pozwala ruszyć na własną
-odpowiedzialność. Zablokowany start przy słabym sygnale w kotle to gwarantowana frustracja.
 
 ### Ekran podsumowania po zapisie
 

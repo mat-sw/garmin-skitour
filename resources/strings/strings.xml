@@ -86,9 +86,6 @@
     <string id="UnitMeters">m</string>
 
     <!-- Ekrany startu i zakończenia -->
-    <string id="TitleAcquiring">SZUKAM GPS</string>
-    <string id="ActionStartAnyway">START MIMO TO</string>
-    <string id="HintCancel">BACK - anuluj</string>
     <string id="GpsReady">GPS GOTOWY</string>
     <string id="GpsUsable">GPS OK</string>
     <string id="GpsPoor">SŁABY SYGNAŁ</string>

@@ -50,7 +50,6 @@ class ActivityManager {
     //! do autozapisu. Oba zerowane przy każdym powrocie do nagrywania.
     private var _pausedSeconds as Number = 0;
     private var _autosaveCountdown as Number = 0;
-    private var _acquiringSeconds as Number = 0;
 
     //! Sekundy od uruchomienia aplikacji. Widok używa ich do rotacji podsumowania —
     //! taniej niż drugi timer działający przez całą wyprawę.
@@ -157,10 +156,6 @@ class ActivityManager {
         return _gpsAltitude;
     }
 
-    function getAcquiringSeconds() as Number {
-        return _acquiringSeconds;
-    }
-
     function getTicks() as Number {
         return _ticks;
     }
@@ -201,16 +196,11 @@ class ActivityManager {
 
     // ---------------------------------------------------------------- przejścia
 
-    //! IDLE → STARTING. Jeśli fix już jest, przechodzimy dalej od razu.
-    function beginAcquiring() as Void {
-        _acquiringSeconds = 0;
-        _state.set(STATE_STARTING);
-        if (isGpsReady()) {
-            beginRecording();
-        }
-    }
-
-    //! STARTING → RECORDING. Wołane po uzyskaniu fixa albo przez „START MIMO TO”.
+    //! IDLE → RECORDING, bez ekranu pośredniego.
+    //!
+    //! Czekanie na fix było zbędnym krokiem: jakość sygnału widać na ekranie
+    //! startowym przed naciśnięciem START, a jego utratę w trakcie sygnalizuje
+    //! pasek ostrzegawczy. Ekran „szukam GPS” tylko opóźniał start.
     function beginRecording() as Void {
         if (_session == null) {
             var session = ActivityRecording.createSession({
@@ -242,10 +232,15 @@ class ActivityManager {
     //! zeruje wyłącznie statystyki bieżącego segmentu (AGENTS.md §7).
     //! Lap w pliku FIT dokłada faza 6.
     function changeMode() as Void {
-        // Kolejność jest istotna: addLap() zamyka okrążenie z wartościami pól
-        // ustawionymi w trakcie jego trwania, dopiero potem opisujemy nowy segment.
-        // Domykamy statystyki segmentu, który się kończy — liczy się tryb sprzed
-        // przełączenia, więc kolejność jest istotna.
+        // Zmiana trybu w pauzie i tak wznawia nagrywanie (niezmiennik 9), a lap
+        // na zatrzymanej sesji nie powstaje — potwierdzone na zegarku. Wznawiamy
+        // więc PRZED addLap(), inaczej granica segmentu nie trafiłaby do pliku FIT,
+        // mimo że licznik segmentów na ekranie by się zwiększył.
+        resumeIfPaused();
+
+        // Dalsza kolejność też jest istotna: addLap() zamyka okrążenie z wartościami
+        // pól ustawionymi w trakcie jego trwania, a closeSegment() liczy tryb sprzed
+        // przełączenia — dopiero potem opisujemy nowy segment.
         _stats.update();
         _stats.closeSegment(_state.getMode());
         closeLap();
@@ -255,6 +250,19 @@ class ActivityManager {
         _stats.update();
         _stats.resetSegment();
         vibrateFeedback();
+    }
+
+    private function resumeIfPaused() as Void {
+        if (_state.get() != STATE_PAUSED) {
+            return;
+        }
+        var session = _session;
+        if (session != null && !session.isRecording()) {
+            session.start();
+        }
+        _autoPause.reset();
+        _pausedSeconds = 0;
+        _state.set(STATE_RECORDING);
     }
 
     //! Zamyka bieżące okrążenie. Nieudane addLap() **nie blokuje** zmiany trybu —
@@ -308,10 +316,6 @@ class ActivityManager {
         if (Attention has :vibrate) {
             Attention.vibrate([ new Attention.VibeProfile(50, 250) ]);
         }
-    }
-
-    function cancelAcquiring() as Void {
-        _state.set(STATE_IDLE);
     }
 
     //! START/STOP w trakcie nagrywania: pauza i menu Wznów / Zapisz / Odrzuć.
@@ -380,19 +384,12 @@ class ActivityManager {
         _gpsAltitude = info.altitude;
         _gpsLocation = info.position;
         updateSunset();
-        if (_state.get() == STATE_STARTING && isGpsReady()) {
-            beginRecording();
-            WatchUi.requestUpdate();
-        }
     }
 
     //! Jedyne miejsce odświeżające dane i ekran. Raz na sekundę — nie częściej
     //! i nie w pętli (AGENTS.md §9).
     function onTick() as Void {
         _ticks += 1;
-        if (_state.get() == STATE_STARTING) {
-            _acquiringSeconds += 1;
-        }
         _stats.update();
         applyAutoPause();
         applyAutosave();

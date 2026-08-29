@@ -390,12 +390,11 @@ Agent, który natrafi na jedną z nich, **pyta**, nie decyduje sam.
 1. ~~**Ekran utraty fixa GPS**~~ — zrobione. Pasek godziny zamienia się
    w pomarańczowe ostrzeżenie `BRAK SYGNAŁU GPS` przy jakości poniżej
    `QUALITY_POOR` w trakcie nagrywania (`docs/EKRANY.md`).
-2. **Prezentacja `SUB_SPORT_BACKCOUNTRY` w Garmin Connect** — do sprawdzenia na pierwszym
-   realnym zapisie FIT, nie da się rozstrzygnąć w symulatorze.
-3. **Czy `Session.addLap()` działa na zatrzymanej sesji** — zmiana trybu w stanie
-   `PAUSED` woła `addLap()`, gdy sesja jest po `stop()`. Zachowanie niezmiennika 9
-   jest zdefiniowane, ale sam lap może wtedy nie powstać. Do sprawdzenia na pliku FIT
-   (#10, sekcja 5).
+2. ~~**Prezentacja `SUB_SPORT_BACKCOUNTRY` w Garmin Connect**~~ — sprawdzone na realnym
+   zapisie: Connect pokazuje właściwą ikonę narciarstwa backcountry.
+3. ~~**Czy `Session.addLap()` działa na zatrzymanej sesji**~~ — sprawdzone: **nie**.
+   Dlatego `changeMode()` wznawia sesję **przed** `addLap()` — inaczej granica segmentu
+   nie trafiłaby do pliku FIT, mimo że licznik segmentów na ekranie by się zwiększył.
 4. **Warianty `fr255s` / `fr255sm` (218 × 218)** — czy w ogóle je wspierać. Wymagałoby
    drugiego zestawu współrzędnych układu.
 

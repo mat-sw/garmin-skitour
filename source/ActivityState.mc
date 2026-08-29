@@ -11,7 +11,6 @@ enum GnssMode {
 //! Stany aplikacji. PAUSED dochodzi w fazie 7, tryby ASCENT/DESCENT w fazie 5.
 enum StateId {
     STATE_IDLE,
-    STATE_STARTING,
     STATE_RECORDING,
     STATE_PAUSED,
     STATE_FINISHED,

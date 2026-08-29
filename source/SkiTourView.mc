@@ -81,10 +81,6 @@ class SkiTourView extends WatchUi.View {
     private var _hrZones as Array<Number>?;
     private var _zoneNames as Array<String> = [];
     private var _zoneColors as Array<Graphics.ColorType> = [];
-
-    private var _titleAcquiring as String = "";
-    private var _actionStartAnyway as String = "";
-    private var _hintCancel as String = "";
     private var _gpsReady as String = "";
     private var _gpsUsable as String = "";
     private var _gpsPoor as String = "";
@@ -167,7 +163,6 @@ class SkiTourView extends WatchUi.View {
 
         switch (_manager.getState().get()) {
             case STATE_IDLE:      drawIdle(dc);      return;
-            case STATE_STARTING:  drawAcquiring(dc); return;
             case STATE_PAUSED:    drawPaused(dc);    return;
             case STATE_FINISHED:  drawFinish(dc);    return;
             case STATE_AUTOSAVE:  drawAutosave(dc);  return;
@@ -659,37 +654,17 @@ class SkiTourView extends WatchUi.View {
     //! Ikony przy prawej krawędzi, na wysokości fizycznych przycisków:
     //! play przy START, strzałka wstecz przy BACK.
     private function drawKeyHints(dc as Dc) as Void {
-        var size = Config.KEYHINT_SIZE;
-        var half = size / 2;
+        var half = Config.KEYHINT_SIZE / 2;
 
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         dc.fillPolygon([
-            [Config.KEYHINT_X, Config.KEYHINT_START_Y - half],
-            [Config.KEYHINT_X + size, Config.KEYHINT_START_Y],
-            [Config.KEYHINT_X, Config.KEYHINT_START_Y + half]
+            [Config.KEYHINT_START_X - half, Config.KEYHINT_START_Y - half],
+            [Config.KEYHINT_START_X + half, Config.KEYHINT_START_Y],
+            [Config.KEYHINT_START_X - half, Config.KEYHINT_START_Y + half]
         ] as Array<Point2D>);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawBackIcon(dc, Config.KEYHINT_X, Config.KEYHINT_BACK_Y, size);
-    }
-
-    //! Oczekiwanie na fix. Start nie jest blokowany — zablokowany start przy słabym
-    //! sygnale w kotle to gwarantowana frustracja.
-    private function drawAcquiring(dc as Dc) as Void {
-        drawTopBar(dc);
-        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.STARTING_TITLE_Y, Graphics.FONT_SMALL,
-            _titleAcquiring, Graphics.TEXT_JUSTIFY_CENTER);
-
-        drawGpsBars(dc);
-        drawGpsStatus(dc);
-
-        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.STARTING_COUNTER_Y, Graphics.FONT_XTINY,
-            Fmt.seconds(_manager.getAcquiringSeconds()), Graphics.TEXT_JUSTIFY_CENTER);
-
-        drawActionButton(dc, _actionStartAnyway, false);
-        drawHint(dc, _hintCancel);
+        drawReturnIcon(dc, Config.KEYHINT_BACK_X, Config.KEYHINT_BACK_Y);
     }
 
     //! Menu zakończenia: Wznów / Zapisz / Odrzuć — i nic więcej. „Okrążenie” celowo
@@ -773,21 +748,31 @@ class SkiTourView extends WatchUi.View {
         var size = Config.KEYHINT_SIZE;
 
         dc.setColor(Config.COLOR_OK, Graphics.COLOR_TRANSPARENT);
-        drawMenuIcon(dc, Config.MENU_SAVE, Config.KEYHINT_X,
+        drawMenuIcon(dc, Config.MENU_SAVE, Config.KEYHINT_START_X - size / 2,
             Config.KEYHINT_START_Y, size);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawBackIcon(dc, Config.KEYHINT_X, Config.KEYHINT_BACK_Y, size);
-        drawBackIcon(dc, Config.KEYHINT_LEFT_X, Config.KEYHINT_BACK_Y, size);
+        drawReturnIcon(dc, Config.KEYHINT_BACK_X, Config.KEYHINT_BACK_Y);
+        drawReturnIcon(dc, Config.KEYHINT_DOWN_X, Config.KEYHINT_DOWN_Y);
     }
 
-    private function drawBackIcon(dc as Dc, left as Number, centerY as Number,
-                                  size as Number) as Void {
-        var half = size / 2;
+    //! Strzałka zawracająca: dolna kreska, półokrąg po prawej, górna kreska
+    //! zakończona grotem w lewo. Sam trójkąt czytał się jak „poprzedni”,
+    //! a chodzi o „wróć”.
+    private function drawReturnIcon(dc as Dc, cx as Number, cy as Number) as Void {
+        var r = 5;
+        var arcX = cx + 4;
+
+        dc.setPenWidth(3);
+        dc.drawArc(arcX, cy, r, Graphics.ARC_CLOCKWISE, 90, 270);
+        dc.drawLine(cx - 2, cy - r, arcX, cy - r);
+        dc.drawLine(cx - 8, cy + r, arcX, cy + r);
+        dc.setPenWidth(1);
+
         dc.fillPolygon([
-            [left + size, centerY - half],
-            [left, centerY],
-            [left + size, centerY + half]
+            [cx - 9, cy - r],
+            [cx - 2, cy - r - 5],
+            [cx - 2, cy - r + 5]
         ] as Array<Point2D>);
     }
 
@@ -965,30 +950,6 @@ class SkiTourView extends WatchUi.View {
             return Config.COLOR_WARN;
         }
         return Config.COLOR_DANGER;
-    }
-
-    private function drawActionButton(dc as Dc, label as String,
-                                      filled as Boolean) as Void {
-        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        if (filled) {
-            dc.fillRectangle(Config.ACTION_X, Config.ACTION_TOP, Config.ACTION_W,
-                Config.ACTION_H);
-            dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
-        } else {
-            dc.setPenWidth(2);
-            dc.drawRectangle(Config.ACTION_X, Config.ACTION_TOP, Config.ACTION_W,
-                Config.ACTION_H);
-            dc.setPenWidth(1);
-        }
-        dc.drawText(Config.CENTER_X, Config.ACTION_TOP + Config.ACTION_H / 2,
-            Graphics.FONT_SMALL, label,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-    }
-
-    private function drawHint(dc as Dc, hint as String) as Void {
-        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.HINT_Y, Graphics.FONT_XTINY, hint,
-            Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     // --------------------------------------------------------- elementy układu
@@ -1266,10 +1227,6 @@ class SkiTourView extends WatchUi.View {
             Graphics.COLOR_ORANGE,
             Graphics.COLOR_RED
         ];
-
-        _titleAcquiring = WatchUi.loadResource(Rez.Strings.TitleAcquiring) as String;
-        _actionStartAnyway = WatchUi.loadResource(Rez.Strings.ActionStartAnyway) as String;
-        _hintCancel = WatchUi.loadResource(Rez.Strings.HintCancel) as String;
         _gpsReady = WatchUi.loadResource(Rez.Strings.GpsReady) as String;
         _gpsUsable = WatchUi.loadResource(Rez.Strings.GpsUsable) as String;
         _gpsPoor = WatchUi.loadResource(Rez.Strings.GpsPoor) as String;

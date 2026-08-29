@@ -37,10 +37,8 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
     function onSelect() as Boolean {
         switch (_manager.getState().get()) {
             case STATE_IDLE:
-                _manager.beginAcquiring();
-                break;
-            case STATE_STARTING:
-                // „START MIMO TO” — świadoma decyzja użytkownika, że rusza bez fixa.
+                // Bez ekranu pośredniego: jakość sygnału widać przed naciśnięciem,
+                // a jego utratę w trakcie sygnalizuje pasek ostrzegawczy.
                 _manager.beginRecording();
                 break;
             case STATE_RECORDING:
@@ -109,9 +107,6 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
         switch (_manager.getState().get()) {
             case STATE_IDLE:
                 return false;
-            case STATE_STARTING:
-                _manager.cancelAcquiring();
-                break;
             case STATE_RECORDING:
             case STATE_PAUSED:
                 _manager.changeMode();

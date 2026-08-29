@@ -185,25 +185,20 @@ module Config {
     const GPS_BAR_COUNT = 4;
     const GPS_STATUS_Y = 138;
 
-    // --- ekran STARTING ---
-    const STARTING_TITLE_Y = 50;
-    const STARTING_COUNTER_Y = 166;
-
-    // --- przycisk akcji na ekranach IDLE / STARTING ---
     //! Ikony przy krawędzi wskazujące, co robi który fizyczny przycisk.
-    //! START jest wyżej po prawej, BACK niżej — tak jak na obudowie.
-    const KEYHINT_X = 226;
-    //! DOWN jest po lewej stronie obudowy, na wysokości BACK.
-    const KEYHINT_LEFT_X = 16;
-    const KEYHINT_START_Y = 96;
-    const KEYHINT_BACK_Y = 176;
+    //! Środki leżą na okręgu o promieniu ~108 px, pod kątami odpowiadającymi
+    //! rozmieszczeniu klawiszy na obudowie: START na 1:30, BACK na 4:30,
+    //! DOWN na 7:30. Wcześniejsze pozycje przy samej krawędzi rozjeżdżały się
+    //! względem przycisków.
+    const KEYHINT_START_X = 212;
+    const KEYHINT_START_Y = 60;
+    const KEYHINT_BACK_X = 212;
+    const KEYHINT_BACK_Y = 200;
+    const KEYHINT_DOWN_X = 48;
+    const KEYHINT_DOWN_Y = 200;
     const KEYHINT_SIZE = 18;
 
-    const ACTION_X = 52;
-    const ACTION_TOP = 184;
-    const ACTION_W = 156;
-    const ACTION_H = 34;
-    const HINT_Y = 240;
+
 
     // --- ekran FINISHED ---
     const FINISH_ITEM_X = 46;
@@ -235,7 +230,6 @@ module Config {
 
     const AUTOSAVE_LABEL_Y = 70;
     const AUTOSAVE_VALUE_Y = 150;
-    const AUTOSAVE_HINT_Y = 194;
     const AUTOSAVE_RING_R = 124;
     const AUTOSAVE_RING_W = 7;
     //! Connect IQ mierzy kąty przeciwnie do ruchu wskazówek, od godziny 3.
