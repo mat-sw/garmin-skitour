@@ -1,5 +1,13 @@
 import Toybox.Lang;
 
+//! Jak udało się uruchomić odbiornik GNSS. Pozwala odróżnić „szukam sygnału”
+//! od „GPS w ogóle nie wystartował”, co na ekranie wygląda tak samo.
+enum GnssMode {
+    GNSS_UNAVAILABLE,
+    GNSS_BASIC,
+    GNSS_CONFIGURED
+}
+
 //! Stany aplikacji. PAUSED dochodzi w fazie 7, tryby ASCENT/DESCENT w fazie 5.
 enum StateId {
     STATE_IDLE,

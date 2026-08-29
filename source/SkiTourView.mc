@@ -84,6 +84,7 @@ class SkiTourView extends WatchUi.View {
     private var _gpsPoor as String = "";
     private var _gpsLastKnown as String = "";
     private var _gpsNone as String = "";
+    private var _gpsUnavailable as String = "";
     private var _appName as String = "";
     private var _menuSave as String = "";
     private var _menuResume as String = "";
@@ -785,6 +786,11 @@ class SkiTourView extends WatchUi.View {
     }
 
     private function gpsLabel() as String {
+        // Odbiornik, którego nie udało się uruchomić, wygląda tak samo jak brak
+        // sygnału — a to zupełnie inna sytuacja i inne działanie użytkownika.
+        if (_manager.getGnssMode() == GNSS_UNAVAILABLE) {
+            return _gpsUnavailable;
+        }
         switch (_manager.getGpsQuality()) {
             case Position.QUALITY_GOOD:       return _gpsReady;
             case Position.QUALITY_USABLE:     return _gpsUsable;
@@ -1050,7 +1056,13 @@ class SkiTourView extends WatchUi.View {
         _lblAvgShort = WatchUi.loadResource(Rez.Strings.LblAvgShort) as String;
         _lblMaxShort = WatchUi.loadResource(Rez.Strings.LblMaxShort) as String;
 
-        _hrZones = UserProfile.getHeartRateZones(UserProfile.HR_ZONE_SPORT_GENERIC);
+        try {
+            _hrZones = UserProfile.getHeartRateZones(UserProfile.HR_ZONE_SPORT_GENERIC);
+        } catch (e) {
+            // Brak profilu lub uprawnienia: pasek stref narysuje się bez
+            // podświetlenia, zamiast zabić aplikację przy starcie.
+            _hrZones = null;
+        }
         _zoneNames = [
             WatchUi.loadResource(Rez.Strings.Zone1) as String,
             WatchUi.loadResource(Rez.Strings.Zone2) as String,
@@ -1076,6 +1088,7 @@ class SkiTourView extends WatchUi.View {
         _gpsPoor = WatchUi.loadResource(Rez.Strings.GpsPoor) as String;
         _gpsLastKnown = WatchUi.loadResource(Rez.Strings.GpsLastKnown) as String;
         _gpsNone = WatchUi.loadResource(Rez.Strings.GpsNone) as String;
+        _gpsUnavailable = WatchUi.loadResource(Rez.Strings.GpsUnavailable) as String;
         _appName = WatchUi.loadResource(Rez.Strings.AppName) as String;
         _menuSave = WatchUi.loadResource(Rez.Strings.MenuSave) as String;
         _menuResume = WatchUi.loadResource(Rez.Strings.MenuResume) as String;

@@ -97,6 +97,7 @@
     <string id="GpsPoor">SŁABY SYGNAŁ</string>
     <string id="GpsLastKnown">OSTATNIA POZYCJA</string>
     <string id="GpsNone">BRAK SYGNAŁU</string>
+    <string id="GpsUnavailable">GPS NIEDOSTĘPNY</string>
 
     <!-- Rotujące podsumowanie na ekranie zakończenia (co 3 s) -->
     <string id="StatTime">CZAS AKTYWNOŚCI</string>

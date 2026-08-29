@@ -121,6 +121,23 @@ Do wykonania ręcznie: profiler pamięci symulatora w trakcie długiej aktywnoś
 Wzrost zużycia w czasie byłby poważniejszy niż sama wartość szczytowa — oznaczałby
 wyciek, który po kilku godzinach wywróci aplikację w terenie.
 
+## 4a. Awarie zaobserwowane na fizycznym zegarku
+
+| Data | Objaw | Przyczyna | Naprawione |
+|---|---|---|---|
+| 2026-08-29 | „IQ!” z czerwonym wykrzyknikiem przy starcie aplikacji | `Position.enableLocationEvents()` z `:configuration => CONFIGURATION_SAT_IQ` rzucał wyjątek w konstruktorze `ActivityManager` | tak — łańcuch awaryjny w `startPositioning()` |
+
+Log z zegarka: `GARMIN/APPS/LOGS/CIQ_LOG.YML`. Zawiera surowe adresy, bo build
+`--release` nie ma symboli. Zamiana adresu na linię kodu:
+
+```bash
+./tools/build.sh --release          # odtwórz dokładnie ten build
+# potem odszukaj pc w bin/SkiTour.prg.debug.xml
+```
+
+Wpisy w `debug.xml` mają postać `<entry pc="…" filename="…" lineNum="…" symbol="…"/>`;
+szukamy wpisu o największym `pc` **nie większym** niż adres z logu.
+
 ## 5. Weryfikacja pliku FIT
 
 Do wykonania: otworzyć zapisany plik w `fit-graph.jar` z katalogu `bin/` SDK

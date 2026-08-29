@@ -101,6 +101,26 @@ Dodatkowo:
 Jeżeli po weryfikacji nadal nie masz pewności — **napisz o tym i zapytaj**.
 Zgłoszenie niepewności jest tańsze niż kod, który nie kompiluje się na urządzeniu.
 
+### Dokumentacja SDK nie wystarcza — firmware ma ostatnie słowo
+
+Zaobserwowane na fizycznym FR255 (firmware 29.05, ConnectIQ **6.0.2** — nowszy niż
+5.2.0 z profilu urządzenia w SDK): `Position.enableLocationEvents()` z opcją
+`:configuration => CONFIGURATION_SAT_IQ` **rzuca wyjątek**, mimo że:
+
+- stała istnieje w dokumentacji SDK od API 3.3.6,
+- profil `fr255` deklaruje `SATIQ` w `constellationConfiguration`,
+- kompilator przyjmuje wywołanie bez zastrzeżeń,
+- w symulatorze działa poprawnie.
+
+Wniosek na przyszłość: `tools/ciq-api.py` mówi, czy API **istnieje**, a nie czy
+**zadziała**. Każde wywołanie zewnętrznego modułu, od którego zależy start aplikacji,
+opakuj w `try/catch` z sensownym zachowaniem awaryjnym. Wyjątek w konstruktorze
+zabija aplikację, zanim powstanie widok — użytkownik widzi „IQ!” i nie ma z czego
+wywnioskować przyczyny.
+
+Dotyczy w szczególności: `Position`, `Weather`, `UserProfile`, `Attention` — modułów
+zależnych od uprawnień, sprzętu albo danych, których może nie być.
+
 ## 4a. ZASADA NR 2 — nie przepisuj tego, co robi firmware
 
 FR255 liczy już przewyższenie, dystans, prędkość średnią i maksymalną — z filtracją,

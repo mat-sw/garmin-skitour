@@ -37,6 +37,7 @@ class ActivityManager {
     private var _gpsQuality as Position.Quality = Position.QUALITY_NOT_AVAILABLE;
     private var _gpsAltitude as Float? = null;
     private var _gpsLocation as Position.Location? = null;
+    private var _gnssMode as Number = GNSS_UNAVAILABLE;
 
     //! Zachód słońca liczymy raz na fix — to obliczenie astronomiczne z pozycji,
     //! nie zapytanie sieciowe, ale nie ma powodu powtarzać go co sekundę.
@@ -56,20 +57,48 @@ class ActivityManager {
         _autoPause = new AutoPauseManager(_state, _stats);
         _session = null;
 
-        // GPS włączamy od razu, żeby ekran startowy pokazywał realną jakość fixa,
-        // a naciśnięcie START nie oznaczało czekania od zera.
-        //
-        // SatIQ dobiera konstelacje sam. To największy pojedynczy lewar na baterię
-        // w tej aplikacji — multiband GPS L1+L5 skraca czas pracy kilkukrotnie,
-        // a wielogodzinna wycieczka to główny scenariusz (AGENTS.md §9).
-        Position.enableLocationEvents({
-            :acquisitionType => Position.LOCATION_CONTINUOUS,
-            :configuration => Config.GNSS_CONFIGURATION
-        }, method(:onPosition));
+        startPositioning();
 
         var timer = new Timer.Timer();
         timer.start(method(:onTick), 1000, true);
         _timer = timer;
+    }
+
+    //! Uruchomienie GPS w trzech krokach, od najlepszego do najgorszego.
+    //!
+    //! Wariant z :configuration rzucał wyjątek na fizycznym FR255 (firmware 29.05,
+    //! ConnectIQ 6.0.2) i zabijał aplikację przy starcie, mimo że stała istnieje
+    //! w SDK, a profil urządzenia deklaruje wsparcie SatIQ. Dokumentacja SDK nie
+    //! wystarcza — firmware może odrzucić wywołanie, które kompilator przyjmuje.
+    //!
+    //! Żaden z wariantów nie ma prawa przerwać startu aplikacji: brak GPS to
+    //! informacja do pokazania na ekranie, nie powód do śmierci bez śladu.
+    private function startPositioning() as Void {
+        try {
+            Position.enableLocationEvents({
+                :acquisitionType => Position.LOCATION_CONTINUOUS,
+                :configuration => Config.GNSS_CONFIGURATION
+            }, method(:onPosition));
+            _gnssMode = GNSS_CONFIGURED;
+            return;
+        } catch (e) {
+            // Konfiguracja odrzucona — próbujemy wariantu podstawowego.
+        }
+
+        try {
+            Position.enableLocationEvents(Position.LOCATION_CONTINUOUS,
+                method(:onPosition));
+            _gnssMode = GNSS_BASIC;
+            return;
+        } catch (e) {
+            // Zwykle brak uprawnienia Positioning albo GPS zajęty.
+        }
+
+        _gnssMode = GNSS_UNAVAILABLE;
+    }
+
+    function getGnssMode() as Number {
+        return _gnssMode;
     }
 
     function shutdown() as Void {
@@ -78,7 +107,11 @@ class ActivityManager {
             timer.stop();
             _timer = null;
         }
-        Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
+        try {
+            Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
+        } catch (e) {
+            // Wyłączanie czegoś, czego nie udało się włączyć, nie jest błędem.
+        }
     }
 
     // ------------------------------------------------------------------ odczyty
@@ -133,7 +166,12 @@ class ActivityManager {
         if (location == null) {
             return;
         }
-        _sunset = Weather.getSunset(location, Time.now());
+        try {
+            _sunset = Weather.getSunset(location, Time.now());
+        } catch (e) {
+            // Brak danych pogodowych nie może przerwać nagrywania — pole pokaże "--".
+            _sunset = null;
+        }
     }
 
     function isGpsReady() as Boolean {
