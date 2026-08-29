@@ -28,7 +28,7 @@
     <string id="LblZone">STREFA</string>
     <!-- Formy krótkie na ciasną linię ekranu tętna, gdzie kontekst daje tytuł
          ekranu. Pary LblHrAvg / LblHrMax używa podsumowanie, gdzie kontekstu nie ma. -->
-    <string id="LblAvgShort">ŚREDNIA</string>
+    <string id="LblAvgShort">ŚR.</string>
     <string id="LblMaxShort">MAX</string>
     <string id="Zone1">ROZGRZEWKA</string>
     <string id="Zone2">LEKKA</string>
@@ -38,6 +38,7 @@
 
     <!-- Ekran 5 — stan wyprawy -->
     <string id="LblCalories">KALORIE</string>
+    <string id="LblTimeShort">CZAS</string>
     <!-- Rzeczownik: godzina startu aktywności. Osobny od ActionStart, który jest
          czasownikiem na przycisku - ta sama forma po polsku, różne role. -->
     <string id="LblStart">START</string>
@@ -86,9 +87,7 @@
 
     <!-- Ekrany startu i zakończenia -->
     <string id="TitleAcquiring">SZUKAM GPS</string>
-    <string id="ActionStart">START</string>
     <string id="ActionStartAnyway">START MIMO TO</string>
-    <string id="HintExit">BACK - wyjście</string>
     <string id="HintCancel">BACK - anuluj</string>
     <string id="GpsReady">GPS GOTOWY</string>
     <string id="GpsUsable">GPS OK</string>

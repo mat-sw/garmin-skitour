@@ -74,12 +74,12 @@ Wszystkie `y` to **linie bazowe tekstu**, nie górne krawędzie.
 | Pole główne — etykieta | `x=130`, `y=84` | `FONT_XTINY` | szary |
 | Pole główne — wartość | `x=130`, `y=126` | `FONT_NUMBER_*` | biały |
 | Kreska pozioma | `y=138` | — | ciemnoszary |
-| Para — etykiety | `x=88` i `x=174`, `y=158` | `FONT_XTINY` | szary |
-| Para — wartości | `x=88` i `x=174`, `y=188` | `FONT_NUMBER_MILD` | biały |
-| Kreska pionowa | `x=130`, od `y=146` do `y=196` | — | ciemnoszary |
+| Para — etykiety | `x=78` i `x=182`, `y=158` | `FONT_XTINY` | szary |
+| Para — wartości | `x=78` i `x=182`, `y=188` | `FONT_NUMBER_*` | biały |
+| Kreska pionowa | `x=130`, od `y=138` do `y=196` | — | ciemnoszary |
 | Kreska pozioma | `y=196` | — | ciemnoszary |
-| Para drobna — etykiety | `x=88` i `x=174`, `y=212` | `FONT_XTINY` | szary |
-| Para drobna — wartości | `x=88` i `x=174`, `y=234` | `FONT_TINY` | biały |
+| Para drobna — etykiety | `x=86` i `x=174`, `y=212` | `FONT_XTINY` | szary |
+| Para drobna — wartości | `x=86` i `x=174`, `y=234` | `FONT_TINY` | biały |
 | Kropki stron | `x=248`, `y = 104, 117, 130, 143, 156` | r=3 aktywna, r=2 nieaktywna | biały / szary |
 
 ### Glify — co font systemowy fr255 faktycznie ma
@@ -153,7 +153,18 @@ Ekran jest okrągły — dostępna szerokość to `2 · √(130² − (y−130)�
 | 234 | 156 px |
 
 Wniosek praktyczny: **para drobna na `y=234` ma tylko ~156 px na dwie wartości.**
-Etykiety w tej strefie muszą być krótkie (`WYS`, `HR`), nie pełne słowa.
+Etykiety w tej strefie muszą być krótkie (`HR`), nie pełne słowa. Dlatego ma też
+własne, węższe kolumny (`x=86` / `x=174`) — odstępy z wiersza wyżej wychodziłyby
+tam poza tarczę.
+
+### Szerokość kolumny a dobór fontu
+
+Kreska pionowa stoi na `x=130`. Przy odstępie 8 px lewa kolumna kończy się na `x=122`,
+więc jej środek wypada na **78**, a dostępna szerokość to **88 px**. Tą samą liczbą
+(`Config.PAIR_COLUMN_W`) dobierany jest font numeryczny — inaczej szeroka wartość
+wjechałaby na kreskę, mimo że mieści się w tarczy.
+
+Kreski pionowe dochodzą **dokładnie** do poziomych (`y=138` i `y=196`), bez prześwitu.
 
 ### Fonty i kolory
 
@@ -188,8 +199,8 @@ inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na
 |---|---|---|---|---|
 | 1 | Podstawowy | **czas podejścia** | V-ŚR. · PRĘDKOŚĆ | dystans · tętno |
 | 2 | Przewyższenie | **przewyższenie w tym podejściu** | podejścia · zjazdy | wysokość bezwzględna |
-| 3 | Tętno | **tętno** + pasek 5 stref z `UserProfile` | — | średnia · max |
-| 4 | Stan wyprawy | czas aktywności · **dystans całkowity** | start · do zmroku | kalorie |
+| 3 | Tętno | **tętno** + pasek 5 stref z `UserProfile` | — | ŚR. · MAX |
+| 4 | Stan wyprawy | **CZAS** · **DYSTANS** całkowity | start · do zmroku | kalorie |
 
 Uzasadnienie ekranu 1: na podejściu liczy się tempo i to, ile jeszcze zostało w górę.
 Dlatego czas dostaje najwięcej miejsca, a przewyższenie ma własny, drugi ekran —
@@ -256,9 +267,9 @@ dnia stoi w jednym punkcie.
 
 | Element | Pozycja |
 |---|---|
-| `AUTOZAPIS ZA` | `x=130`, `y=86`, `FONT_XTINY`, szary |
-| pozostałe sekundy | `x=130`, `y=168`, font numeryczny |
-| `dowolny przycisk - anuluj` | `x=130`, `y=214`, `FONT_XTINY`, szary |
+| `AUTOZAPIS ZA` | `x=130`, `y=70`, `FONT_XTINY`, szary |
+| pozostałe sekundy | `x=130`, `y=150`, font numeryczny |
+| `dowolny przycisk - anuluj` | `x=130`, `y=194`, `FONT_XTINY`, szary |
 | pierścień odliczania | okrąg `r=124`, grubość 7, od godziny 12 zgodnie z ruchem wskazówek |
 
 Wibracja przy **30, 20 i 10** sekundach. Dowolny przycisk anuluje i zeruje licznik
@@ -269,15 +280,20 @@ Kolor pierścienia to zieleń aplikacji, ta sama co przycisk `ZAPISZ`. Connect I
 
 | Stan | Treść ekranu |
 |---|---|
-| `IDLE` | tytuł `SKI TOUR`, słupki jakości GPS, status, wysokość i bateria, przycisk `▶ START`, podpowiedź `BACK — wyjście` |
+| `IDLE` | tytuł `SKI TOUR`, słupki jakości GPS, status, wysokość oraz **ikony przycisków przy prawej krawędzi**: play na wysokości START (`y=96`), strzałka wstecz na wysokości BACK (`y=176`), obie `x=226`, rozmiar 18 |
 | `STARTING` | `SZUKAM GPS`, słupki jakości, licznik sekund, opcja `START MIMO TO`, `BACK — anuluj` |
-| `PAUSED` | pasek `PAUZA` (biały, czarny tekst), pole główne = czas segmentu, para = `DYSTANS` i `PRĘDKOŚĆ`, wszystko **przygaszone**; zamiast pary drobnej `WZNOWIENIE PRZY` (`y=216`) i `> 4.0 km/h` (`y=240`, lodowy) |
+| `PAUSED` | pasek `PAUZA` (biały, czarny tekst), pole główne = czas segmentu, para = `DYSTANS` i `PRĘDKOŚĆ`, wszystko **przygaszone**; zamiast pary drobnej `WZNOWIENIE PRZY` (`y=206`) i `> 4.0 km/h` (`y=232`, lodowy) |
 | `FINISHED` | rotujące podsumowanie u góry, poniżej `WZNÓW`, `ZAPISZ`, za kreską `ODRZUĆ`; każda pozycja z ikoną |
 | Podsumowanie | `ZAPISANO`, czas całkowity, `↑ n podejść / +X m`, `↓ n zjazdów / -Y m`, dystans i V-MAX, liczba okrążeń w FIT |
 
 Liczby satelitów **nie da się pokazać** — `Position.Info` udostępnia wyłącznie
 `accuracy`, `altitude`, `heading`, `position`, `speed` i `when`. Zamiast niej jest
 licznik sekund oczekiwania.
+
+Ekran `IDLE` **nie ma przycisku potwierdzenia**: stan GPS widać wprost ze słupków
+i opisu, więc dodatkowe „naciśnij START, aby zacząć” byłoby powtórzeniem tego, co
+użytkownik już wie. Zamiast tego przy krawędzi stoją ikony pokazujące, co robi który
+fizyczny klawisz.
 
 `STARTING` **nie blokuje startu** — pokazuje jakość fixa i pozwala ruszyć na własną
 odpowiedzialność. Zablokowany start przy słabym sygnale w kotle to gwarantowana frustracja.

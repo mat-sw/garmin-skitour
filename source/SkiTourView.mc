@@ -58,6 +58,7 @@ class SkiTourView extends WatchUi.View {
     private var _lblZone as String = "";
     private var _titleSaved as String = "";
     private var _lblTotalTime as String = "";
+    private var _lblTimeShort as String = "";
     private var _confirmDiscard as String = "";
     private var _confirmIrreversible as String = "";
     private var _hintConfirm as String = "";
@@ -83,9 +84,7 @@ class SkiTourView extends WatchUi.View {
     private var _zoneColors as Array<Graphics.ColorType> = [];
 
     private var _titleAcquiring as String = "";
-    private var _actionStart as String = "";
     private var _actionStartAnyway as String = "";
-    private var _hintExit as String = "";
     private var _hintCancel as String = "";
     private var _gpsReady as String = "";
     private var _gpsUsable as String = "";
@@ -150,11 +149,10 @@ class SkiTourView extends WatchUi.View {
     function onLayout(dc as Dc) as Void {
         _fontPrimary = pickNumberFont(dc, Config.SAMPLE_PRIMARY_LONG,
             usableWidth(Config.PRIMARY_VALUE_Y));
-        _fontPair = pickNumberFont(dc, Config.SAMPLE_PAIR,
-            usableWidth(Config.PAIR_VALUE_Y) / 2 - 8);
+        _fontPair = pickNumberFont(dc, Config.SAMPLE_PAIR, Config.PAIR_COLUMN_W);
         // Górny wiersz ekranu stanu: pełny czas aktywności w połowie szerokości.
         _fontHalf = pickNumberFont(dc, Config.SAMPLE_PRIMARY_LONG,
-            usableWidth(Config.PRIMARY_VALUE_Y) / 2 - 8);
+            Config.PAIR_COLUMN_W);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -378,12 +376,12 @@ class SkiTourView extends WatchUi.View {
         // Górny wiersz w układzie pary: dystans **całej aktywności** nie był
         // dostępny nigdzie indziej — ekrany 1 i 2 pokazują wyłącznie segment.
         drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PRIMARY_LABEL_Y,
-            Config.PRIMARY_VALUE_Y, _statTime, Fmt.duration(stats.getTimerTime()),
+            Config.PRIMARY_VALUE_Y, _lblTimeShort, Fmt.duration(stats.getTimerTime()),
             _fontHalf);
         drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PRIMARY_LABEL_Y,
             Config.PRIMARY_VALUE_Y, _lblDistance, Fmt.km(stats.getDistance()),
             _fontHalf);
-        drawDivider(dc, Config.PRIMARY_LABEL_Y - 12, Config.PRIMARY_VALUE_Y + 6);
+        drawDivider(dc, Config.PRIMARY_LABEL_Y - 18, Config.RULE_TOP_Y);
 
         drawPair(dc,
             _lblStart, Fmt.clockAt(stats.getStartTime()),
@@ -654,8 +652,30 @@ class SkiTourView extends WatchUi.View {
             Fmt.meters(_manager.getGpsAltitude()) + " " + _unitMeters,
             Graphics.TEXT_JUSTIFY_CENTER);
 
-        drawActionButton(dc, _actionStart, true);
-        drawHint(dc, _hintExit);
+        // Bez przycisku „START” i bez podpowiedzi u dołu: stan GPS widać wprost
+        // ze słupków, a ikony przy krawędzi mówią, który klawisz co robi.
+        drawKeyHints(dc);
+    }
+
+    //! Ikony przy prawej krawędzi, na wysokości fizycznych przycisków:
+    //! play przy START, strzałka wstecz przy BACK.
+    private function drawKeyHints(dc as Dc) as Void {
+        var size = Config.KEYHINT_SIZE;
+        var half = size / 2;
+
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([
+            [Config.KEYHINT_X, Config.KEYHINT_START_Y - half],
+            [Config.KEYHINT_X + size, Config.KEYHINT_START_Y],
+            [Config.KEYHINT_X, Config.KEYHINT_START_Y + half]
+        ] as Array<Point2D>);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([
+            [Config.KEYHINT_X + size, Config.KEYHINT_BACK_Y - half],
+            [Config.KEYHINT_X, Config.KEYHINT_BACK_Y],
+            [Config.KEYHINT_X + size, Config.KEYHINT_BACK_Y + half]
+        ] as Array<Point2D>);
     }
 
     //! Oczekiwanie na fix. Start nie jest blokowany — zablokowany start przy słabym
@@ -1063,9 +1083,9 @@ class SkiTourView extends WatchUi.View {
 
     private function drawMiniPair(dc as Dc, leftLabel as String, leftValue as String,
                                   rightLabel as String, rightValue as String) as Void {
-        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.MINI_LABEL_Y, Config.MINI_VALUE_Y,
+        drawLabelValue(dc, Config.MINI_LEFT_X, Config.MINI_LABEL_Y, Config.MINI_VALUE_Y,
             leftLabel, leftValue, Graphics.FONT_TINY);
-        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.MINI_LABEL_Y, Config.MINI_VALUE_Y,
+        drawLabelValue(dc, Config.MINI_RIGHT_X, Config.MINI_LABEL_Y, Config.MINI_VALUE_Y,
             rightLabel, rightValue, Graphics.FONT_TINY);
     }
 
@@ -1189,6 +1209,7 @@ class SkiTourView extends WatchUi.View {
         _lblZone = WatchUi.loadResource(Rez.Strings.LblZone) as String;
         _titleSaved = WatchUi.loadResource(Rez.Strings.TitleSaved) as String;
         _lblTotalTime = WatchUi.loadResource(Rez.Strings.LblTotalTime) as String;
+        _lblTimeShort = WatchUi.loadResource(Rez.Strings.LblTimeShort) as String;
         _confirmDiscard = WatchUi.loadResource(Rez.Strings.ConfirmDiscard) as String;
         _confirmIrreversible =
             WatchUi.loadResource(Rez.Strings.ConfirmIrreversible) as String;
@@ -1231,9 +1252,7 @@ class SkiTourView extends WatchUi.View {
         ];
 
         _titleAcquiring = WatchUi.loadResource(Rez.Strings.TitleAcquiring) as String;
-        _actionStart = WatchUi.loadResource(Rez.Strings.ActionStart) as String;
         _actionStartAnyway = WatchUi.loadResource(Rez.Strings.ActionStartAnyway) as String;
-        _hintExit = WatchUi.loadResource(Rez.Strings.HintExit) as String;
         _hintCancel = WatchUi.loadResource(Rez.Strings.HintCancel) as String;
         _gpsReady = WatchUi.loadResource(Rez.Strings.GpsReady) as String;
         _gpsUsable = WatchUi.loadResource(Rez.Strings.GpsUsable) as String;

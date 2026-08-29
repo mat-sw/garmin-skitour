@@ -46,9 +46,22 @@ module Config {
     const RULE_TOP_Y = 138;
     const PAIR_LABEL_Y = 158;
     const PAIR_VALUE_Y = 188;
-    const PAIR_LEFT_X = 88;
-    const PAIR_RIGHT_X = 174;
-    const DIVIDER_TOP_Y = 146;
+
+    //! Kolumny pary. Rozsunięte na tyle, na ile pozwala kreska pionowa: przy
+    //! odstępie 8 px od niej lewa kolumna kończy się na x=122, więc jej środek
+    //! wypada na 78, a dostępna szerokość to 88 px. Tą samą liczbą dobieramy font,
+    //! żeby szeroka wartość nie wjechała na kreskę.
+    const PAIR_LEFT_X = 78;
+    const PAIR_RIGHT_X = 182;
+    const PAIR_COLUMN_W = 88;
+
+    //! Para drobna jest niżej, gdzie okrąg mocno się zwęża — te same odstępy
+    //! co wyżej wychodziłyby poza tarczę.
+    const MINI_LEFT_X = 86;
+    const MINI_RIGHT_X = 174;
+
+    // Kreska pionowa dochodzi dokładnie do poziomych, bez prześwitu.
+    const DIVIDER_TOP_Y = 138;
     const DIVIDER_BOTTOM_Y = 196;
 
     // --- ekrany danych: para drobna ---
@@ -125,8 +138,8 @@ module Config {
     const TOAST_RESUME = 3;
 
     // --- ekran pauzy ---
-    const PAUSE_HINT_LABEL_Y = 216;
-    const PAUSE_HINT_VALUE_Y = 240;
+    const PAUSE_HINT_LABEL_Y = 206;
+    const PAUSE_HINT_VALUE_Y = 232;
 
     // --- ikona w komunikacie pauzy i wznowienia ---
     const ICON_CENTER_Y = 112;
@@ -177,6 +190,13 @@ module Config {
     const STARTING_COUNTER_Y = 166;
 
     // --- przycisk akcji na ekranach IDLE / STARTING ---
+    //! Ikony przy krawędzi wskazujące, co robi który fizyczny przycisk.
+    //! START jest wyżej po prawej, BACK niżej — tak jak na obudowie.
+    const KEYHINT_X = 226;
+    const KEYHINT_START_Y = 96;
+    const KEYHINT_BACK_Y = 176;
+    const KEYHINT_SIZE = 18;
+
     const ACTION_X = 52;
     const ACTION_TOP = 184;
     const ACTION_W = 156;
@@ -205,15 +225,15 @@ module Config {
     const MENU_ICON_GAP = 12;
 
     // --- autozapis po długiej pauzie, jak w natywnych aktywnościach ---
-    const AUTOSAVE_AFTER_SEC = 1800;      // 30 minut w pauzie
+    const AUTOSAVE_AFTER_SEC = 10;      // 30 minut w pauzie 1800
     const AUTOSAVE_COUNTDOWN_SEC = 30;    // tyle na anulowanie
     const AUTOSAVE_VIBE_1 = 30;
     const AUTOSAVE_VIBE_2 = 20;
     const AUTOSAVE_VIBE_3 = 10;
 
-    const AUTOSAVE_LABEL_Y = 86;
-    const AUTOSAVE_VALUE_Y = 168;
-    const AUTOSAVE_HINT_Y = 214;
+    const AUTOSAVE_LABEL_Y = 70;
+    const AUTOSAVE_VALUE_Y = 150;
+    const AUTOSAVE_HINT_Y = 194;
     const AUTOSAVE_RING_R = 124;
     const AUTOSAVE_RING_W = 7;
     //! Connect IQ mierzy kąty przeciwnie do ruchu wskazówek, od godziny 3.
