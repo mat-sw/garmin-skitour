@@ -222,7 +222,7 @@ module Config {
     const MENU_ICON_GAP = 12;
 
     // --- autozapis po długiej pauzie, jak w natywnych aktywnościach ---
-    const AUTOSAVE_AFTER_SEC = 10;      // 30 minut w pauzie 1800
+    const AUTOSAVE_AFTER_SEC = 1800;      // 30 minut w pauzie
     const AUTOSAVE_COUNTDOWN_SEC = 30;    // tyle na anulowanie
     const AUTOSAVE_VIBE_1 = 30;
     const AUTOSAVE_VIBE_2 = 20;
