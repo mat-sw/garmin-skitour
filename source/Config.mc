@@ -77,18 +77,25 @@ module Config {
     const DOT_R_IDLE = 2;
 
     // --- ekran tętna ---
+    //! Cały blok pod tytułem stoi 32 px wyżej niż pierwotnie. Ten ekran nie ma
+    //! wiersza etykiety, który na standardowej siatce wypełnia pas y=84, więc
+    //! pod napisem TĘTNO zostawało 73 px pustki — zmierzone na zrzucie
+    //! z symulatora, nie oszacowane. Jednocześnie wiersz ŚR./MAX wchodził
+    //! w krawędź tarczy: na y=240 cięciwa ma tylko 138 px, a napis zajmuje
+    //! ich około 111. Teraz cyfry zaczynają się tam, gdzie na innych ekranach
+    //! stoi etykieta, a ŚR./MAX kończy się na y=208, gdzie cięciwa ma 208 px.
     const HR_VALUE_X = 122;
-    const HR_VALUE_Y = 146;
+    const HR_VALUE_Y = 114;
     const HR_UNIT_X = 178;
     const HR_ZONE_FIRST_X = 46;
     const HR_ZONE_STEP = 34;
     const HR_ZONE_W = 28;
-    const HR_ZONE_ACTIVE_TOP = 164;
+    const HR_ZONE_ACTIVE_TOP = 132;
     const HR_ZONE_ACTIVE_H = 26;
-    const HR_ZONE_IDLE_TOP = 170;
+    const HR_ZONE_IDLE_TOP = 138;
     const HR_ZONE_IDLE_H = 20;
-    const HR_CAPTION_Y = 214;
-    const HR_STATS_Y = 236;
+    const HR_CAPTION_Y = 182;
+    const HR_STATS_Y = 204;
     //! getHeartRateZones() zwraca 6 granic: dolną strefy 1 i górne stref 1-5.
     const HR_ZONE_COUNT = 5;
     const HR_BOUNDARY_COUNT = 6;

@@ -121,11 +121,22 @@ Ekran 4 — tętno:
 
 | Element | Pozycja | Font |
 |---|---|---|
-| wartość | `x=122`, `y=146` | numeryczny |
-| `bpm` | `x=178`, `y=146`, do lewej | `FONT_XTINY`, szary |
-| pasek stref | `x = 46 + i·34`, szer. 28; aktywna `y=164` h=26, reszta `y=170` h=20 | — |
-| podpis strefy | `x=130`, `y=214` | `FONT_XTINY`, biały |
-| średnia i max | `x=130`, `y=236` | `FONT_XTINY`, szary |
+| wartość | `x=122`, `y=114` | numeryczny |
+| `bpm` | `x=178`, `y=114`, do lewej | `FONT_XTINY`, szary |
+| pasek stref | `x = 46 + i·34`, szer. 28; aktywna `y=132` h=26, reszta `y=138` h=20 | — |
+| podpis strefy | `x=130`, `y=182` | `FONT_XTINY`, biały |
+| średnia i max | `x=130`, `y=204` | `FONT_XTINY`, szary |
+
+Cały blok stoi **32 px wyżej**, niż stał pierwotnie. To jedyny ekran bez wiersza
+etykiety, który na standardowej siatce wypełnia pas `y=84` — bez niego pod tytułem
+`TĘTNO` zostawało **73 px pustki** (zmierzone na zrzucie z symulatora), a wiersz
+`ŚR. · MAX` kończył się na `y=240`, gdzie cięciwa ma tylko 138 px przy napisie
+zajmującym około 111. Teraz cyfry zaczynają się na `y=88`, czyli mniej więcej tam,
+gdzie na innych ekranach stoi etykieta, a `ŚR. · MAX` kończy się na `y=208`
+przy cięciwie 214 px.
+
+Metryki zmierzone na urządzeniu, nie oszacowane: font pary ma **ascent 26 px**
+(wysokość 28), `FONT_XTINY` — ascent 11 px, wysokość 14.
 
 Ekran stanu wyprawy: **standardowa siatka z §2a**, bez własnych współrzędnych.
 Slot nagłówka zajmuje tytuł `STAN WYPRAWY`. Slot pola głównego jest **podzielony
