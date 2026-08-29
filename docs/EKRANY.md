@@ -232,11 +232,40 @@ jest tu ważniejsza niż konsekwencja kolorystyczna.
 
 Słupki jakości GPS: cztery prostokąty o wspólnej podstawie `y=122`,
 `x = 104 + i·13`, szerokość 9, wysokość `10 + i·9`. Wypełnionych jest tyle, ile wynosi
-`Position.Quality` (0–4). Kolor: zielony od `QUALITY_USABLE`, pomarańczowy od
-`QUALITY_LAST_KNOWN`, czerwony przy braku sygnału.
+`Position.Quality` (0–4).
+
+Kolor wypełnionych: **biały**, a przy `QUALITY_GOOD` **zielony**. Bez barw pośrednich —
+liczy się liczba kresek, nie ich odcień, a biel na czarnym tle czyta się najlepiej.
+Zieleń zostaje tylko na pełnym sygnale, bo jest równie czytelna i od razu mówi „gotowe”.
+Niewypełnione: ciemnoszare.
 
 W menu `FINISHED` zaznaczona pozycja jest **wypełniona**, pozostałe mają sam obrys —
 na ekranie obsługiwanym przyciskami zaznaczenie musi być widoczne z odległości.
+
+**`ODRZUĆ` przechodzi przez osobne pytanie**, jak w natywnych aktywnościach:
+`ODRZUCIĆ AKTYWNOŚĆ?` (`y=74`, czerwony), czas i dystans (`y=108`), `Tego nie da się
+cofnąć` (`y=134`), a na dole `START - odrzuć` (`y=176`) i `DOWN - wróć` (`y=206`).
+Zapis i wznowienie wykonują się od razu — obie da się cofnąć, odrzucenia nie.
+
+### Autozapis po długiej pauzie
+
+Po **30 minutach** w pauzie (ręcznej lub automatycznej) aplikacja rozpoczyna
+**30-sekundowe odliczanie do zapisu**, wzorowane na natywnych aktywnościach.
+Zapomniana aktywność potrafi zjeść baterię do zera i zapisać ślad, który przez pół
+dnia stoi w jednym punkcie.
+
+| Element | Pozycja |
+|---|---|
+| `AUTOZAPIS ZA` | `x=130`, `y=86`, `FONT_XTINY`, szary |
+| pozostałe sekundy | `x=130`, `y=168`, font numeryczny |
+| `dowolny przycisk - anuluj` | `x=130`, `y=214`, `FONT_XTINY`, szary |
+| pierścień odliczania | okrąg `r=124`, grubość 7, od godziny 12 zgodnie z ruchem wskazówek |
+
+Wibracja przy **30, 20 i 10** sekundach. Dowolny przycisk anuluje i zeruje licznik
+pauzy — użytkownik właśnie pokazał, że jest przy zegarku.
+
+Kolor pierścienia to zieleń aplikacji, ta sama co przycisk `ZAPISZ`. Connect IQ
+**nie udostępnia koloru motywu zegarka** — `DeviceSettings` nie ma takiego pola.
 
 | Stan | Treść ekranu |
 |---|---|
@@ -263,7 +292,7 @@ przewijane UP/DOWN, ze wskaźnikiem kropek. Wyjście przyciskiem START lub BACK.
 | 1 | Bilans | czas całkowity | `DYSTANS` · `V-MAX` | liczba okrążeń w FIT |
 | 2 | `PODEJŚCIA` (bursztyn) | łączny czas podejść | `DYSTANS` · `V-ŚR.` | `PRZEWYŻSZENIE` |
 | 3 | `ZJAZDY` (lodowy) | łączny czas zjazdów | `DYSTANS` · `V-MAX` | `SPADEK` |
-| 4 | `WYSIŁEK` | `KALORIE` | `ŚR. TĘTNO` · `MAX TĘTNO` | `W RUCHU` |
+| 4 | `WYSIŁEK` | `KALORIE` | `ŚR. TĘTNO` · `MAX TĘTNO` | `CZAS CAŁKOWITY` |
 
 Strony 2–4 używają **standardowej siatki z §2a**; nagłówek zajmuje slot paska trybu,
 w kolorze odpowiadającym trybowi.

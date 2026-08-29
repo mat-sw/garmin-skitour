@@ -22,7 +22,6 @@
     <string id="LblSpeed">PRĘDKOŚĆ</string>
     <string id="LblVAvg">V-ŚR.</string>
     <string id="LblVMax">V-MAX</string>
-    <string id="LblMoving">W RUCHU</string>
 
     <!-- Ekran 4 — tętno -->
     <string id="UnitBpm">bpm</string>
@@ -104,4 +103,13 @@
     <string id="MenuSave">ZAPISZ</string>
     <string id="MenuResume">WZNÓW</string>
     <string id="MenuDiscard">ODRZUĆ</string>
+
+    <!-- Potwierdzenie odrzucenia i autozapis -->
+    <string id="ConfirmDiscard">ODRZUCIĆ AKTYWNOŚĆ?</string>
+    <string id="ConfirmIrreversible">Tego nie da się cofnąć</string>
+    <string id="HintConfirm">START - odrzuć</string>
+    <string id="HintCancelDown">DOWN - wróć</string>
+    <string id="AutosaveLabel">AUTOZAPIS ZA</string>
+    <string id="AutosaveHint">dowolny przycisk - anuluj</string>
+    <string id="LblTotalTime">CZAS CAŁKOWITY</string>
 </strings>

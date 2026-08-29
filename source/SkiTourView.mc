@@ -20,6 +20,7 @@ class SkiTourView extends WatchUi.View {
     private var _page as Number = Config.PAGE_MAIN;
     private var _menuIndex as Number = Config.MENU_RESUME;
     private var _summaryPage as Number = Config.SUMMARY_PAGE_BALANCE;
+    private var _confirmingDiscard as Boolean = false;
 
     // Komunikaty pełnoekranowe. Jeden timer tworzony raz — restartowany, nie
     // alokowany ponownie przy każdym komunikacie.
@@ -50,13 +51,19 @@ class SkiTourView extends WatchUi.View {
     private var _lblHrMax as String = "";
     private var _titleEffort as String = "";
     private var _lblVMax as String = "";
-    private var _lblMoving as String = "";
     private var _unitBpm as String = "";
     private var _lblCalories as String = "";
     private var _lblSunset as String = "";
     private var _lblStart as String = "";
     private var _lblZone as String = "";
     private var _titleSaved as String = "";
+    private var _lblTotalTime as String = "";
+    private var _confirmDiscard as String = "";
+    private var _confirmIrreversible as String = "";
+    private var _hintConfirm as String = "";
+    private var _hintCancelDown as String = "";
+    private var _autosaveLabel as String = "";
+    private var _autosaveHint as String = "";
     private var _ascentOne as String = "";
     private var _ascentFew as String = "";
     private var _ascentMany as String = "";
@@ -166,6 +173,7 @@ class SkiTourView extends WatchUi.View {
             case STATE_STARTING:  drawAcquiring(dc); return;
             case STATE_PAUSED:    drawPaused(dc);    return;
             case STATE_FINISHED:  drawFinish(dc);    return;
+            case STATE_AUTOSAVE:  drawAutosave(dc);  return;
             case STATE_SUMMARY:   drawSummary(dc);   return;
         }
 
@@ -218,6 +226,19 @@ class SkiTourView extends WatchUi.View {
     //! się też przez pomyłkę, a wtedy najtańszym wyjściem jest powrót do nagrywania.
     function resetMenu() as Void {
         _menuIndex = Config.MENU_RESUME;
+        _confirmingDiscard = false;
+    }
+
+    function isConfirmingDiscard() as Boolean {
+        return _confirmingDiscard;
+    }
+
+    function beginConfirmDiscard() as Void {
+        _confirmingDiscard = true;
+    }
+
+    function cancelConfirmDiscard() as Void {
+        _confirmingDiscard = false;
     }
 
     //! Pokazuje komunikat pełnoekranowy. Po jego zniknięciu wracamy do **tego
@@ -357,7 +378,7 @@ class SkiTourView extends WatchUi.View {
         // Górny wiersz w układzie pary: dystans **całej aktywności** nie był
         // dostępny nigdzie indziej — ekrany 1 i 2 pokazują wyłącznie segment.
         drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PRIMARY_LABEL_Y,
-            Config.PRIMARY_VALUE_Y, _statTime, Fmt.duration(stats.getElapsedTime()),
+            Config.PRIMARY_VALUE_Y, _statTime, Fmt.duration(stats.getTimerTime()),
             _fontHalf);
         drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PRIMARY_LABEL_Y,
             Config.PRIMARY_VALUE_Y, _lblDistance, Fmt.km(stats.getDistance()),
@@ -397,7 +418,7 @@ class SkiTourView extends WatchUi.View {
 
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.SUMMARY_TIME_Y, _fontPair,
-            Fmt.duration(summary.elapsedTime), Graphics.TEXT_JUSTIFY_CENTER);
+            Fmt.duration(summary.movingTime), Graphics.TEXT_JUSTIFY_CENTER);
 
         drawRule(dc, Config.SUMMARY_RULE_TOP_Y);
         drawSummaryRow(dc, Config.SUMMARY_ASCENT_Y, true, summary.ascentCount,
@@ -445,7 +466,7 @@ class SkiTourView extends WatchUi.View {
         drawPair(dc,
             _lblHrAvg, Fmt.integer(summary.averageHeartRate),
             _lblHrMax, Fmt.integer(summary.maxHeartRate));
-        drawMiniSingle(dc, _lblMoving, Fmt.duration(summary.movingTime));
+        drawMiniSingle(dc, _lblTotalTime, Fmt.duration(summary.elapsedTime));
     }
 
     //! Nagłówek stron 2-4: kolorowe słowo w miejscu paska trybu, żeby od razu
@@ -659,6 +680,10 @@ class SkiTourView extends WatchUi.View {
     //! Menu zakończenia: Wznów / Zapisz / Odrzuć — i nic więcej. „Okrążenie” celowo
     //! nie występuje, lap tworzy wyłącznie zmiana trybu (AGENTS.md §7).
     private function drawFinish(dc as Dc) as Void {
+        if (_confirmingDiscard) {
+            drawDiscardConfirmation(dc);
+            return;
+        }
         drawFinishStat(dc);
 
         drawMenuItem(dc, Config.FINISH_ITEM_X, Config.FINISH_FIRST_TOP,
@@ -679,6 +704,78 @@ class SkiTourView extends WatchUi.View {
             _menuIndex == Config.MENU_DISCARD, Config.COLOR_DANGER, Config.MENU_DISCARD);
     }
 
+    //! Odrzucenie jest nieodwracalne, więc dostaje osobne pytanie — tak jak
+    //! w natywnych aktywnościach. START potwierdza, DOWN cofa.
+    private function drawDiscardConfirmation(dc as Dc) as Void {
+        var stats = _manager.getStats();
+
+        dc.setColor(Config.COLOR_DANGER, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.CONFIRM_TITLE_Y, Graphics.FONT_SMALL,
+            _confirmDiscard, Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.CONFIRM_DETAIL_Y, Graphics.FONT_XTINY,
+            Fmt.duration(stats.getTimerTime()) + "   "
+                + Fmt.km(stats.getDistance()) + " " + _unitKm,
+            Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.CONFIRM_DETAIL_Y + 26, Graphics.FONT_XTINY,
+            _confirmIrreversible, Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_DANGER, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.CONFIRM_HINT1_Y, Graphics.FONT_SMALL,
+            _hintConfirm, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.CONFIRM_HINT2_Y, Graphics.FONT_SMALL,
+            _hintCancelDown, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! Odliczanie do autozapisu. Pierścień na obwodzie tarczy kurczy się
+    //! proporcjonalnie do pozostałego czasu — widać go kątem oka, bez czytania.
+    //!
+    //! Kolor: zieleń aplikacji, ta sama co przycisk ZAPISZ. Connect IQ nie
+    //! udostępnia koloru motywu zegarka — w DeviceSettings nie ma takiego pola.
+    private function drawAutosave(dc as Dc) as Void {
+        var remaining = _manager.getAutosaveCountdown();
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.AUTOSAVE_LABEL_Y, Graphics.FONT_XTINY,
+            _autosaveLabel, Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.AUTOSAVE_VALUE_Y, _fontPrimary,
+            remaining.format("%d"), Graphics.TEXT_JUSTIFY_CENTER);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.AUTOSAVE_HINT_Y, Graphics.FONT_XTINY,
+            _autosaveHint, Graphics.TEXT_JUSTIFY_CENTER);
+
+        drawCountdownRing(dc, remaining);
+    }
+
+    private function drawCountdownRing(dc as Dc, remaining as Number) as Void {
+        if (remaining <= 0) {
+            return;
+        }
+        dc.setColor(Config.COLOR_OK, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(Config.AUTOSAVE_RING_W);
+
+        var sweep = 360 * remaining / Config.AUTOSAVE_COUNTDOWN_SEC;
+        if (sweep >= 360) {
+            // Pełny obwód jako łuk byłby zdegenerowany — rysujemy okrąg.
+            dc.drawCircle(Config.CENTER_X, Config.CENTER_Y, Config.AUTOSAVE_RING_R);
+        } else {
+            var end = Config.AUTOSAVE_RING_START_DEG - sweep;
+            if (end < 0) {
+                end += 360;
+            }
+            dc.drawArc(Config.CENTER_X, Config.CENTER_Y, Config.AUTOSAVE_RING_R,
+                Graphics.ARC_CLOCKWISE, Config.AUTOSAVE_RING_START_DEG, end);
+        }
+        dc.setPenWidth(1);
+    }
+
     //! Bilans aktywności zamiast pytania „zakończyć?”. Pytanie i tak wynika
     //! z widocznych opcji, a te 68 pikseli lepiej wykorzystać na liczby, których
     //! nigdzie indziej nie widać. Kolejna wartość co FINISH_STAT_SECONDS sekund.
@@ -688,7 +785,7 @@ class SkiTourView extends WatchUi.View {
             % Config.FINISH_STAT_COUNT;
 
         var label = _statTime;
-        var value = Fmt.duration(stats.getElapsedTime());
+        var value = Fmt.duration(stats.getTimerTime());
         switch (index) {
             case Config.FINISH_STAT_DISTANCE:
                 label = _lblDistance;
@@ -785,9 +882,17 @@ class SkiTourView extends WatchUi.View {
         var quality = _manager.getGpsQuality();
         for (var i = 0; i < Config.GPS_BAR_COUNT; i++) {
             var h = Config.GPS_BAR_MIN_H + i * Config.GPS_BAR_GROW;
+            // Biały na ciemnym tle czyta się najlepiej — liczy się liczba kresek,
+            // nie ich barwa. Zieleń zostaje tylko na pełnym sygnale, bo jest
+            // równie czytelna i od razu mówi „gotowe”.
             var filled = (i < quality);
-            dc.setColor(filled ? gpsColor() : Config.COLOR_RULE,
-                Graphics.COLOR_TRANSPARENT);
+            var barColor = Config.COLOR_RULE;
+            if (filled) {
+                barColor = (quality >= Position.QUALITY_GOOD)
+                    ? Config.COLOR_OK
+                    : Config.COLOR_VALUE;
+            }
+            dc.setColor(barColor, Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(Config.GPS_BAR_FIRST_X + i * Config.GPS_BAR_STEP,
                 Config.GPS_BAR_BOTTOM - h, Config.GPS_BAR_W, h);
         }
@@ -1077,13 +1182,20 @@ class SkiTourView extends WatchUi.View {
         _lblHrMax = WatchUi.loadResource(Rez.Strings.LblHrMax) as String;
         _titleEffort = WatchUi.loadResource(Rez.Strings.TitleEffort) as String;
         _lblVMax = WatchUi.loadResource(Rez.Strings.LblVMax) as String;
-        _lblMoving = WatchUi.loadResource(Rez.Strings.LblMoving) as String;
         _unitBpm = WatchUi.loadResource(Rez.Strings.UnitBpm) as String;
         _lblCalories = WatchUi.loadResource(Rez.Strings.LblCalories) as String;
         _lblSunset = WatchUi.loadResource(Rez.Strings.LblSunset) as String;
         _lblStart = WatchUi.loadResource(Rez.Strings.LblStart) as String;
         _lblZone = WatchUi.loadResource(Rez.Strings.LblZone) as String;
         _titleSaved = WatchUi.loadResource(Rez.Strings.TitleSaved) as String;
+        _lblTotalTime = WatchUi.loadResource(Rez.Strings.LblTotalTime) as String;
+        _confirmDiscard = WatchUi.loadResource(Rez.Strings.ConfirmDiscard) as String;
+        _confirmIrreversible =
+            WatchUi.loadResource(Rez.Strings.ConfirmIrreversible) as String;
+        _hintConfirm = WatchUi.loadResource(Rez.Strings.HintConfirm) as String;
+        _hintCancelDown = WatchUi.loadResource(Rez.Strings.HintCancelDown) as String;
+        _autosaveLabel = WatchUi.loadResource(Rez.Strings.AutosaveLabel) as String;
+        _autosaveHint = WatchUi.loadResource(Rez.Strings.AutosaveHint) as String;
         _ascentOne = WatchUi.loadResource(Rez.Strings.AscentOne) as String;
         _ascentFew = WatchUi.loadResource(Rez.Strings.AscentFew) as String;
         _ascentMany = WatchUi.loadResource(Rez.Strings.AscentMany) as String;

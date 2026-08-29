@@ -52,6 +52,9 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
                 _view.resetSummary();
                 confirmMenu();
                 break;
+            case STATE_AUTOSAVE:
+                _manager.cancelAutosave();
+                break;
             case STATE_SUMMARY:
                 _manager.dismissSummary();
                 break;
@@ -62,7 +65,17 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
 
     function onNextPage() as Boolean {
         switch (_manager.getState().get()) {
-            case STATE_FINISHED: _view.nextMenuItem();   break;
+            case STATE_AUTOSAVE:
+                _manager.cancelAutosave();
+                break;
+            case STATE_FINISHED:
+                // DOWN cofa z potwierdzenia, jak w natywnych aktywnościach.
+                if (_view.isConfirmingDiscard()) {
+                    _view.cancelConfirmDiscard();
+                } else {
+                    _view.nextMenuItem();
+                }
+                break;
             case STATE_SUMMARY:  _view.nextSummaryPage(); break;
             default:             _view.nextPage();        break;
         }
@@ -72,7 +85,16 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
 
     function onPreviousPage() as Boolean {
         switch (_manager.getState().get()) {
-            case STATE_FINISHED: _view.previousMenuItem();   break;
+            case STATE_AUTOSAVE:
+                _manager.cancelAutosave();
+                break;
+            case STATE_FINISHED:
+                if (_view.isConfirmingDiscard()) {
+                    _view.cancelConfirmDiscard();
+                } else {
+                    _view.previousMenuItem();
+                }
+                break;
             case STATE_SUMMARY:  _view.previousSummaryPage(); break;
             default:             _view.previousPage();        break;
         }
@@ -95,7 +117,14 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
                 _view.showToast(Config.TOAST_MODE);
                 break;
             case STATE_FINISHED:
-                _manager.resumeRecording();
+                if (_view.isConfirmingDiscard()) {
+                    _view.cancelConfirmDiscard();
+                } else {
+                    _manager.resumeRecording();
+                }
+                break;
+            case STATE_AUTOSAVE:
+                _manager.cancelAutosave();
                 break;
             case STATE_SUMMARY:
                 _manager.dismissSummary();
@@ -105,7 +134,14 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
+    //! Odrzucenie jest nieodwracalne, więc idzie przez osobne pytanie.
+    //! Pozostałe akcje wykonują się od razu — zapis i wznowienie zawsze da się cofnąć.
     private function confirmMenu() as Void {
+        if (_view.isConfirmingDiscard()) {
+            _manager.discardActivity();
+            _view.cancelConfirmDiscard();
+            return;
+        }
         switch (_view.getMenuIndex()) {
             case Config.MENU_SAVE:
                 _manager.saveActivity();
@@ -114,7 +150,7 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
                 _manager.resumeRecording();
                 break;
             case Config.MENU_DISCARD:
-                _manager.discardActivity();
+                _view.beginConfirmDiscard();
                 break;
         }
     }

@@ -204,6 +204,27 @@ module Config {
     const MENU_ICON_SIZE = 18;
     const MENU_ICON_GAP = 12;
 
+    // --- autozapis po długiej pauzie, jak w natywnych aktywnościach ---
+    const AUTOSAVE_AFTER_SEC = 1800;      // 30 minut w pauzie
+    const AUTOSAVE_COUNTDOWN_SEC = 30;    // tyle na anulowanie
+    const AUTOSAVE_VIBE_1 = 30;
+    const AUTOSAVE_VIBE_2 = 20;
+    const AUTOSAVE_VIBE_3 = 10;
+
+    const AUTOSAVE_LABEL_Y = 86;
+    const AUTOSAVE_VALUE_Y = 168;
+    const AUTOSAVE_HINT_Y = 214;
+    const AUTOSAVE_RING_R = 124;
+    const AUTOSAVE_RING_W = 7;
+    //! Connect IQ mierzy kąty przeciwnie do ruchu wskazówek, od godziny 3.
+    const AUTOSAVE_RING_START_DEG = 90;
+
+    // --- potwierdzenie odrzucenia ---
+    const CONFIRM_TITLE_Y = 74;
+    const CONFIRM_DETAIL_Y = 108;
+    const CONFIRM_HINT1_Y = 176;
+    const CONFIRM_HINT2_Y = 206;
+
     // --- ekran podsumowania po zapisie ---
     const SUMMARY_PAGE_COUNT = 4;
     const SUMMARY_PAGE_BALANCE = 0;

@@ -45,6 +45,11 @@ class ActivityManager {
 
     //! Migawka statystyk z chwili zapisu. Patrz ActivitySummary.
     private var _summary as ActivitySummary?;
+
+    //! Sekundy spędzone w pauzie (ręcznej lub automatycznej) oraz odliczanie
+    //! do autozapisu. Oba zerowane przy każdym powrocie do nagrywania.
+    private var _pausedSeconds as Number = 0;
+    private var _autosaveCountdown as Number = 0;
     private var _acquiringSeconds as Number = 0;
 
     //! Sekundy od uruchomienia aplikacji. Widok używa ich do rotacji podsumowania —
@@ -158,6 +163,10 @@ class ActivityManager {
 
     function getTicks() as Number {
         return _ticks;
+    }
+
+    function getAutosaveCountdown() as Number {
+        return _autosaveCountdown;
     }
 
     //! Sekundy do zachodu słońca albo null, gdy nie znamy pozycji lub zmrok już zapadł.
@@ -322,6 +331,8 @@ class ActivityManager {
             session.start();
         }
         _autoPause.reset();
+        _pausedSeconds = 0;
+        _autosaveCountdown = 0;
         _state.set(STATE_RECORDING);
     }
 
@@ -384,7 +395,52 @@ class ActivityManager {
         }
         _stats.update();
         applyAutoPause();
+        applyAutosave();
         WatchUi.requestUpdate();
+    }
+
+    //! Autozapis po długiej pauzie, wzorowany na natywnych aktywnościach Garmina.
+    //!
+    //! Zapomniana aktywność potrafi zjeść baterię do zera i zapisać ślad, który
+    //! przez pół dnia stoi w jednym punkcie. Trzydzieści sekund odliczania wystarcza,
+    //! żeby cofnąć decyzję, gdy zegarek jest akurat na ręce.
+    private function applyAutosave() as Void {
+        var state = _state.get();
+
+        if (state == STATE_AUTOSAVE) {
+            _autosaveCountdown -= 1;
+            if (_autosaveCountdown <= 0) {
+                saveActivity();
+                return;
+            }
+            if (_autosaveCountdown == Config.AUTOSAVE_VIBE_1
+                    || _autosaveCountdown == Config.AUTOSAVE_VIBE_2
+                    || _autosaveCountdown == Config.AUTOSAVE_VIBE_3) {
+                vibrateFeedback();
+            }
+            return;
+        }
+
+        // Liczy się każda pauza: automatyczna na zjeździe i ręczna z menu.
+        if (_session == null || (state != STATE_PAUSED && state != STATE_FINISHED)) {
+            _pausedSeconds = 0;
+            return;
+        }
+
+        _pausedSeconds += 1;
+        if (_pausedSeconds >= Config.AUTOSAVE_AFTER_SEC) {
+            _autosaveCountdown = Config.AUTOSAVE_COUNTDOWN_SEC;
+            _state.set(STATE_AUTOSAVE);
+            vibrateFeedback();
+        }
+    }
+
+    //! Anulowanie odliczania dowolnym przyciskiem. Wracamy do menu, a licznik
+    //! pauzy startuje od zera — użytkownik właśnie pokazał, że jest przy zegarku.
+    function cancelAutosave() as Void {
+        _autosaveCountdown = 0;
+        _pausedSeconds = 0;
+        _state.set(STATE_FINISHED);
     }
 
     //! Auto-pauza nie zmienia trybu i nie tworzy lapu (AGENTS.md §7, niezmiennik 5).
