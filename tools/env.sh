@@ -4,6 +4,16 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# .env.local jest plikiem WARTOŚCI DOMYŚLNYCH. Zmienne podane w środowisku
+# (np. CIQ_AUTOPAUSE=on ./tools/build.sh) mają pierwszeństwo — inaczej wywołanie
+# z linii poleceń byłoby po cichu ignorowane, bo plik nadpisywałby środowisko.
+_ENV_OVERRIDES=()
+for _var in CIQ_AUTOPAUSE CIQ_DEVICE CIQ_SDK_HOME CIQ_DEVELOPER_KEY; do
+  if [[ -n "${!_var:-}" ]]; then
+    _ENV_OVERRIDES+=("$_var=${!_var}")
+  fi
+done
+
 if [[ -f "$REPO_ROOT/.env.local" ]]; then
   # shellcheck disable=SC1091
   source "$REPO_ROOT/.env.local"
@@ -11,6 +21,11 @@ else
   echo "Brak .env.local — skopiuj szablon:  cp .env.example .env.local" >&2
   exit 1
 fi
+
+for _override in ${_ENV_OVERRIDES+"${_ENV_OVERRIDES[@]}"}; do
+  declare "${_override%%=*}=${_override#*=}"
+done
+unset _var _override _ENV_OVERRIDES
 
 CIQ_DEVICE="${CIQ_DEVICE:-fr255}"
 
