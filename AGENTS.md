@@ -212,6 +212,8 @@ Niezmienniki, których agentowi nie wolno złamać:
    „Okrążenie” — lap powstaje wyłącznie przy zmianie trybu przyciskiem BACK. Dwa sposoby
    na to samo zdarzenie tylko myliłyby użytkownika.
 8. Pauza ręczna **nie tworzy lapu**, tak jak w natywnych aktywnościach Garmina.
+   Zatrzymuje też licznik aktywności: pole `CZAS AKTYWNOŚCI` czyta `timerTime`,
+   nie `elapsedTime`. To drugie liczy czas zegarowy i rośnie także w pauzie.
 9. Zmiana trybu na taki, w którym auto-pauza nie działa, **wznawia nagrywanie**.
    Bez tej reguły użytkownik, który przełączył się na ASCENT w trakcie auto-pauzy,
    zostałby w pauzie, z której nic by go nie wyciągnęło. Do potwierdzenia w #10.
@@ -228,6 +230,10 @@ AUTOPAUSE_IN_DESCENT  = true
 PAUSE_SPEED_KMH       = 3.0     // poniżej tego → kandydat do pauzy
 RESUME_SPEED_KMH      = 4.0     // powyżej tego → wznowienie (histereza)
 PAUSE_DELAY_SEC       = 3       // jak długo poniżej progu, zanim pauza zadziała
+
+// Autozapis po długiej pauzie, jak w natywnych aktywnościach
+AUTOSAVE_AFTER_SEC     = 1800   // 30 minut w pauzie
+AUTOSAVE_COUNTDOWN_SEC = 30     // tyle na anulowanie, z wibracją na 30/20/10
 ```
 
 **Dlaczego auto-pauza jest wyłączona na podejściu:** marszowe tempo na fokach w stromym
