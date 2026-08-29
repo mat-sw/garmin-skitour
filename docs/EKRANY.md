@@ -250,28 +250,59 @@ liczy się liczba kresek, nie ich odcień, a biel na czarnym tle czyta się najl
 Zieleń zostaje tylko na pełnym sygnale, bo jest równie czytelna i od razu mówi „gotowe”.
 Niewypełnione: ciemnoszare.
 
-### Ikony przycisków
+### Ikony przycisków — jedna siatka dla wszystkich ekranów
 
-Środki leżą na okręgu o promieniu ~108 px, pod kątami odpowiadającymi rozmieszczeniu
-klawiszy na obudowie FR255:
+**Środek ikony leży na prostej łączącej fizyczny klawisz ze środkiem tarczy.**
+To jedyna reguła; obowiązuje każdą ikonę pomocniczą na każdym ekranie.
 
-| Klawisz | Pozycja na tarczy | Środek ikony |
+Kąty **nie są** „mniej więcej 1:30 i 4:30”. Wynikają z geometrii obudowy zapisanej
+w `Devices/fr255/simulator.json`: ekran 260 × 260 stoi w punkcie `(79, 158)`
+obrazu urządzenia, a środki klawiszy to `enter (371, 198)`, `esc (366, 379)`,
+`down (51, 378)`, `up (27, 287)`. Przyciski siedzą więc pod kątem **±30°**,
+nie ±45° — przy ±45° ikony wyraźnie mijały się z klawiszami.
+
+Promień kotwicy: **108 px** (mieści się pod pierścieniem autozapisu, `r=124`).
+
+| Klawisz | Kąt od poziomu | Środek ikony |
 |---|---|---|
-| START | 1:30 | `(212, 60)` |
-| BACK | 4:30 | `(212, 200)` |
-| DOWN | 7:30 | `(48, 200)` |
+| START | +29° | `(224, 77)` |
+| BACK | −30° | `(224, 184)` |
+| DOWN | −150° | `(36, 183)` |
+| UP | 180° | `(22, 129)` — zarezerwowane, jeszcze nieużywane |
 
-Rozmiar 18 px. Ikona cofnięcia to **strzałka zawracająca** — dolna kreska, półokrąg
-po prawej, górna kreska z grotem w lewo. Sam trójkąt czytał się jak „poprzedni”,
-a chodzi o „wróć”.
+Rozmiar 18 px. Wszystkie glify rysuje jedna funkcja `drawIcon(kind, cx, cy, size)`
+**wokół zadanego środka** — ta sama, której używają pozycje menu `FINISHED`.
+Kotwica zawsze znaczy to samo: środek glifu.
+
+Ikona cofnięcia to **strzałka zawracająca** — dolna kreska, półokrąg po prawej,
+górna kreska z grotem w lewo. Sam trójkąt czytał się jak „poprzedni”, a chodzi
+o „wróć”. Grot wystaje ponad górną kreskę, więc oś zawijasa leży 1 px poniżej
+kotwicy; bez tego ikona wisiałaby nad punktem, na którym ma być wyśrodkowana.
+
+Grot ma **6 × 8 px**, nie więcej. Przy 7 × 10 zasłaniał całą górną kreskę
+i z „U” zostawał sam trójkąt z haczykiem — czyli dokładnie ten kształt,
+który odrzuciliśmy wcześniej, bo czyta się jak „poprzedni”.
 
 W menu `FINISHED` zaznaczona pozycja jest **wypełniona**, pozostałe mają sam obrys —
 na ekranie obsługiwanym przyciskami zaznaczenie musi być widoczne z odległości.
 
-**`ODRZUĆ` przechodzi przez osobne pytanie**, jak w natywnych aktywnościach:
-`ODRZUCIĆ AKTYWNOŚĆ?` (`y=74`, czerwony), czas i dystans (`y=108`), `Tego nie da się
-cofnąć` (`y=134`), a na dole `START - odrzuć` (`y=176`) i `DOWN - wróć` (`y=206`).
+**`ODRZUĆ` przechodzi przez osobne pytanie**, jak w natywnych aktywnościach.
 Zapis i wznowienie wykonują się od razu — obie da się cofnąć, odrzucenia nie.
+
+| Element | Pozycja | Font | Kolor |
+|---|---|---|---|
+| `ODRZUCIĆ` | `x=130`, `y=76` | `FONT_SMALL` | czerwony |
+| `AKTYWNOŚĆ?` | `x=130`, `y=104` | `FONT_SMALL` | czerwony |
+| czas i dystans | `x=130`, `y=140` | `FONT_XTINY` | biały |
+| `Tego nie da się cofnąć` | `x=130`, `y=164` | `FONT_XTINY` | szary |
+| ikony przycisków | kosz przy START (czerwony), strzałka zawracająca przy BACK i DOWN | — | — |
+
+Pytanie idzie w **dwóch wierszach**: `ODRZUCIĆ AKTYWNOŚĆ?` w jednym nie mieści się
+na tarczy nawet w `FONT_SMALL` i wychodziło poza ekran z obu stron.
+
+Zdania `START - odrzuć` i `DOWN - wróć` zastąpiły **ikony przy samych klawiszach**,
+tak samo jak na ekranie autozapisu — kształt mówi, co się stanie, szybciej niż
+przeczytane słowo, a w rękawicy i na mrozie to jest różnica między pomyłką a jej brakiem.
 
 ### Autozapis po długiej pauzie
 

@@ -101,10 +101,9 @@
     <string id="MenuDiscard">ODRZUĆ</string>
 
     <!-- Potwierdzenie odrzucenia i autozapis -->
-    <string id="ConfirmDiscard">ODRZUCIĆ AKTYWNOŚĆ?</string>
+    <string id="ConfirmDiscard1">ODRZUCIĆ</string>
+    <string id="ConfirmDiscard2">AKTYWNOŚĆ?</string>
     <string id="ConfirmIrreversible">Tego nie da się cofnąć</string>
-    <string id="HintConfirm">START - odrzuć</string>
-    <string id="HintCancelDown">DOWN - wróć</string>
     <string id="AutosaveLabel">AUTOZAPIS ZA</string>
     <string id="LblTotalTime">CZAS CAŁKOWITY</string>
 </strings>

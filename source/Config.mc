@@ -185,19 +185,23 @@ module Config {
     const GPS_BAR_COUNT = 4;
     const GPS_STATUS_Y = 138;
 
-    //! Ikony przy krawędzi wskazujące, co robi który fizyczny przycisk.
-    //! Środki leżą na okręgu o promieniu ~108 px, pod kątami odpowiadającymi
-    //! rozmieszczeniu klawiszy na obudowie: START na 1:30, BACK na 4:30,
-    //! DOWN na 7:30. Wcześniejsze pozycje przy samej krawędzi rozjeżdżały się
-    //! względem przycisków.
-    const KEYHINT_START_X = 212;
-    const KEYHINT_START_Y = 60;
-    const KEYHINT_BACK_X = 212;
-    const KEYHINT_BACK_Y = 200;
-    const KEYHINT_DOWN_X = 48;
-    const KEYHINT_DOWN_Y = 200;
+    //! Kotwice ikon podpowiadających, co robi który fizyczny przycisk.
+    //! Środek ikony leży na prostej łączącej klawisz ze środkiem tarczy,
+    //! na promieniu 108 px. Kąty NIE są „mniej więcej 1:30 i 4:30” — wynikają
+    //! z geometrii obudowy w Devices/fr255/simulator.json: ekran 260 x 260
+    //! stoi w punkcie (79, 158), środki klawiszy to enter (371, 198),
+    //! esc (366, 379), down (51, 378), up (27, 287). Daje to +29 stopni dla
+    //! START, -30 dla BACK i -150 dla DOWN, a nie +-45, jak zakładał
+    //! poprzedni układ — ikony wyraźnie mijały się z przyciskami.
+    const KEYHINT_START_X = 224;
+    const KEYHINT_START_Y = 77;
+    const KEYHINT_BACK_X = 224;
+    const KEYHINT_BACK_Y = 184;
+    const KEYHINT_DOWN_X = 36;
+    const KEYHINT_DOWN_Y = 183;
+    const KEYHINT_UP_X = 22;
+    const KEYHINT_UP_Y = 129;
     const KEYHINT_SIZE = 18;
-
 
 
     // --- ekran FINISHED ---
@@ -221,6 +225,10 @@ module Config {
     const MENU_ICON_SIZE = 18;
     const MENU_ICON_GAP = 12;
 
+    //! Ikona spoza menu, rysowana tym samym kodem co pozycje menu — stąd
+    //! numer w tej samej serii, poza zakresem MENU_ITEM_COUNT.
+    const ICON_RETURN = 3;
+
     // --- autozapis po długiej pauzie, jak w natywnych aktywnościach ---
     const AUTOSAVE_AFTER_SEC = 1800;      // 30 minut w pauzie
     const AUTOSAVE_COUNTDOWN_SEC = 30;    // tyle na anulowanie
@@ -236,10 +244,15 @@ module Config {
     const AUTOSAVE_RING_START_DEG = 90;
 
     // --- potwierdzenie odrzucenia ---
-    const CONFIRM_TITLE_Y = 74;
-    const CONFIRM_DETAIL_Y = 108;
-    const CONFIRM_HINT1_Y = 176;
-    const CONFIRM_HINT2_Y = 206;
+    //! Tytul idzie w dwóch wierszach: „ODRZUCIĆ AKTYWNOŚĆ?” w jednym nie
+    //! mieści się na tarczy nawet w FONT_SMALL i wychodziło poza ekran.
+    //! Nota kończy się na y=168, strzałki przy BACK i DOWN zaczynają się na
+    //! y=176 — bez tego prześwitu czytały się jak ozdobniki przy zdaniu,
+    //! a nie jak podpowiedzi klawiszy.
+    const CONFIRM_TITLE1_Y = 76;
+    const CONFIRM_TITLE2_Y = 104;
+    const CONFIRM_DETAIL_Y = 140;
+    const CONFIRM_NOTE_Y = 164;
 
     // --- ekran podsumowania po zapisie ---
     const SUMMARY_PAGE_COUNT = 4;

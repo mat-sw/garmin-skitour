@@ -59,10 +59,9 @@ class SkiTourView extends WatchUi.View {
     private var _titleSaved as String = "";
     private var _lblTotalTime as String = "";
     private var _lblTimeShort as String = "";
-    private var _confirmDiscard as String = "";
+    private var _confirmDiscard1 as String = "";
+    private var _confirmDiscard2 as String = "";
     private var _confirmIrreversible as String = "";
-    private var _hintConfirm as String = "";
-    private var _hintCancelDown as String = "";
     private var _autosaveLabel as String = "";
     private var _ascentOne as String = "";
     private var _ascentFew as String = "";
@@ -651,20 +650,32 @@ class SkiTourView extends WatchUi.View {
         drawKeyHints(dc);
     }
 
-    //! Ikony przy prawej krawędzi, na wysokości fizycznych przycisków:
-    //! play przy START, strzałka wstecz przy BACK.
+    //! Ikony przy krawędzi, na wysokości fizycznych przycisków: play przy
+    //! START, strzałka zawracająca przy BACK.
     private function drawKeyHints(dc as Dc) as Void {
-        var half = Config.KEYHINT_SIZE / 2;
-
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon([
-            [Config.KEYHINT_START_X - half, Config.KEYHINT_START_Y - half],
-            [Config.KEYHINT_START_X + half, Config.KEYHINT_START_Y],
-            [Config.KEYHINT_START_X - half, Config.KEYHINT_START_Y + half]
-        ] as Array<Point2D>);
+        drawStartHint(dc, Config.MENU_RESUME);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawReturnIcon(dc, Config.KEYHINT_BACK_X, Config.KEYHINT_BACK_Y);
+        drawBackHint(dc, Config.ICON_RETURN);
+    }
+
+    // Trzy kotwice podpowiedzi. Każdy ekran korzysta z tych samych, więc ikona
+    // zawsze wypada na prostej biegnącej od klawisza do środka tarczy.
+
+    private function drawStartHint(dc as Dc, kind as Number) as Void {
+        drawIcon(dc, kind, Config.KEYHINT_START_X, Config.KEYHINT_START_Y,
+            Config.KEYHINT_SIZE);
+    }
+
+    private function drawBackHint(dc as Dc, kind as Number) as Void {
+        drawIcon(dc, kind, Config.KEYHINT_BACK_X, Config.KEYHINT_BACK_Y,
+            Config.KEYHINT_SIZE);
+    }
+
+    private function drawDownHint(dc as Dc, kind as Number) as Void {
+        drawIcon(dc, kind, Config.KEYHINT_DOWN_X, Config.KEYHINT_DOWN_Y,
+            Config.KEYHINT_SIZE);
     }
 
     //! Menu zakończenia: Wznów / Zapisz / Odrzuć — i nic więcej. „Okrążenie” celowo
@@ -700,8 +711,10 @@ class SkiTourView extends WatchUi.View {
         var stats = _manager.getStats();
 
         dc.setColor(Config.COLOR_DANGER, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.CONFIRM_TITLE_Y, Graphics.FONT_SMALL,
-            _confirmDiscard, Graphics.TEXT_JUSTIFY_CENTER);
+        drawAt(dc, Config.CENTER_X, Config.CONFIRM_TITLE1_Y, Graphics.FONT_SMALL,
+            _confirmDiscard1, Graphics.TEXT_JUSTIFY_CENTER);
+        drawAt(dc, Config.CENTER_X, Config.CONFIRM_TITLE2_Y, Graphics.FONT_SMALL,
+            _confirmDiscard2, Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.CONFIRM_DETAIL_Y, Graphics.FONT_XTINY,
@@ -710,15 +723,15 @@ class SkiTourView extends WatchUi.View {
             Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.CONFIRM_DETAIL_Y + 26, Graphics.FONT_XTINY,
+        drawAt(dc, Config.CENTER_X, Config.CONFIRM_NOTE_Y, Graphics.FONT_XTINY,
             _confirmIrreversible, Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Config.COLOR_DANGER, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.CONFIRM_HINT1_Y, Graphics.FONT_SMALL,
-            _hintConfirm, Graphics.TEXT_JUSTIFY_CENTER);
-        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.CONFIRM_HINT2_Y, Graphics.FONT_SMALL,
-            _hintCancelDown, Graphics.TEXT_JUSTIFY_CENTER);
+        drawStartHint(dc, Config.MENU_DISCARD);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawBackHint(dc, Config.ICON_RETURN);
+        drawDownHint(dc, Config.ICON_RETURN);
     }
 
     //! Odliczanie do autozapisu. Pierścień na obwodzie tarczy kurczy się
@@ -745,34 +758,39 @@ class SkiTourView extends WatchUi.View {
     //! cofnięcie pod BACK i pod DOWN. Sam kształt mówi, co się stanie — szybciej
     //! niż zdanie, którego i tak nikt nie przeczyta w trzydzieści sekund.
     private function drawAutosaveHints(dc as Dc) as Void {
-        var size = Config.KEYHINT_SIZE;
-
         dc.setColor(Config.COLOR_OK, Graphics.COLOR_TRANSPARENT);
-        drawMenuIcon(dc, Config.MENU_SAVE, Config.KEYHINT_START_X - size / 2,
-            Config.KEYHINT_START_Y, size);
+        drawStartHint(dc, Config.MENU_SAVE);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawReturnIcon(dc, Config.KEYHINT_BACK_X, Config.KEYHINT_BACK_Y);
-        drawReturnIcon(dc, Config.KEYHINT_DOWN_X, Config.KEYHINT_DOWN_Y);
+        drawBackHint(dc, Config.ICON_RETURN);
+        drawDownHint(dc, Config.ICON_RETURN);
     }
 
     //! Strzałka zawracająca: dolna kreska, półokrąg po prawej, górna kreska
     //! zakończona grotem w lewo. Sam trójkąt czytał się jak „poprzedni”,
     //! a chodzi o „wróć”.
+    //!
+    //! Grot wystaje ponad górną kreskę, więc oś zawijasa leży 2 px poniżej
+    //! kotwicy — bez tego przesunięcia cała ikona wisiałaby nad punktem,
+    //! na którym ma być wyśrodkowana.
     private function drawReturnIcon(dc as Dc, cx as Number, cy as Number) as Void {
         var r = 5;
-        var arcX = cx + 4;
+        var y = cy + 1;
+        var arcX = cx + 3;
 
         dc.setPenWidth(3);
-        dc.drawArc(arcX, cy, r, Graphics.ARC_CLOCKWISE, 90, 270);
-        dc.drawLine(cx - 2, cy - r, arcX, cy - r);
-        dc.drawLine(cx - 8, cy + r, arcX, cy + r);
+        dc.drawArc(arcX, y, r, Graphics.ARC_CLOCKWISE, 90, 270);
+        dc.drawLine(cx - 3, y - r, arcX, y - r);
+        dc.drawLine(cx - 7, y + r, arcX, y + r);
         dc.setPenWidth(1);
 
+        // Grot 6 x 8, nie 7 x 10. Większy zasłaniał całą górną kreskę i z „U”
+        // zostawał sam trójkąt z haczykiem — dokładnie ten kształt, który już
+        // raz odrzuciliśmy, bo czyta się jak „poprzedni”.
         dc.fillPolygon([
-            [cx - 9, cy - r],
-            [cx - 2, cy - r - 5],
-            [cx - 2, cy - r + 5]
+            [cx - 8, y - r],
+            [cx - 2, y - r - 4],
+            [cx - 2, y - r + 4]
         ] as Array<Point2D>);
     }
 
@@ -860,42 +878,52 @@ class SkiTourView extends WatchUi.View {
         var groupW = Config.MENU_ICON_SIZE + Config.MENU_ICON_GAP + textW;
         var iconLeft = x + (w - groupW) / 2;
         var centerY = top + h / 2;
-        drawMenuIcon(dc, kind, iconLeft, centerY, Config.MENU_ICON_SIZE);
+        drawIcon(dc, kind, iconLeft + Config.MENU_ICON_SIZE / 2, centerY,
+            Config.MENU_ICON_SIZE);
         dc.drawText(iconLeft + Config.MENU_ICON_SIZE + Config.MENU_ICON_GAP + textW / 2,
             centerY, Graphics.FONT_SMALL, label,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    private function drawMenuIcon(dc as Dc, kind as Number, left as Number,
-                                  centerY as Number, size as Number) as Void {
+    //! Wszystkie ikony rysują się wokół zadanego środka. Dzięki temu ten sam
+    //! kod obsługuje ikonę w przycisku menu i podpowiedź przy fizycznym
+    //! klawiszu, a kotwica znaczy zawsze to samo: środek glifu.
+    private function drawIcon(dc as Dc, kind as Number, cx as Number, cy as Number,
+                              size as Number) as Void {
+        if (kind == Config.ICON_RETURN) {
+            drawReturnIcon(dc, cx, cy);
+            return;
+        }
+        // Każdy glif mieści się w kwadracie size x size o środku (cx, cy).
         var half = size / 2;
+        var left = cx - half;
         if (kind == Config.MENU_RESUME) {
             dc.fillPolygon([
-                [left, centerY - half],
-                [left + size, centerY],
-                [left, centerY + half]
+                [left, cy - half],
+                [left + size, cy],
+                [left, cy + half]
             ] as Array<Point2D>);
             return;
         }
         if (kind == Config.MENU_SAVE) {
             // Strzałka w dół nad podstawką — uniwersalny „zapisz”.
-            dc.fillRectangle(left + half - 2, centerY - half, 4, half);
+            dc.fillRectangle(left + half - 2, cy - half, 4, half);
             dc.fillPolygon([
-                [left + half - 6, centerY - 1],
-                [left + half + 6, centerY - 1],
-                [left + half, centerY + half - 4]
+                [left + half - 6, cy - 1],
+                [left + half + 6, cy - 1],
+                [left + half, cy + half - 4]
             ] as Array<Point2D>);
-            dc.fillRectangle(left, centerY + half - 2, size, 3);
+            dc.fillRectangle(left, cy + half - 3, size, 3);
             return;
         }
         // Kosz: uchwyt, pokrywa, zwężający się korpus.
-        dc.fillRectangle(left + size / 3, centerY - half - 2, size / 3, 2);
-        dc.fillRectangle(left, centerY - half + 1, size, 3);
+        dc.fillRectangle(left + size / 3, cy - half, size / 3, 2);
+        dc.fillRectangle(left, cy - half + 3, size, 3);
         dc.fillPolygon([
-            [left + 2, centerY - half + 5],
-            [left + size - 2, centerY - half + 5],
-            [left + size - 4, centerY + half],
-            [left + 4, centerY + half]
+            [left + 2, cy - half + 7],
+            [left + size - 2, cy - half + 7],
+            [left + size - 4, cy + half],
+            [left + 4, cy + half]
         ] as Array<Point2D>);
     }
 
@@ -1188,11 +1216,10 @@ class SkiTourView extends WatchUi.View {
         _titleSaved = WatchUi.loadResource(Rez.Strings.TitleSaved) as String;
         _lblTotalTime = WatchUi.loadResource(Rez.Strings.LblTotalTime) as String;
         _lblTimeShort = WatchUi.loadResource(Rez.Strings.LblTimeShort) as String;
-        _confirmDiscard = WatchUi.loadResource(Rez.Strings.ConfirmDiscard) as String;
+        _confirmDiscard1 = WatchUi.loadResource(Rez.Strings.ConfirmDiscard1) as String;
+        _confirmDiscard2 = WatchUi.loadResource(Rez.Strings.ConfirmDiscard2) as String;
         _confirmIrreversible =
             WatchUi.loadResource(Rez.Strings.ConfirmIrreversible) as String;
-        _hintConfirm = WatchUi.loadResource(Rez.Strings.HintConfirm) as String;
-        _hintCancelDown = WatchUi.loadResource(Rez.Strings.HintCancelDown) as String;
         _autosaveLabel = WatchUi.loadResource(Rez.Strings.AutosaveLabel) as String;
         _ascentOne = WatchUi.loadResource(Rez.Strings.AscentOne) as String;
         _ascentFew = WatchUi.loadResource(Rez.Strings.AscentFew) as String;
