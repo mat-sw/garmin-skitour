@@ -381,7 +381,9 @@ Aktywność zapisujemy jako `SPORT_CROSS_COUNTRY_SKIING` + `SUB_SPORT_BACKCOUNTR
 
 Agent, który natrafi na jedną z nich, **pyta**, nie decyduje sam.
 
-1. **Ekran utraty fixa GPS** — poza specyfikacją, ale realny na wielogodzinnej trasie.
+1. ~~**Ekran utraty fixa GPS**~~ — zrobione. Pasek godziny zamienia się
+   w pomarańczowe ostrzeżenie `BRAK SYGNAŁU GPS` przy jakości poniżej
+   `QUALITY_POOR` w trakcie nagrywania (`docs/EKRANY.md`).
 2. **Prezentacja `SUB_SPORT_BACKCOUNTRY` w Garmin Connect** — do sprawdzenia na pierwszym
    realnym zapisie FIT, nie da się rozstrzygnąć w symulatorze.
 3. **Czy `Session.addLap()` działa na zatrzymanej sesji** — zmiana trybu w stanie
