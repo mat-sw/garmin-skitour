@@ -139,8 +139,10 @@ Ekran 4 — tętno:
 Nieaktywne strefy są **przygaszone** — na MIP to nie przezroczystość, tylko
 najbliższy ciemniejszy odcień z 64-kolorowej palety: `0x555555`, `0x0055AA`,
 `0x005500`, `0xAA5500`, `0x550000`. W pełnym kolorze aktywna strefa ginęła wśród
-pozostałych mimo większej wysokości. Bez tętna albo przy tętnie poniżej dolnej
-granicy strefy 1 przygaszone są wszystkie.
+pozostałych mimo większej wysokości. Tętno poniżej dolnej granicy strefy 1
+(`zones[0]` z `getHeartRateZones`) liczy się jako strefa 1, jak w natywnych
+aktywnościach — inaczej w spoczynku nie świeciłoby nic. Przygaszone są wszystkie
+tylko wtedy, gdy nie ma tętna albo profilu stref.
 
 Cały blok stoi **32 px wyżej**, niż stał pierwotnie. To jedyny ekran bez wiersza
 etykiety, który na standardowej siatce wypełnia pas `y=84` — bez niego pod tytułem

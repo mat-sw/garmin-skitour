@@ -347,19 +347,24 @@ class SkiTourView extends WatchUi.View {
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    //! Indeks strefy 0-4 dla danego tętna albo HR_ZONE_NONE.
+    //! Indeks strefy 0-4 dla danego tętna albo HR_ZONE_NONE, gdy nie ma tętna
+    //! lub profilu.
+    //!
+    //! zones[0] to minimum strefy 1, zones[i] dla i = 1..4 to maksimum strefy i.
+    //! Tętno poniżej minimum strefy 1 (np. 90 przy granicy ~95) też jest strefą 1,
+    //! jak w natywnych aktywnościach — inaczej w spoczynku nie świeci nic.
     private function zoneFor(heartRate as Number?) as Number {
         var zones = _hrZones;
         if (heartRate == null || zones == null
                 || zones.size() < Config.HR_BOUNDARY_COUNT) {
             return Config.HR_ZONE_NONE;
         }
-        for (var i = Config.HR_ZONE_COUNT; i > 0; i--) {
-            if (heartRate >= (zones[i - 1] as Number)) {
-                return i - 1;
+        for (var i = Config.HR_ZONE_COUNT - 1; i > 0; i--) {
+            if (heartRate >= (zones[i] as Number)) {
+                return i;
             }
         }
-        return Config.HR_ZONE_NONE;
+        return 0;
     }
 
     //! Ekran wspólny dla obu trybów.
