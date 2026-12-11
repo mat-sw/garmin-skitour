@@ -1,176 +1,176 @@
-# Testy i pomiary
+# Tests and measurements
 
-Dokument fazy 10 (`AGENTS.md` §12). Wypełniany w miarę wykonywania scenariuszy —
-**pusty wynik znaczy „nie sprawdzono”, nie „działa”.**
+Phase 10 document (`AGENTS.md` §12). Filled in as the scenarios are carried out —
+**an empty result means "not checked", not "works".**
 
 ---
 
-## 1. Co zmierzono automatycznie
+## 1. What was measured automatically
 
-Wyniki `monkeyc --build-stats 0` dla `fr255`, SDK 9.2.0:
+Results of `monkeyc --build-stats 0` for `fr255`, SDK 9.2.0:
 
-| Metryka | Debug | Release | Limit fr255 |
+| Metric | Debug | Release | fr255 limit |
 |---|---|---|---|
-| Data (foreground) | 4 587 B | 4 587 B | — |
-| Code (foreground) | 17 171 B | 16 997 B | — |
-| Extended code | 0 B (0 stron) | 0 B | — |
-| Rozmiar `.prg` | 147 676 B | 29 100 B | — |
-| **Suma code + data** | **21 758 B** | **21 584 B** | **524 288 B** |
+| Data (foreground) | 4,587 B | 4,587 B | — |
+| Code (foreground) | 17,171 B | 16,997 B | — |
+| Extended code | 0 B (0 pages) | 0 B | — |
+| `.prg` size | 147,676 B | 29,100 B | — |
+| **Total code + data** | **21,758 B** | **21,584 B** | **524,288 B** |
 
-Zajęte **4,1 %** limitu pamięci Device App. Margines: **95,9 %**.
+**4.1 %** of the Device App memory limit is used. Margin: **95.9 %**.
 
-Kryterium z opisu #10 („margines ≥ 20 %”) jest spełnione z ogromnym zapasem.
-Różnica między `.prg` debug a release to wyłącznie informacje debugowania — nie
-zajmują pamięci na urządzeniu.
+The criterion from issue #10 ("margin ≥ 20 %") is met with a huge reserve.
+The difference between the debug and release `.prg` is debug information only — it
+does not take up memory on the device.
 
-> Uwaga: `--build-stats` mierzy **statyczne** zajęcie kodu i danych. Nie obejmuje
-> sterty rosnącej w trakcie działania. Szczytowe zużycie trzeba odczytać
-> z profilera pamięci symulatora — patrz sekcja 4.
+> Note: `--build-stats` measures the **static** footprint of code and data. It does not
+> include the heap, which grows while the app runs. Peak usage has to be read from the
+> simulator's memory profiler — see section 4.
 
-## 2. Audyt częstotliwości odświeżania
+## 2. Refresh-rate audit
 
-| Reguła (`AGENTS.md` §9) | Stan |
+| Rule (`AGENTS.md` §9) | Status |
 |---|---|
-| `Activity.getActivityInfo()` raz na cykl | ✅ jedyne wywołanie: `StatsManager.update()` |
-| `requestUpdate()` nie częściej niż 1 Hz w tle | ✅ jedno wywołanie w `ActivityManager.onTick()` |
-| `requestUpdate()` poza timerem | ✅ tylko w reakcji na przycisk i na zdarzenie pozycji |
-| Brak alokacji dających się wyciągnąć z `onUpdate()` | ✅ patrz niżej |
+| `Activity.getActivityInfo()` once per cycle | ✅ the only call: `StatsManager.update()` |
+| `requestUpdate()` no more often than 1 Hz in the background | ✅ one call in `ActivityManager.onTick()` |
+| `requestUpdate()` outside the timer | ✅ only in response to a button press and a position event |
+| No allocations that could be pulled out of `onUpdate()` | ✅ see below |
 
-Wyciągnięte do `initialize()`: kolory i nazwy stref tętna, `Timer` komunikatów,
-wszystkie zasoby tekstowe oraz trzy teksty składane wyłącznie ze stałych
+Pulled out into `initialize()`: heart-rate zone colors and names, the message `Timer`,
+all text resources, and three strings composed solely of constants
 (`_pauseReason`, `_resumeCondition`, `_segmentWord`).
 
-Pozostałe składanie stringów w `onUpdate()` dotyczy **wartości zmiennych**
-(`Fmt.duration`, `Fmt.km`) i jest nieuniknione — formatowanie liczby zawsze
-alokuje. Reguła „zero alokacji” z §9 dotyczy tego, co da się wyciągnąć.
+The remaining string building in `onUpdate()` involves **variable values**
+(`Fmt.duration`, `Fmt.km`) and is unavoidable — formatting a number always
+allocates. The "zero allocations" rule from §9 applies to whatever can be pulled out.
 
-## 3. Scenariusze testowe
+## 3. Test scenarios
 
-Wykonać w symulatorze `fr255`. Kolumna „Wynik” zostaje pusta do czasu wykonania.
+Run in the `fr255` simulator. The "Result" column stays empty until the scenario is carried out.
 
-| # | Scenariusz | Oczekiwane | Wynik |
+| # | Scenario | Expected | Result |
 |---|---|---|---|
-| 1 | Aktywność 4 h, 8 zmian trybu | brak crashu, czas i dystans ciągłe, 9 okrążeń w FIT | |
-| 2 | Start bez fixa GPS, `START MIMO TO` | aplikacja startuje, dane pojawiają się po fixie | |
-| 3 | Utrata fixa w trakcie | brak crashu, pola `--`, nagrywanie trwa | |
-| 4 | Oscylacja 3,4–3,6 km/h przez 5 min w DESCENT | stan nie migocze | |
-| 5 | `Odrzuć` po 2 h nagrywania | brak pliku FIT, powrót do `IDLE` | |
-| 6 | Zmiana trybu w stanie `PAUSED` | wznowienie nagrywania (niezmiennik 9) | |
-| 7 | Wszystkie 4 ekrany w obu trybach | żaden tekst nie ucięty przez okrąg | |
-| 8 | Tętno niedostępne (brak paska) | ekran tętna bez podświetlonej strefy, wartości `--` | |
-| 9 | Zapis i przejście przez 4 strony podsumowania | wartości **zostają**, nie gasną po sekundzie | |
+| 1 | 4 h activity, 8 mode changes | no crash, time and distance continuous, 9 laps in the FIT file | |
+| 2 | Start without a GPS fix, `START` pressed despite `GPS UNAVAILABLE` | the app starts, data appears after the fix | |
+| 3 | Fix lost mid-activity | no crash, fields show `--`, recording continues | |
+| 4 | Oscillation 3.4–3.6 km/h for 5 min in DESCENT | state does not flicker | |
+| 5 | `DISCARD` after 2 h of recording | no FIT file, back to `IDLE` | |
+| 6 | Mode change in the `PAUSED` state | recording resumes (invariant 9) | |
+| 7 | All 4 screens in both modes | no text clipped by the circle | |
+| 8 | Heart rate unavailable (no strap) | heart-rate screen with no highlighted zone, values `--` | |
+| 9 | Save and page through the 4 summary pages | values **stay**, do not disappear after a second | |
 
-Scenariusze 4 i 6 wymagają buildu z włączoną auto-pauzą:
+Scenarios 4 and 6 require a build with auto-pause enabled:
 
 ```bash
 CIQ_AUTOPAUSE=on ./tools/build.sh && ./tools/sim.sh
 ```
 
-### Jak sterować prędkością i wysokością w symulatorze
+### How to control speed and altitude in the simulator
 
-W trybie **Data Simulation** symulator generuje własny strumień danych i **nie da się
-wpisać konkretnej prędkości** — panel „Activity Data” ma tylko sterowanie timerem
-i suwak przewijania. Żeby przetestować progi auto-pauzy, trzeba podać plik:
+In **Data Simulation** mode the simulator generates its own data stream and **you cannot
+enter a specific speed** — the "Activity Data" panel only has timer controls
+and a scrubbing slider. To test the auto-pause thresholds, you have to supply a file:
 
-1. `python3 tools/make-test-track.py` — generuje `bin/test-track.gpx`
-   i wypisuje harmonogram scenariusza.
-2. W symulatorze: okno **Activity Data** → `Data Source` przełącz z `Data Simulation`
-   na **`Data Playback`**.
-3. **`Load File`** → wskaż `bin/test-track.gpx`.
-4. Odtwarzaj i wykonuj akcje z harmonogramu.
+1. `python3 tools/make-test-track.py` — generates `bin/test-track.gpx`
+   and prints the scenario schedule.
+2. In the simulator: the **Activity Data** window → switch `Data Source` from
+   `Data Simulation` to **`Data Playback`**.
+3. **`Load File`** → point to `bin/test-track.gpx`.
+4. Play it back and perform the actions from the schedule.
 
-Trasa ma 30 minut i przechodzi przez wszystkie progi:
+The track is 30 minutes long and goes through all the thresholds:
 
-| Czas | Prędkość | Co sprawdza |
+| Time | Speed | What it checks |
 |---|---|---|
-| 00:00 | 3,0 km/h | podejście, tempo marszowe |
-| 05:00 | 0 km/h | **auto-pauza nie może zadziałać na podejściu** |
-| 12:00 | 30 km/h | zjazd |
-| 17:00 | 3,5 km/h | **histereza — stan nie może migotać** |
-| 20:00 | 1,0 km/h | auto-pauza po 3 s |
-| 22:00 | 25 km/h | natychmiastowe wznowienie |
-| 25:00 | 3,0 km/h | drugie podejście |
+| 00:00 | 3.0 km/h | ascent, walking pace |
+| 05:00 | 0 km/h | **auto-pause must not trigger on an ascent** |
+| 12:00 | 30 km/h | descent |
+| 17:00 | 3.5 km/h | **hysteresis — state must not flicker** |
+| 20:00 | 1.0 km/h | auto-pause after 3 s |
+| 22:00 | 25 km/h | immediate resume |
+| 25:00 | 3.0 km/h | second ascent |
 
-Zmiany trybu (BACK) wykonuje człowiek — plik podaje tylko prędkość i wysokość.
+Mode changes (BACK) are done by a human — the file supplies only speed and altitude.
 
-> Format pliku wywnioskowany z filtra okna dialogowego symulatora
-> (`FIT and GPX files (*.fit;*.gpx)`). Jeśli `Data Playback` nie zasili
-> `Activity.Info.currentSpeed`, alternatywą jest nagranie własnej aktywności
-> na zegarku i odtworzenie jej pliku FIT.
+> The file format was inferred from the simulator's dialog filter
+> (`FIT and GPX files (*.fit;*.gpx)`). If `Data Playback` does not feed
+> `Activity.Info.currentSpeed`, the alternative is to record your own activity
+> on the watch and play back its FIT file.
 
-### Scenariusz 6 — rozstrzygnięcie
+### Scenario 6 — resolution
 
-Zachowanie **zostało zdefiniowane** przy implementacji #7, bo brak definicji dawał
-pułapkę: użytkownik w auto-pauzie na zjeździe, który przełączy się na ASCENT,
-zostawał w pauzie, z której nic by go nie wyciągnęło — auto-pauza na podejściu
-nie obowiązuje, więc nie miała już czego wznowić.
+The behavior **was defined** while implementing #7, because leaving it undefined was
+a trap: a user in auto-pause on a descent who switched to ASCENT
+stayed in a pause that nothing would get them out of — auto-pause does not apply
+on an ascent, so it had nothing left to resume.
 
-Reguła: **przejście na tryb bez auto-pauzy wznawia nagrywanie.**
-Zapisana jako niezmiennik 9 w `AGENTS.md` §7. Do potwierdzenia w tym scenariuszu.
+The rule: **switching to a mode without auto-pause resumes recording.**
+Recorded as invariant 9 in `AGENTS.md` §7. To be confirmed in this scenario.
 
-## 4. Pomiar pamięci w symulatorze
+## 4. Memory measurement in the simulator
 
-Do wykonania ręcznie: profiler pamięci symulatora w trakcie długiej aktywności.
+To be done manually: the simulator's memory profiler during a long activity.
 
-| Pomiar | Wynik |
+| Measurement | Result |
 |---|---|
-| Szczytowe zużycie pamięci | |
-| Margines do 524 288 B | |
-| Czy rośnie w czasie (wyciek) | |
+| Peak memory usage | |
+| Margin to 524,288 B | |
+| Whether it grows over time (leak) | |
 
-Wzrost zużycia w czasie byłby poważniejszy niż sama wartość szczytowa — oznaczałby
-wyciek, który po kilku godzinach wywróci aplikację w terenie.
+Usage growing over time would be more serious than the peak value itself — it would mean
+a leak that crashes the app in the field after a few hours.
 
-## 4a. Awarie zaobserwowane na fizycznym zegarku
+## 4a. Failures observed on a physical watch
 
-| Data | Objaw | Przyczyna | Naprawione |
+| Date | Symptom | Cause | Fixed |
 |---|---|---|---|
-| 2026-08-29 | „IQ!” z czerwonym wykrzyknikiem przy starcie aplikacji | `Position.enableLocationEvents()` z `:configuration => CONFIGURATION_SAT_IQ` rzucał wyjątek w konstruktorze `ActivityManager` | tak — łańcuch awaryjny w `startPositioning()` |
-| 2026-08-29 | utrata fixa w trakcie nagrywania nie zapalała paska ostrzegawczego | jakość fixa czytana wyłącznie ze zdarzeń `Position`, które po utracie sygnału przestają przychodzić — wartość zamrażała się na ostatnim dobrym odczycie | tak — źródłem jest `Activity.Info.currentLocationAccuracy`, odświeżana przez firmware co cykl |
+| 2026-08-29 | "IQ!" with a red exclamation mark at app start | `Position.enableLocationEvents()` with `:configuration => CONFIGURATION_SAT_IQ` threw an exception in the `ActivityManager` constructor | yes — fallback chain in `startPositioning()` |
+| 2026-08-29 | losing the fix during recording did not light the warning bar | fix quality was read only from `Position` events, which stop arriving once the signal is lost — the value froze at the last good reading | yes — the source is `Activity.Info.currentLocationAccuracy`, refreshed by the firmware every cycle |
 
-Log z zegarka: `GARMIN/APPS/LOGS/CIQ_LOG.YML`. Zawiera surowe adresy, bo build
-`--release` nie ma symboli. Zamiana adresu na linię kodu:
+Log from the watch: `GARMIN/APPS/LOGS/CIQ_LOG.YML`. It contains raw addresses, because
+the `--release` build has no symbols. Converting an address to a line of code:
 
 ```bash
-./tools/build.sh --release          # odtwórz dokładnie ten build
-# potem odszukaj pc w bin/SkiTour.prg.debug.xml
+./tools/build.sh --release          # reproduce exactly this build
+# then look up the pc in bin/SkiTour.prg.debug.xml
 ```
 
-Wpisy w `debug.xml` mają postać `<entry pc="…" filename="…" lineNum="…" symbol="…"/>`;
-szukamy wpisu o największym `pc` **nie większym** niż adres z logu.
+Entries in `debug.xml` have the form `<entry pc="…" filename="…" lineNum="…" symbol="…"/>`;
+look for the entry with the largest `pc` that is **not greater** than the address from the log.
 
-## 5. Weryfikacja pliku FIT
+## 5. FIT file verification
 
-Do wykonania: otworzyć zapisany plik w `fit-graph.jar` z katalogu `bin/` SDK
-albo zaimportować do Garmin Connect.
+To be done: open the saved file in `fit-graph.jar` from the SDK's `bin/` directory
+or import it into Garmin Connect.
 
-| Sprawdzenie | Wynik |
+| Check | Result |
 |---|---|
-| Liczba okrążeń = liczba segmentów | |
-| `segment_type` przeplata się 1, 2, 1, 2 | |
-| Czas sesji nie zawiera czasu auto-pauzy | |
-| Aktywność rozpoznana jako narciarstwo backcountry | |
+| Number of laps = number of segments | |
+| `segment_type` alternates 1, 2, 1, 2 | |
+| Session time does not include auto-pause time | |
+| Activity recognized as backcountry skiing | |
 
-Najważniejsze jest drugie sprawdzenie: kolejność `setData()` względem `addLap()`
-została zaimplementowana wg założenia, którego dokumentacja nie potwierdza (#6).
-Jeśli `segment_type` okaże się przesunięty o jedno okrążenie, poprawka to
-przeniesienie `writeSegmentFields()` przed `closeLap()`.
+The second check is the most important: the order of `setData()` relative to `addLap()`
+was implemented on an assumption that the documentation does not confirm (#6).
+If `segment_type` turns out to be shifted by one lap, the fix is
+to move `writeSegmentFields()` before `closeLap()`.
 
-## 6. Bateria
+## 6. Battery
 
-Symulator nie odda realnego poboru. To, co mierzalne, zostało zmierzone w sekcji 2.
+The simulator cannot reproduce real power draw. What is measurable was measured in section 2.
 
-Realny pomiar wymaga wielogodzinnej aktywności na zegarku i jest osobnym zadaniem:
-**#11 — Pomiar zużycia baterii na fizycznym zegarku**.
+A real measurement requires a multi-hour activity on the watch and is a separate task:
+**#11 — Battery drain measurement on a physical watch**.
 
-| Pomiar | Wynik |
+| Measurement | Result |
 |---|---|
-| Bateria na starcie / na końcu | |
-| Czas trwania | |
-| Zużycie na godzinę | |
-| To samo dla aktywności natywnej | |
-| Temperatura otoczenia | |
+| Battery at start / at end | |
+| Duration | |
+| Drain per hour | |
+| The same for a native activity | |
+| Ambient temperature | |
 
-Największy lewar jest już wybrany: `Position.CONFIGURATION_SAT_IQ` zamiast multibandu
-(#9). Dalsze optymalizacje mają sens dopiero po pomiarze w terenie — bez liczby
-optymalizowałoby się to, co łatwo zauważyć, zamiast tego, co kosztuje.
+The biggest lever has already been chosen: `Position.CONFIGURATION_SAT_IQ` instead of multi-band
+(#9). Further optimizations make sense only after a measurement in the field — without a number,
+you would end up optimizing what is easy to notice instead of what costs the most.

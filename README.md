@@ -77,8 +77,8 @@ come from the SDK):
 | Forerunner 955 / Solar | `fr955` | 260 × 260, MIP | 5.2 |
 | fēnix 7 / quatix 7 | `fenix7` | 260 × 260, MIP | 5.2 |
 
-The screen layout is computed for a 260 × 260 grid ([`docs/EKRANY.md`](docs/EKRANY.md),
-in Polish). Only the FR255 has been verified on a physical watch. The FR955 and fēnix 7
+The screen layout is computed for a 260 × 260 grid ([`docs/EKRANY.md`](docs/EKRANY.md)).
+Only the FR255 has been verified on a physical watch. The FR955 and fēnix 7
 were checked in the simulator only (all screens in both modes, manual pause, save and
 summary): the layout is identical to the FR255. The touchscreen of the fēnix 7 is ignored
 and was not exercised.
@@ -135,7 +135,6 @@ sizes additionally require scaling the layout.
 Contributing guide: [`CONTRIBUTING.md`](CONTRIBUTING.md). Conventions and the working
 contract (also for AI agents): [`AGENTS.md`](AGENTS.md). Screen layout:
 [`docs/EKRANY.md`](docs/EKRANY.md). Test scenarios: [`docs/TESTY.md`](docs/TESTY.md).
-The two documents in `docs/` are currently written in Polish.
 
 ### Requirements
 
