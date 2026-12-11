@@ -159,6 +159,9 @@ module Config {
     const TOAST_PAUSE = 2;
     const TOAST_RESUME = 3;
 
+    //! Pierścień ręcznej pauzy na obręczy (menu schowane BACK-iem).
+    const STOPPED_RING_W = 6;
+
     // --- ekran pauzy ---
     const PAUSE_HINT_LABEL_Y = 216;
     const PAUSE_HINT_VALUE_Y = 240;

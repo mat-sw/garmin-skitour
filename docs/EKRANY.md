@@ -25,6 +25,12 @@ odseparowane od pozostałych, bo kliknięcie go przez pomyłkę w rękawicy kasu
 przy zmianie trybu przyciskiem BACK. Dwa sposoby wywołania tego samego zdarzenia tylko
 myliłyby użytkownika. Z tego samego powodu **pauza ręczna nie tworzy lapu**.
 
+BACK w menu **chowa menu, pauza trwa**: wracają zwykłe ekrany danych, UP/DOWN przełącza
+między nimi, a obręcz obiega **czerwony pierścień** (`COLOR_DANGER`, grubość
+`STOPPED_RING_W = 6`). START na tych ekranach wznawia, BACK zmienia tryb (i wznawia).
+Kolejne START/STOP pokazuje menu od nowa. Pierścień jest tylko w pauzie ręcznej —
+auto-pauza ma własny ekran `PAUSED`, więc obie pauzy nie wyglądają tak samo.
+
 Każda zmiana trybu potwierdzana **wibracją** (`Attention.vibrate`).
 
 ---
@@ -380,6 +386,7 @@ Kolor pierścienia to zieleń aplikacji, ta sama co przycisk `ZAPISZ`. Connect I
 | `IDLE` | łuk GPS na obręczy, ikona aktywności, `SKI TOUR`, godzina i bateria, przycisk `▶ START`, `BACK - wyjście` |
 | `PAUSED` | nagłówek jak na ekranach trybu: `y=22` biała ikona pauzy (dwie belki 4 × 12 na szerokości 10) + `PAUZA` (`FONT_XTINY`), `y=51` godzina i bateria (`FONT_TINY`, biały); pole główne = czas segmentu, para = `DYSTANS` i `PRĘDKOŚĆ`, wszystko **przygaszone**; zamiast pary drobnej `WZNOWIENIE PRZY` (`y=216`, szary) i `> 4.0 km/h` (`y=240`, biały) |
 | `FINISHED` | rotujące podsumowanie u góry, poniżej lista `WZNÓW`, `ZAPISZ`, `ODRZUĆ`; znacznik, ikona, tekst |
+| `FINISHED`, menu schowane BACK | zwykłe ekrany danych + czerwony pierścień na obręczy (`r = 130 − 3`, grubość 6) |
 | Podsumowanie | `ZAPISANO`, czas całkowity, `↑ n podejść / +X m`, `↓ n zjazdów / -Y m`, dystans i V-MAX, liczba okrążeń w FIT |
 
 **Ekranu oczekiwania na fix nie ma.** START uruchamia nagrywanie od razu: jakość
@@ -507,6 +514,7 @@ IDLE ──START──► STARTING ──fix──► RECORDING_ASCENT ◄──
                                                           (powrót do DESCENT)
 
 dowolny stan RECORDING/PAUSED ──START/STOP──► menu ──► FINISHED ──► zapis FIT
+                                               menu ──BACK──► ekrany danych + czerwony pierścień (pauza trwa) ──START──► RECORDING
 ```
 
 Auto-pauza jest **jedynym** przejściem, którego nie wywołuje człowiek, i działa

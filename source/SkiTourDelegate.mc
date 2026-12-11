@@ -47,6 +47,12 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
                 _manager.requestFinish();
                 break;
             case STATE_FINISHED:
+                // Na ekranach danych w pauzie START wznawia, jak timer w natywnej
+                // aktywności. W menu zatwierdza wybraną pozycję.
+                if (_view.isMenuHidden()) {
+                    _manager.resumeRecording();
+                    break;
+                }
                 _view.resetSummary();
                 confirmMenu();
                 break;
@@ -71,6 +77,8 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
                 // DOWN cofa z potwierdzenia, jak w natywnych aktywnościach.
                 if (_view.isConfirmingDiscard()) {
                     _view.cancelConfirmDiscard();
+                } else if (_view.isMenuHidden()) {
+                    _view.nextPage();
                 } else {
                     _view.nextMenuItem();
                 }
@@ -90,6 +98,8 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
             case STATE_FINISHED:
                 if (_view.isConfirmingDiscard()) {
                     _view.cancelConfirmDiscard();
+                } else if (_view.isMenuHidden()) {
+                    _view.previousPage();
                 } else {
                     _view.previousMenuItem();
                 }
@@ -115,8 +125,16 @@ class SkiTourDelegate extends WatchUi.BehaviorDelegate {
             case STATE_FINISHED:
                 if (_view.isConfirmingDiscard()) {
                     _view.cancelConfirmDiscard();
-                } else {
+                } else if (_view.isMenuHidden()) {
+                    // Zmiana trybu zawsze wznawia (AGENTS.md §7, niezmiennik 9).
+                    // Wznowienie PRZED changeMode(): lap na zatrzymanej sesji
+                    // nie powstaje.
                     _manager.resumeRecording();
+                    _manager.changeMode();
+                    _view.showToast(Config.TOAST_MODE);
+                } else {
+                    // Jak w natywnej aktywności: BACK chowa menu, pauza trwa.
+                    _view.hideMenu();
                 }
                 break;
             case STATE_AUTOSAVE:

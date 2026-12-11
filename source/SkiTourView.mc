@@ -20,6 +20,8 @@ class SkiTourView extends WatchUi.View {
     private var _menuIndex as Number = Config.MENU_RESUME;
     private var _summaryPage as Number = Config.SUMMARY_PAGE_BALANCE;
     private var _confirmingDiscard as Boolean = false;
+    //! Ręczna pauza ze schowanym menu: ekrany danych + czerwony pierścień.
+    private var _menuHidden as Boolean = false;
 
     // Komunikaty pełnoekranowe. Jeden timer tworzony raz — restartowany, nie
     // alokowany ponownie przy każdym komunikacie.
@@ -162,12 +164,18 @@ class SkiTourView extends WatchUi.View {
             return;
         }
 
-        switch (_manager.getState().get()) {
+        var state = _manager.getState().get();
+        switch (state) {
             case STATE_IDLE:      drawIdle(dc);      return;
             case STATE_PAUSED:    drawPaused(dc);    return;
-            case STATE_FINISHED:  drawFinish(dc);    return;
             case STATE_AUTOSAVE:  drawAutosave(dc);  return;
             case STATE_SUMMARY:   drawSummary(dc);   return;
+            case STATE_FINISHED:
+                if (!_menuHidden) {
+                    drawFinish(dc);
+                    return;
+                }
+                break;
         }
 
         switch (_page) {
@@ -178,6 +186,21 @@ class SkiTourView extends WatchUi.View {
         }
 
         drawPageDots(dc, _page, Config.PAGE_COUNT);
+
+        if (state == STATE_FINISHED) {
+            drawStoppedRing(dc);
+        }
+    }
+
+    //! Ręczna pauza ze schowanym menu, jak w natywnych aktywnościach: dane
+    //! normalnie, a czerwony pierścień na obręczy mówi, że timer stoi. Celowo
+    //! inaczej niż auto-pauza, która ma własny ekran z warunkiem wznowienia.
+    private function drawStoppedRing(dc as Dc) as Void {
+        dc.setColor(Config.COLOR_DANGER, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(Config.STOPPED_RING_W);
+        dc.drawCircle(Config.CENTER_X, Config.CENTER_Y,
+            Config.RADIUS - Config.STOPPED_RING_W / 2);
+        dc.setPenWidth(1);
     }
 
     // ---------------------------------------------------------------- nawigacja
@@ -220,6 +243,16 @@ class SkiTourView extends WatchUi.View {
     function resetMenu() as Void {
         _menuIndex = Config.MENU_RESUME;
         _confirmingDiscard = false;
+        _menuHidden = false;
+    }
+
+    function isMenuHidden() as Boolean {
+        return _menuHidden;
+    }
+
+    //! BACK w menu pauzy: powrót na ekrany danych, pauza trwa.
+    function hideMenu() as Void {
+        _menuHidden = true;
     }
 
     function isConfirmingDiscard() as Boolean {
