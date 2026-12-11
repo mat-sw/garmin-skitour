@@ -531,3 +531,10 @@ dowolny stan RECORDING/PAUSED ──START/STOP──► menu ──► FINISHED 
 
 Auto-pauza jest **jedynym** przejściem, którego nie wywołuje człowiek, i działa
 **wyłącznie w trybie DESCENT** — patrz `AGENTS.md` §8.
+
+## Języki
+
+Wersje językowe wybiera firmware według języka zegarka — kodu nie dotykamy.
+`resources/strings/strings.xml` to wersja domyślna (angielski, dla każdego języka poza polskim),
+`resources-pol/strings/strings.xml` — polska. Nowy napis dodajemy do obu plików.
+Rzeczowniki z odmianą (podejście/zjazd/okrążenie) mają trzy formy; po angielsku `Few` = `Many`.

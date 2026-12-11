@@ -1,0 +1,105 @@
+<strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <string id="AppName">Ski Tour</string>
+
+    <!-- Pasek trybu i tytuły ekranów wspólnych -->
+    <string id="ModeAscent">ASCENT</string>
+    <string id="ModeDescent">DESCENT</string>
+    <string id="TitleHr">TĘTNO</string>
+    <string id="TitleStatus">STAN WYPRAWY</string>
+
+    <!-- Ekran 1 — podstawowy -->
+    <string id="LblAscentTime">CZAS PODEJŚCIA</string>
+    <string id="LblDistance">DYSTANS</string>
+    <string id="LblHrShort">HR</string>
+
+    <!-- Ekran 2 — przewyższenie -->
+    <string id="LblSegmentGain">W TYM PODEJŚCIU</string>
+    <!-- <string id="LblTotalGain">PODEJŚCIA</string> -->
+    <string id="LblDescents">ZJAZDY</string>
+    <string id="LblAltitude">WYSOKOŚĆ</string>
+
+    <!-- Ekran 3 — prędkość -->
+    <string id="LblSpeed">PRĘDKOŚĆ</string>
+    <string id="LblVAvg">V-ŚR.</string>
+    <string id="LblVMax">V-MAX</string>
+
+    <!-- Ekran 4 — tętno -->
+    <string id="UnitBpm">bpm</string>
+    <string id="LblZone">STREFA</string>
+    <!-- Formy krótkie na ciasną linię ekranu tętna, gdzie kontekst daje tytuł
+         ekranu. Pary LblHrAvg / LblHrMax używa podsumowanie, gdzie kontekstu nie ma. -->
+    <string id="LblAvgShort">ŚR.</string>
+    <string id="LblMaxShort">MAX</string>
+    <string id="Zone1">ROZGRZEWKA</string>
+    <string id="Zone2">LEKKA</string>
+    <string id="Zone3">TEMPO</string>
+    <string id="Zone4">PRÓG</string>
+    <string id="Zone5">MAKSIMUM</string>
+
+    <!-- Ekran 5 — stan wyprawy -->
+    <string id="LblCalories">KALORIE</string>
+    <string id="LblTimeShort">CZAS</string>
+    <!-- Rzeczownik: godzina startu aktywności. Osobny od ActionStart, który jest
+         czasownikiem na przycisku - ta sama forma po polsku, różne role. -->
+    <string id="LblStart">START</string>
+    <string id="LblSunset">DO ZMROKU</string>
+
+    <!-- Etykiety trybu DESCENT -->
+    <string id="LblDrop">W DÓŁ</string>
+    <string id="LblDescentDrop">W TYM ZJEŹDZIE</string>
+    <string id="LblAscents">PODEJŚCIA</string>
+    <string id="LblDescentTime">CZAS ZJAZDU</string>
+    <string id="LblElevationGain">PRZEWYŻSZENIE</string>
+    <string id="LblHrAvg">ŚR. TĘTNO</string>
+    <string id="LblHrMax">MAX TĘTNO</string>
+    <string id="TitleEffort">WYSIŁEK</string>
+
+    <!-- Komunikat zmiany trybu -->
+    <string id="LblSegment">SEGMENT</string>
+    <string id="ToastAscentNote">Licznik podejścia od zera</string>
+    <string id="ToastDescentNote">MAX wyzerowany</string>
+
+    <!-- Podsumowanie po zapisie -->
+    <string id="TitleSaved">ZAPISANO</string>
+    <string id="AscentOne">podejście</string>
+    <string id="AscentFew">podejścia</string>
+    <string id="AscentMany">podejść</string>
+    <string id="DescentOne">zjazd</string>
+    <string id="DescentFew">zjazdy</string>
+    <string id="DescentMany">zjazdów</string>
+    <string id="LapOne">okrążenie w pliku FIT</string>
+    <string id="LapFew">okrążenia w pliku FIT</string>
+    <string id="LapMany">okrążeń w pliku FIT</string>
+
+    <!-- Auto-pauza -->
+    <string id="TitlePause">PAUZA</string>
+    <string id="ToastAutoPause">AUTO-PAUZA</string>
+    <string id="ToastRecording">WZNOWIONO</string>
+    <string id="LblResumeAt">WZNOWIENIE PRZY</string>
+    <string id="WordBelow">poniżej</string>
+    <string id="WordFor">przez</string>
+    <string id="UnitKmh">km/h</string>
+    <string id="UnitSec">s</string>
+    <string id="UnitKm">km</string>
+    <string id="UnitKcal">kcal</string>
+    <string id="UnitMeters">m</string>
+
+    <!-- Ekrany startu i zakończenia -->
+    <string id="GpsLabel">GPS</string>
+    <string id="ActionStart">START</string>
+    <string id="HintBackExit">BACK - wyjście</string>
+    <string id="GpsUnavailable">GPS NIEDOSTĘPNY</string>
+
+    <!-- Rotujące podsumowanie na ekranie zakończenia (co 3 s) -->
+    <string id="StatTime">CZAS AKTYWNOŚCI</string>
+    <string id="MenuSave">ZAPISZ</string>
+    <string id="MenuResume">WZNÓW</string>
+    <string id="MenuDiscard">ODRZUĆ</string>
+
+    <!-- Potwierdzenie odrzucenia i autozapis -->
+    <string id="ConfirmDiscard1">ODRZUCIĆ</string>
+    <string id="ConfirmDiscard2">AKTYWNOŚĆ?</string>
+    <string id="ConfirmIrreversible">Tego nie da się cofnąć</string>
+    <string id="AutosaveLabel">AUTOZAPIS ZA</string>
+    <string id="LblTotalTime">CZAS CAŁKOWITY</string>
+</strings>
