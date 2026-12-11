@@ -202,8 +202,9 @@ The script reports the API version (`since`) and whether the Forerunner 255 is o
 
 ## Support the project
 
-The app is free. If you find it useful you can support its development — see the
-**Sponsor** button of the repository (when enabled). Never required, all features are free.
+The app is free and every feature stays free. If you find it useful and want to support its
+development, use the **Sponsor** button of this repository or go to
+[github.com/sponsors/mat-sw](https://github.com/sponsors/mat-sw). Never required.
 
 ## License
 

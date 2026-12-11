@@ -1,8 +1,7 @@
 # Enables the "Sponsor" button on the repository page.
 # Uncomment ONLY the lines you have actually set up — GitHub reports an error
 # for a handle that does not exist yet.
-#
-# github: [your-github-username]    # after enrolling in https://github.com/sponsors
+github: [mat-sw]
 # ko_fi: your-ko-fi-name
 # liberapay: your-liberapay-name
 # custom: ["https://example.com/support"]
