@@ -51,7 +51,7 @@ Run in the `fr255` simulator. The "Result" column stays empty until the scenario
 | # | Scenario | Expected | Result |
 |---|---|---|---|
 | 1 | 4 h activity, 8 mode changes | no crash, time and distance continuous, 9 laps in the FIT file | |
-| 2 | Start without a GPS fix, `START` pressed despite `GPS UNAVAILABLE` | the app starts, data appears after the fix | |
+| 2 | Start without a GPS fix (`START` pressed anyway) | the app starts, data appears after the fix | |
 | 3 | Fix lost mid-activity | no crash, fields show `--`, recording continues | |
 | 4 | Oscillation 3.4–3.6 km/h for 5 min in DESCENT | state does not flicker | |
 | 5 | `DISCARD` after 2 h of recording | no FIT file, back to `IDLE` | |

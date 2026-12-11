@@ -457,12 +457,12 @@ The next value every **3 seconds**, in a loop:
 
 | # | Label | Source |
 |---|---|---|
-| 1 | `ACTIVITY TIME` | `info.elapsedTime` |
+| 1 | `ACTIVITY TIME` | `info.timerTime` |
 | 2 | `DISTANCE` | `info.elapsedDistance` |
 | 3 | `AVG HR` | `info.averageHeartRate` |
 | 4 | `CALORIES` | `info.calories` |
-| 5 | `TOTAL ASCENT` | `info.totalAscent` |
-| 6 | `MAX SPEED` | `info.maxSpeed` |
+| 5 | `ASCENTS` | `info.totalAscent` |
+| 6 | `V-MAX` | `info.maxSpeed` |
 
 Label `y=42` (`FONT_XTINY`, gray), value `y=74` (`FONT_TINY`, white).
 
