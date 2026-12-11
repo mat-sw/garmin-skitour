@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Kompilacja aplikacji na urządzenie docelowe.
+# Compiles the app for the target device.
 #   ./tools/build.sh            # debug
-#   ./tools/build.sh --release  # wersja do publikacji
+#   ./tools/build.sh --release  # release build
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
 [[ -f "${CIQ_DEVELOPER_KEY:-}" ]] || {
-  echo "Brak klucza dewelopera. Ustaw CIQ_DEVELOPER_KEY w .env.local." >&2; exit 1; }
+  echo "Developer key missing. Set CIQ_DEVELOPER_KEY in .env.local." >&2; exit 1; }
 
 RELEASE=0
 [[ "${1:-}" == "--release" ]] && RELEASE=1
@@ -13,23 +13,23 @@ RELEASE=0
 MODE_FLAGS=(-w -l 2)
 [[ $RELEASE -eq 1 ]] && MODE_FLAGS+=(-r)
 
-# Auto-pauza: domyślnie wyłączona w buildzie debug, włączona w release.
-# W kodzie istnieją dwa warianty Config.autoPauseApplies() - wykluczamy jeden z nich.
+# Auto-pause: off by default in debug builds, on in release.
+# The code has two variants of Config.autoPauseApplies() - we exclude one of them.
 case "${CIQ_AUTOPAUSE:-auto}" in
-  on)   AUTOPAUSE_EXCLUDE="autopauseDev";  AUTOPAUSE_STATE="włączona (wymuszona)" ;;
-  off)  AUTOPAUSE_EXCLUDE="autopauseProd"; AUTOPAUSE_STATE="WYŁĄCZONA (wymuszona)" ;;
+  on)   AUTOPAUSE_EXCLUDE="autopauseDev";  AUTOPAUSE_STATE="ON (forced)" ;;
+  off)  AUTOPAUSE_EXCLUDE="autopauseProd"; AUTOPAUSE_STATE="OFF (forced)" ;;
   auto)
     if [[ $RELEASE -eq 1 ]]; then
-      AUTOPAUSE_EXCLUDE="autopauseDev";  AUTOPAUSE_STATE="włączona (release)"
+      AUTOPAUSE_EXCLUDE="autopauseDev";  AUTOPAUSE_STATE="ON (release)"
     else
-      AUTOPAUSE_EXCLUDE="autopauseProd"; AUTOPAUSE_STATE="WYŁĄCZONA (debug)"
+      AUTOPAUSE_EXCLUDE="autopauseProd"; AUTOPAUSE_STATE="OFF (debug)"
     fi
     ;;
-  *) echo "CIQ_AUTOPAUSE musi być on, off albo auto — jest: $CIQ_AUTOPAUSE" >&2; exit 1 ;;
+  *) echo "CIQ_AUTOPAUSE must be on, off or auto — got: $CIQ_AUTOPAUSE" >&2; exit 1 ;;
 esac
 
-# Adnotacje wyklucza się wyłącznie przez plik jungle: opcja -x jest przestarzała
-# i niekompatybilna z -f. Generowany plik trafia do bin/, poza repozytorium.
+# Annotations can only be excluded via a jungle file: the -x option is deprecated
+# and incompatible with -f. The generated file goes to bin/, outside the repository.
 mkdir -p "$REPO_ROOT/bin"
 GENERATED_JUNGLE="$REPO_ROOT/bin/autopause.jungle"
 printf 'base.excludeAnnotations = %s\n' "$AUTOPAUSE_EXCLUDE" > "$GENERATED_JUNGLE"
@@ -41,4 +41,4 @@ printf 'base.excludeAnnotations = %s\n' "$AUTOPAUSE_EXCLUDE" > "$GENERATED_JUNGL
   "${MODE_FLAGS[@]}"
 
 echo "OK → bin/SkiTour.prg (${CIQ_DEVICE})"
-echo "Auto-pauza: ${AUTOPAUSE_STATE}"
+echo "Auto-pause: ${AUTOPAUSE_STATE}"

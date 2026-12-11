@@ -2,100 +2,100 @@ import Toybox.Graphics;
 import Toybox.Position;
 import Toybox.Lang;
 
-//! Wszystkie stałe strojeniowe i współrzędne układu w jednym miejscu.
+//! All tuning constants and layout coordinates in one place.
 //!
-//! Siatka pochodzi z docs/EKRANY.md §2a — jeśli zmieniasz tu liczby, zaktualizuj
-//! tamten dokument. Wartości `*_Y` to **linie bazowe tekstu**, nie górne krawędzie.
+//! The grid comes from docs/EKRANY.md §2a — if you change the numbers here, update
+//! that document. The `*_Y` values are **text baselines**, not top edges.
 module Config {
 
-    //! Tryb aktywności. W fazie 2 przełączany wyłącznie wizualnie.
+    //! Activity mode. In phase 2 it is switched visually only.
     enum Mode {
         MODE_ASCENT,
         MODE_DESCENT
     }
 
-    // --- geometria tarczy ---
+    // --- dial geometry ---
     const CENTER_X = 130;
     const CENTER_Y = 130;
     const RADIUS = 130;
-    //! Margines od krawędzi okręgu — tekst nigdy nie dotyka obwodu.
+    //! Margin from the circle edge — text never touches the rim.
     const EDGE_MARGIN = 16;
 
-    // --- pasek górny: godzina i bateria, obecne na każdym ekranie ---
+    // --- top bar: clock and battery, present on every screen ---
     const TOPBAR_Y = 22;
 
-    //! Poniżej tej jakości fixa pasek górny zamienia się w ostrzeżenie.
-    //! QUALITY_POOR jeszcze podaje pozycję, tylko niedokładną — ostrzegamy dopiero
-    //! przy realnej utracie sygnału, inaczej w lesie pasek świeciłby bez przerwy.
+    //! Below this fix quality the top bar turns into a warning.
+    //! QUALITY_POOR still reports a position, just an inaccurate one — we only warn
+    //! on a real signal loss, otherwise the bar would be lit constantly in the forest.
     const GPS_WARN_BELOW = Position.QUALITY_POOR;
-    //! Plakietka GPS doklejana do wiersza godziny przy utracie fixa.
+    //! GPS badge attached to the clock row when the fix is lost.
     const GPS_BADGE_W = 36;
     const GPS_BADGE_H = 19;
     const GPS_BADGE_GAP = 8;
-    const GPS_BADGE_ASCENT = 15;    // górna krawędź tyle nad linią bazową wiersza
+    const GPS_BADGE_ASCENT = 15;    // top edge this far above the row's baseline
     const BANNER_TEXT_Y = 54;
 
-    //! Nagłówek ekranów trybu: małe szare słowo ASCENT/DESCENT ze strzałką na
-    //! samej górze, pod nim większa godzina i bateria. Kolorowy pas był zbyt
-    //! krzykliwy, a kolor i tak nie wystarcza na MIP w słońcu i w goglach.
+    //! Header of the mode screens: a small gray ASCENT/DESCENT word with an arrow at the
+    //! very top, with the larger clock and battery below it. A colored band was too loud,
+    //! and color alone isn't enough on a MIP display in sun and goggles.
     const MODE_CLOCK_Y = 51;
     const MODE_ARROW_W = 10;
     const MODE_ARROW_H = 12;
     const MODE_ARROW_HEAD_H = 7;
     const MODE_ARROW_SHAFT_W = 4;
     const MODE_ARROW_GAP = 5;
-    //! Ikona pauzy w nagłówku PAUSED: dwie belki na szerokości strzałki trybu.
+    //! Pause icon in the PAUSED header: two bars spanning the width of the mode arrow.
     const PAUSE_BAR_W = 4;
 
-    // --- ekrany danych: pole główne ---
-    //! Siatka podciągnięta w górę: dolny rząd kończy się na y=224, nie 234 —
-    //! tam tarcza ma jeszcze ~180 px szerokości, a pierścień pauzy go nie zasłania.
+    // --- data screens: primary field ---
+    //! Grid shifted up: the bottom row ends at y=224, not 234 — the dial is still ~180 px
+    //! wide there, and the pause ring doesn't cover it.
     const PRIMARY_LABEL_Y = 81;
     const PRIMARY_VALUE_Y = 121;
 
-    // --- ekrany danych: para ---
+    // --- data screens: pair ---
     const RULE_TOP_Y = 131;
     const PAIR_LABEL_Y = 150;
     const PAIR_VALUE_Y = 179;
 
-    //! Kolumny pary. Rozsunięte na tyle, na ile pozwala kreska pionowa: przy
-    //! odstępie 8 px od niej lewa kolumna kończy się na x=122, więc jej środek
-    //! wypada na 78, a dostępna szerokość to 88 px. Tą samą liczbą dobieramy font,
-    //! żeby szeroka wartość nie wjechała na kreskę.
+    //! Pair columns. Spread as far apart as the vertical rule allows: with an 8 px gap
+    //! from it the left column ends at x=122, so its center falls at 78 and the available
+    //! width is 88 px. We use the same number to pick the font, so a wide value doesn't
+    //! run into the rule.
     const PAIR_LEFT_X = 78;
     const PAIR_RIGHT_X = 182;
     const PAIR_COLUMN_W = 88;
 
-    //! Para drobna jest niżej, gdzie okrąg mocno się zwęża — te same odstępy
-    //! co wyżej wychodziłyby poza tarczę.
+    //! The mini pair sits lower, where the circle narrows sharply — the same spacing as
+    //! above would go outside the dial.
     const MINI_LEFT_X = 86;
     const MINI_RIGHT_X = 174;
 
-    // Kreska pionowa dochodzi dokładnie do poziomych, bez prześwitu.
+    // The vertical rule meets the horizontal ones exactly, with no gap.
     const DIVIDER_TOP_Y = 131;
     const DIVIDER_BOTTOM_Y = 187;
 
-    // --- ekrany danych: para drobna ---
+    // --- data screens: mini pair ---
     const RULE_BOTTOM_Y = 187;
     const MINI_LABEL_Y = 203;
     const MINI_VALUE_Y = 224;
 
-    // --- wskaźnik stron ---
-    //! Po lewej, przy UP/DOWN — przyciskach, które przełączają strony.
+    // --- page indicator ---
+    //! On the left, next to UP/DOWN — the buttons that switch pages.
     const DOTS_X = 12;
-    const DOTS_FIRST_Y = 111;     // cztery kropki wyśrodkowane na y=130, kreska y=131 przechodzi między nimi
+    const DOTS_FIRST_Y = 111;     // four dots centered on y=130, the y=131 rule passes between them
     const DOTS_STEP = 13;
     const DOT_R_ACTIVE = 3;
     const DOT_R_IDLE = 2;
 
-    // --- ekran tętna ---
-    //! Cały blok pod tytułem stoi 32 px wyżej niż pierwotnie. Ten ekran nie ma
-    //! wiersza etykiety, który na standardowej siatce wypełnia pas y=84, więc
-    //! pod napisem TĘTNO zostawało 73 px pustki — zmierzone na zrzucie
-    //! z symulatora, nie oszacowane. Jednocześnie wiersz ŚR./MAX wchodził
-    //! w krawędź tarczy: na y=240 cięciwa ma tylko 138 px, a napis zajmuje
-    //! ich około 111. Teraz cyfry zaczynają się tam, gdzie na innych ekranach
-    //! stoi etykieta, a ŚR./MAX kończy się na y=208, gdzie cięciwa ma 208 px.
+    // --- heart rate screen ---
+    //! The whole block under the title sits 32 px higher than originally. This screen has
+    //! no label row, which on the standard grid fills the y=84 band, so 73 px of empty
+    //! space was left under the heart-rate title — measured on a simulator screenshot,
+    //! not estimated. At the same time the AVG/MAX row ran into the dial edge: at y=240
+    //! the chord is only 138 px, and the text takes about 111 of them. Now the digits
+    //! start where other screens have the label, and AVG/MAX ends at y=208, where the
+    //! chord is 208 px.
     const HR_VALUE_X = 122;
     const HR_VALUE_Y = 114;
     const HR_UNIT_X = 178;
@@ -108,34 +108,34 @@ module Config {
     const HR_ZONE_IDLE_H = 20;
     const HR_CAPTION_Y = 182;
     const HR_STATS_Y = 204;
-    //! getHeartRateZones() zwraca 6 granic: dolną strefy 1 i górne stref 1-5.
+    //! getHeartRateZones() returns 6 boundaries: the lower bound of zone 1 and the upper bounds of zones 1-5.
     const HR_ZONE_COUNT = 5;
     const HR_BOUNDARY_COUNT = 6;
     const HR_ZONE_NONE = -1;
 
 
-    //! Konfiguracja GNSS. SatIQ dobiera konstelacje adaptacyjnie i jest znacznie
-    //! oszczędniejszy od multibandu. Multiband wyłącznie jako świadomy wybór,
-    //! nigdy jako domyślny (AGENTS.md §9).
+    //! GNSS configuration. SatIQ picks constellations adaptively and is much more
+    //! economical than multiband. Multiband only as a deliberate choice,
+    //! never as the default (AGENTS.md §9).
     const GNSS_CONFIGURATION = Position.CONFIGURATION_SAT_IQ;
 
-    // --- auto-pauza ---
+    // --- auto-pause ---
     //
-    // Działa WYŁĄCZNIE na zjeździe. Marszowe tempo na fokach w stromym terenie
-    // to realnie 2-3 km/h, więc próg zjazdowy pauzowałby w trakcie normalnego
-    // podejścia. Na podejściu pauzuje się ręcznie przyciskiem START/STOP.
-    // Nie "naprawiaj" tego, obniżając próg globalnie (AGENTS.md §8).
+    // Works ONLY on descent. Walking pace on skins in steep terrain is realistically
+    // 2-3 km/h, so the descent threshold would pause during a normal climb. On ascent
+    // you pause manually with the START/STOP button.
+    // Don't "fix" this by lowering the threshold globally (AGENTS.md §8).
     const AUTOPAUSE_IN_ASCENT = false;
     const AUTOPAUSE_IN_DESCENT = true;
 
-    //! Czy auto-pauza obowiązuje w danym trybie.
+    //! Whether auto-pause applies in the given mode.
     //!
-    //! Istnieją dwa warianty tej funkcji, wybierane przy kompilacji przez adnotacje.
-    //! Build debug wyłącza auto-pauzę całkowicie: podczas pisania aplikacji ciągłe
-    //! wpadanie w pauzę przy zerowej prędkości w symulatorze tylko przeszkadza.
-    //! Build --release włącza ją zgodnie ze stałymi powyżej.
+    //! There are two variants of this function, picked at compile time by annotations.
+    //! The debug build disables auto-pause entirely: while developing the app, constantly
+    //! dropping into pause at zero speed in the simulator is just a nuisance.
+    //! The --release build enables it according to the constants above.
     //!
-    //! Wymuszenie: CIQ_AUTOPAUSE=on|off w .env.local.
+    //! Override: CIQ_AUTOPAUSE=on|off in .env.local.
     (:autopauseDev)
     function autoPauseApplies(mode as Mode) as Boolean {
         return false;
@@ -146,23 +146,23 @@ module Config {
         return (mode == MODE_ASCENT) ? AUTOPAUSE_IN_ASCENT : AUTOPAUSE_IN_DESCENT;
     }
 
-    const PAUSE_SPEED_KMH = 3.0;    // poniżej tego -> kandydat do pauzy
-    const RESUME_SPEED_KMH = 4.0;   // powyżej tego -> wznowienie
-    const PAUSE_DELAY_SEC = 3;      // jak długo poniżej progu, zanim pauza zadziała
+    const PAUSE_SPEED_KMH = 3.0;    // below this -> pause candidate
+    const RESUME_SPEED_KMH = 4.0;   // above this -> resume
+    const PAUSE_DELAY_SEC = 3;      // how long below the threshold before the pause kicks in
 
-    // --- rodzaje komunikatów pełnoekranowych ---
+    // --- kinds of full-screen messages ---
     const TOAST_NONE = 0;
     const TOAST_MODE = 1;
     const TOAST_PAUSE = 2;
     const TOAST_RESUME = 3;
 
-    //! Pierścień ręcznej pauzy na obręczy (menu schowane BACK-iem).
+    //! Manual pause ring on the rim (menu hidden with BACK).
     const STOPPED_RING_R = 126;
     const STOPPED_RING_W = 7;
 
-    // --- ekran pauzy ---
-    //! Pauza zostaje na starej, niższej siatce: pod parą stoi warunek
-    //! wznowienia, a pole główne nie dzieli wiersza z paskiem godziny.
+    // --- pause screen ---
+    //! The pause screen stays on the old, lower grid: the resume condition sits under
+    //! the pair, and the primary field doesn't share a row with the clock bar.
     const PAUSE_PRIMARY_LABEL_Y = 84;
     const PAUSE_PRIMARY_VALUE_Y = 126;
     const PAUSE_RULE_TOP_Y = 138;
@@ -172,7 +172,7 @@ module Config {
     const PAUSE_HINT_LABEL_Y = 216;
     const PAUSE_HINT_VALUE_Y = 240;
 
-    // --- ikona w komunikacie pauzy i wznowienia ---
+    // --- icon in the pause and resume messages ---
     const ICON_CENTER_Y = 112;
     const ICON_RADIUS = 42;
     const ICON_BAR_W = 8;
@@ -186,14 +186,14 @@ module Config {
     const ICON_PLAY_BOTTOM = 132;
     const ICON_TITLE_Y = 190;
     const ICON_LINE_Y = 214;
-    //! Wznowienie: prędkość nad ikoną, tryb i segment pod tytułem.
+    //! Resume: speed above the icon, mode and segment under the title.
     const RESUME_SPEED_Y = 54;
     const RESUME_SEGMENT_Y = 216;
 
-    // --- komunikat zmiany trybu (pełny ekran, ~2 s) ---
+    // --- mode change message (full screen, ~2 s) ---
     const TOAST_MS = 2000;
-    //! Czarno-biały: strzałka z trzonem, słowo i wibracja. Tryb niesie kształt,
-    //! nie kolor tła.
+    //! Black and white: arrow with a shaft, a word and vibration. The mode is carried
+    //! by shape, not by background color.
     const TOAST_ARROW_TOP = 44;
     const TOAST_ARROW_W = 48;
     const TOAST_ARROW_H = 54;
@@ -205,7 +205,7 @@ module Config {
     const TOAST_SEGMENT_Y = 184;
     const TOAST_NOTE_Y = 210;
 
-    // --- ekran IDLE ---
+    // --- IDLE screen ---
     const SPLASH_ICON_X = 96;
     const SPLASH_ICON_Y = 50;
     const SPLASH_TITLE_Y = 142;
@@ -218,25 +218,25 @@ module Config {
     const SPLASH_PLAY_GAP = 10;
     const SPLASH_HINT_Y = 234;
 
-    //! Wskaźnik jakości GPS: wąski łuk po obręczy od godz. 10 do 2, cztery
-    //! segmenty — dwa po lewej, dwa po prawej, napis GPS na godz. 12.
-    //! Kąty liczone od godz. 12 zgodnie z ruchem wskazówek.
+    //! GPS quality indicator: a narrow arc along the rim from 10 to 2 o'clock, four
+    //! segments — two on the left, two on the right, the GPS label at 12 o'clock.
+    //! Angles are measured clockwise from 12 o'clock.
     const GPS_ARC_R = 121;
     const GPS_ARC_W = 9;
-    const GPS_ARC_SPAN = 60;      // od godz. 12 do końca łuku po każdej stronie
-    const GPS_ARC_MID = 9;        // pół przerwy na napis GPS
-    const GPS_ARC_GAP = 3;        // przerwa między segmentami
+    const GPS_ARC_SPAN = 60;      // from 12 o'clock to the end of the arc on each side
+    const GPS_ARC_MID = 9;        // half of the gap for the GPS label
+    const GPS_ARC_GAP = 3;        // gap between segments
     const GPS_ARC_COUNT = 4;
     const GPS_LABEL_Y = 15;
 
-    //! Kotwice ikon podpowiadających, co robi który fizyczny przycisk.
-    //! Środek ikony leży na prostej łączącej klawisz ze środkiem tarczy,
-    //! na promieniu 108 px. Kąty NIE są „mniej więcej 1:30 i 4:30” — wynikają
-    //! z geometrii obudowy w Devices/fr255/simulator.json: ekran 260 x 260
-    //! stoi w punkcie (79, 158), środki klawiszy to enter (371, 198),
-    //! esc (366, 379), down (51, 378), up (27, 287). Daje to +29 stopni dla
-    //! START, -30 dla BACK i -150 dla DOWN, a nie +-45, jak zakładał
-    //! poprzedni układ — ikony wyraźnie mijały się z przyciskami.
+    //! Anchors for the icons hinting what each physical button does.
+    //! The icon center lies on the line connecting the key with the dial center,
+    //! at a radius of 108 px. The angles are NOT "roughly 1:30 and 4:30" — they follow
+    //! from the case geometry in Devices/fr255/simulator.json: the 260 x 260 screen
+    //! sits at point (79, 158), the key centers are enter (371, 198),
+    //! esc (366, 379), down (51, 378), up (27, 287). That gives +29 degrees for
+    //! START, -30 for BACK and -150 for DOWN, not +-45 as the previous layout
+    //! assumed — the icons clearly missed the buttons.
     const KEYHINT_START_X = 224;
     const KEYHINT_START_Y = 77;
     const KEYHINT_BACK_X = 224;
@@ -248,10 +248,10 @@ module Config {
     const KEYHINT_SIZE = 18;
 
 
-    // --- ekran FINISHED: lista jak w menu Garmina ---
-    //! Pionowy znacznik przy wybranej pozycji, ikona, tekst. Bez ramek
-    //! i bez kolorów — o wyborze mówi znacznik, o akcji ikona.
-    const FINISH_LIST_FIRST_Y = 104;   // środek pierwszej pozycji
+    // --- FINISHED screen: list like in the Garmin menu ---
+    //! A vertical marker next to the selected item, an icon, text. No frames
+    //! and no colors — the marker says what is selected, the icon says the action.
+    const FINISH_LIST_FIRST_Y = 104;   // center of the first item
     const FINISH_LIST_STEP = 42;
     const FINISH_MARKER_X = 50;
     const FINISH_MARKER_W = 4;
@@ -259,21 +259,21 @@ module Config {
     const FINISH_ICON_X = 78;
     const FINISH_TEXT_X = 100;
 
-    // Kolejność jak w natywnych aktywnościach: najpierw wyjście najmniej
-    // kosztowne, na końcu nieodwracalne.
+    // Order as in native activities: the least costly exit first,
+    // the irreversible one last.
     const MENU_RESUME = 0;
     const MENU_SAVE = 1;
     const MENU_DISCARD = 2;
     const MENU_ITEM_COUNT = 3;
     const MENU_ICON_SIZE = 18;
 
-    //! Ikona spoza menu, rysowana tym samym kodem co pozycje menu — stąd
-    //! numer w tej samej serii, poza zakresem MENU_ITEM_COUNT.
+    //! An icon from outside the menu, drawn with the same code as the menu items — hence
+    //! a number in the same series, outside the MENU_ITEM_COUNT range.
     const ICON_RETURN = 3;
 
-    // --- autozapis po długiej pauzie, jak w natywnych aktywnościach ---
-    const AUTOSAVE_AFTER_SEC = 1800;      // 30 minut w pauzie
-    const AUTOSAVE_COUNTDOWN_SEC = 30;    // tyle na anulowanie
+    // --- autosave after a long pause, as in native activities ---
+    const AUTOSAVE_AFTER_SEC = 1800;      // 30 minutes paused
+    const AUTOSAVE_COUNTDOWN_SEC = 30;    // time left to cancel
     const AUTOSAVE_VIBE_1 = 30;
     const AUTOSAVE_VIBE_2 = 20;
     const AUTOSAVE_VIBE_3 = 10;
@@ -282,20 +282,20 @@ module Config {
     const AUTOSAVE_VALUE_Y = 150;
     const AUTOSAVE_RING_R = 124;
     const AUTOSAVE_RING_W = 7;
-    //! Connect IQ mierzy kąty przeciwnie do ruchu wskazówek, od godziny 3.
+    //! Connect IQ measures angles counterclockwise, from 3 o'clock.
     const AUTOSAVE_RING_START_DEG = 90;
 
-    // --- potwierdzenie odrzucenia ---
-    //! Tytul idzie w dwóch wierszach: „ODRZUCIĆ AKTYWNOŚĆ?” w jednym nie
-    //! mieści się na tarczy nawet w FONT_SMALL i wychodziło poza ekran.
-    //! Tytuł przesunięty w lewo od środka, żeby nie wchodził na kosz przy START.
+    // --- discard confirmation ---
+    //! The title takes two lines: the "discard activity?" prompt doesn't fit on one on
+    //! the dial even in FONT_SMALL and ran off the screen.
+    //! The title is shifted left of center so it doesn't run into the trash icon at START.
     const CONFIRM_TITLE_X = 122;
     const CONFIRM_TITLE1_Y = 100;
     const CONFIRM_TITLE2_Y = 130;
     const CONFIRM_DETAIL_Y = 166;
     const CONFIRM_NOTE_Y = 192;
 
-    // --- ekran podsumowania po zapisie ---
+    // --- summary screen after saving ---
     const SUMMARY_PAGE_COUNT = 4;
     const SUMMARY_PAGE_BALANCE = 0;
     const SUMMARY_PAGE_ASCENTS = 1;
@@ -308,7 +308,7 @@ module Config {
     const SUMMARY_ASCENT_Y = 115;
     const SUMMARY_DESCENT_Y = 141;
     const SUMMARY_RULE_BOTTOM_Y = 154;
-    const SUMMARY_ARROW_CX = 61;     // środek strzałki z trzonem
+    const SUMMARY_ARROW_CX = 61;     // center of the arrow with a shaft
     const SUMMARY_TEXT_X = 76;
     const SUMMARY_VALUE_X = 204;
     const SUMMARY_PAIR_LABEL_Y = 172;
@@ -317,7 +317,7 @@ module Config {
     const SUMMARY_DIVIDER_BOTTOM_Y = 212;
     const SUMMARY_FOOTER_Y = 232;
 
-    // --- rotujące podsumowanie na ekranie FINISHED ---
+    // --- rotating summary on the FINISHED screen ---
     const FINISH_STAT_LABEL_Y = 42;
     const FINISH_STAT_VALUE_Y = 74;
     const FINISH_STAT_COUNT = 6;
@@ -330,10 +330,10 @@ module Config {
     const FINISH_STAT_ASCENT = 4;
     const FINISH_STAT_MAX_SPEED = 5;
 
-    // --- pola FIT lapu ---
+    // --- lap FIT fields ---
     //
-    // Bez typu segmentu w pliku ani Garmin Connect, ani Strava nie odróżnią
-    // podejść od zjazdów — cała praca z segmentami zostałaby w zegarku.
+    // Without the segment type in the file, neither Garmin Connect nor Strava can tell
+    // ascents from descents — all the segment work would stay on the watch.
     const FIELD_ID_SEGMENT_TYPE = 0;
     const FIELD_ID_SEGMENT_NUMBER = 1;
     const FIELD_NAME_SEGMENT_TYPE = "segment_type";
@@ -341,14 +341,14 @@ module Config {
     const SEGMENT_TYPE_ASCENT = 1;
     const SEGMENT_TYPE_DESCENT = 2;
 
-    // --- strony ---
+    // --- pages ---
     const PAGE_COUNT = 4;
     const PAGE_MAIN = 0;
     const PAGE_ELEVATION = 1;
     const PAGE_HR = 2;
     const PAGE_STATUS = 3;
 
-    // --- kolory ---
+    // --- colors ---
     const COLOR_BG = Graphics.COLOR_BLACK;
     const COLOR_VALUE = Graphics.COLOR_WHITE;
     const COLOR_LABEL = Graphics.COLOR_LT_GRAY;
@@ -356,13 +356,13 @@ module Config {
     const COLOR_ON_BANNER = Graphics.COLOR_BLACK;
     const COLOR_OK = Graphics.COLOR_GREEN;
     const COLOR_DANGER = Graphics.COLOR_RED;
-    //! Czerwono-różowa pauza ręczna (#F1344E w artefakcie) — najbliższy kolor
-    //! z 64 barw MIP o tym odcieniu. Ten sam w pierścieniu i przy odrzuceniu.
+    //! Red-pink manual pause (#F1344E in the artifact) — the closest of the 64 MIP colors
+    //! to that hue. The same in the ring and in the discard.
     const COLOR_PAUSE = 0xFF0055;
 
-    //! Teksty wzorcowe do doboru fontu. Font dobieramy raz, pod **najszerszą możliwą**
-    //! wartość, a nie pod tę akurat wyświetlaną — inaczej rozmiar skakałby w trakcie
-    //! aktywności przy przejściu z 9:59 na 10:00.
+    //! Sample texts for font selection. We pick the font once, for the **widest possible**
+    //! value, not the one currently displayed — otherwise the size would jump during
+    //! the activity when going from 9:59 to 10:00.
     const SAMPLE_PRIMARY_LONG = "00:00:00";
     const SAMPLE_PAIR = "-8888";
     const SAMPLE_HR = "888";

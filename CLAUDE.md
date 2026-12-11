@@ -1,16 +1,16 @@
 # CLAUDE.md
 
-**Wszystkie instrukcje dla agentów są w [`AGENTS.md`](AGENTS.md). Przeczytaj ten plik w całości
-przed pierwszą zmianą w repo.**
+**All instructions for agents are in [`AGENTS.md`](AGENTS.md). Read that file in full
+before making your first change in the repo.**
 
-Zakres produktu: [`README.md`](README.md).
-Układ ekranów: [`docs/EKRANY.md`](docs/EKRANY.md).
+Product scope: [`README.md`](README.md).
+Screen layout: [`docs/EKRANY.md`](docs/EKRANY.md).
 
-Cztery rzeczy, o których zapomina się najczęściej:
+Four things that are most often forgotten:
 
-1. **Nie zgaduj API.** Każdy symbol Toybox weryfikuj przez `python3 tools/ciq-api.py <symbol>`
-   przed użyciem. FR255 to API level 5.2.0 — nie fēnix.
-2. **Commity:** `#<nr-issue> | <opis>`, krótko i treściwie, **bez** stopki `Co-Authored-By`.
-3. **Iteracyjnie.** Faza po fazie, każda się kompiluje (`./tools/build.sh`). Bez funkcji spoza zakresu z README i `docs/`.
-4. **Bez ścieżek bezwzględnych** w plikach śledzonych przez git — repo ma trafić do open source.
-   Sprawdzenie: `./tools/check-privacy.sh`.
+1. **Do not guess the API.** Verify every Toybox symbol with `python3 tools/ciq-api.py <symbol>`
+   before using it. The FR255 is API level 5.2.0 — not a fēnix.
+2. **Commits:** `#<issue-nr> | <description>`, short and substantive, description in English, **no** `Co-Authored-By` trailer.
+3. **Iteratively.** Phase by phase, each one compiles (`./tools/build.sh`). No features outside the scope of the README and `docs/`.
+4. **No absolute paths** in files tracked by git — the repo is going open source.
+   Check with: `./tools/check-privacy.sh`.

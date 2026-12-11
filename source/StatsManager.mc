@@ -3,30 +3,30 @@ import Toybox.Lang;
 import Toybox.Position;
 import Toybox.Time;
 
-//! Odczyt danych aktywności.
+//! Reading activity data.
 //!
-//! Activity.getActivityInfo() wołamy **raz na cykl** i przekazujemy dalej gotowe
-//! wartości (AGENTS.md §9). Nic tu nie jest liczone samodzielnie — firmware liczy
-//! dystans, prędkość i przewyższenie lepiej, niż zrobiłby to nasz kod (AGENTS.md §4a).
+//! We call Activity.getActivityInfo() **once per cycle** and pass the ready values on
+//! (AGENTS.md §9). Nothing is computed here by hand — firmware computes distance, speed
+//! and elevation gain better than our code would (AGENTS.md §4a).
 //!
-//! Delty segmentów i agregaty per tryb dochodzą w fazach 4 i 8.
+//! Segment deltas and per-mode aggregates arrive in phases 4 and 8.
 class StatsManager {
 
     private var _info as Activity.Info?;
 
-    // Punkt zerowy bieżącego segmentu. Statystyki segmentu to różnice względem
-    // tych wartości — nie prowadzimy własnych liczników obok firmware'u.
+    // Zero point of the current segment. Segment stats are differences against
+    // these values — we keep no counters of our own alongside the firmware.
     private var _segStartTimerTime as Number = 0;
     private var _segStartDistance as Float = 0.0;
     private var _segStartAscent as Number = 0;
     private var _segStartDescent as Number = 0;
 
-    // Prędkość maksymalna segmentu. Firmware podaje maksimum całej aktywności,
-    // o naszym podziale na podejścia i zjazdy nie wie — to musimy śledzić sami.
+    // Max speed of the segment. Firmware reports the max of the whole activity;
+    // it knows nothing about our ascent/descent split — we have to track this ourselves.
     private var _segMaxSpeed as Float = 0.0;
 
-    // Agregaty per tryb. To jedyne statystyki, które akumulujemy samodzielnie —
-    // firmware nie wie o naszym podziale na podejścia i zjazdy (AGENTS.md §4a).
+    // Per-mode aggregates. These are the only stats we accumulate ourselves —
+    // firmware knows nothing about our ascent/descent split (AGENTS.md §4a).
     private var _ascentCount as Number = 0;
     private var _descentCount as Number = 0;
     private var _ascentTime as Number = 0;
@@ -39,7 +39,7 @@ class StatsManager {
         _info = null;
     }
 
-    //! Jedyne miejsce wołające getActivityInfo(). Wywoływane z timera co sekundę.
+    //! The only place that calls getActivityInfo(). Called from the timer every second.
     function update() as Void {
         _info = Activity.getActivityInfo();
 
@@ -94,8 +94,8 @@ class StatsManager {
         return (info == null) ? null : info.startTime;
     }
 
-    //! Jakość fixa odświeżana przez firmware co cykl — w odróżnieniu od zdarzeń
-    //! Position, które po utracie sygnału po prostu przestają przychodzić.
+    //! Fix quality refreshed by firmware every cycle — unlike Position events,
+    //! which simply stop arriving after signal loss.
     function getLocationAccuracy() as Position.Quality? {
         var info = _info;
         return (info == null) ? null : info.currentLocationAccuracy;
@@ -116,40 +116,40 @@ class StatsManager {
         return (info == null) ? null : info.altitude;
     }
 
-    //! Suma podejść całej aktywności, w metrach. Wartość barometryczna, już
-    //! przefiltrowana przez firmware — nie całkujemy różnic wysokości samodzielnie
+    //! Total ascent of the whole activity, in meters. A barometric value, already
+    //! filtered by firmware — we do not integrate altitude differences ourselves
     //! (AGENTS.md §4a).
     function getTotalAscent() as Number? {
         var info = _info;
         return (info == null) ? null : info.totalAscent;
     }
 
-    //! Suma zjazdów całej aktywności, w metrach. Activity.Info podaje ją jako
-    //! wartość dodatnią.
+    //! Total descent of the whole activity, in meters. Activity.Info reports it
+    //! as a positive value.
     function getTotalDescent() as Number? {
         var info = _info;
         return (info == null) ? null : info.totalDescent;
     }
 
-    // ------------------------------------------------------ statystyki segmentu
+    // ------------------------------------------------------ segment stats
 
-    //! Ustawia punkt zerowy bieżącego segmentu na aktualne wartości.
+    //! Sets the zero point of the current segment to the current values.
     //!
-    //! Do fazy 5 wołane raz, na starcie aktywności — wtedy „w tym podejściu”
-    //! równa się „od startu”. Od fazy 5 woła to każda zmiana trybu.
+    //! Until phase 5 called once, at activity start — then "in this ascent"
+    //! equals "since start". From phase 5 every mode change calls it.
     function resetSegment() as Void {
         _segStartTimerTime = orZero(getTimerTime());
         _segStartDistance = orZeroFloat(getDistance());
         _segStartAscent = orZero(getTotalAscent());
         _segStartDescent = orZero(getTotalDescent());
 
-        // Bezwarunkowo, niezależnie od kierunku zmiany trybu — MAX ma pokazywać
-        // rekord tego segmentu, nie całego dnia (AGENTS.md §7, niezmiennik 4).
+        // Unconditionally, regardless of the direction of the mode change — MAX should show
+        // this segment's record, not the whole day's (AGENTS.md §7, invariant 4).
         _segMaxSpeed = 0.0;
     }
 
-    //! Średnia prędkość segmentu, w m/s. Liczona z własnych delt, bo firmware
-    //! nie wie o naszym podziale na podejścia i zjazdy.
+    //! Average speed of the segment, in m/s. Computed from our own deltas, because firmware
+    //! knows nothing about our ascent/descent split.
     function getSegmentAverageSpeed() as Float? {
         var time = getSegmentTime();
         var distance = getSegmentDistance();
@@ -163,10 +163,10 @@ class StatsManager {
         return _segMaxSpeed;
     }
 
-    // ------------------------------------------------------- agregaty per tryb
+    // ------------------------------------------------------- per-mode aggregates
 
-    //! Domyka statystyki kończącego się segmentu. Wołane **przed** zmianą trybu,
-    //! bo liczy się tryb segmentu, który właśnie się kończy.
+    //! Finalizes the stats of the segment that is ending. Called **before** the mode change,
+    //! because what counts is the mode of the segment that is just ending.
     function closeSegment(mode as Config.Mode) as Void {
         var time = orZero(getSegmentTime());
         var distance = orZeroFloat(getSegmentDistance());
@@ -186,8 +186,8 @@ class StatsManager {
         }
     }
 
-    //! Zeruje agregaty. Wołane na starcie nowej aktywności — bez tego druga
-    //! wyprawa tego dnia doliczałaby segmenty pierwszej.
+    //! Resets the aggregates. Called at the start of a new activity — without it a second
+    //! trip on the same day would add up the segments of the first.
     function resetActivity() as Void {
         _ascentCount = 0;
         _descentCount = 0;
@@ -198,8 +198,8 @@ class StatsManager {
         _maxDescentSpeed = 0.0;
     }
 
-    //! Migawka na potrzeby ekranu podsumowania. Po session.save() Activity.Info
-    //! przestaje zwracać dane, więc wartości trzeba przepisać, zanim to nastąpi.
+    //! Snapshot for the summary screen. After session.save() Activity.Info stops
+    //! returning data, so the values must be copied before that happens.
     function snapshot(laps as Number) as ActivitySummary {
         var summary = new ActivitySummary();
         summary.elapsedTime = getElapsedTime();

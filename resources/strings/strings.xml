@@ -1,33 +1,33 @@
 <strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
     <string id="AppName">Ski Tour</string>
 
-    <!-- Pasek trybu i tytuły ekranów wspólnych -->
+    <!-- Mode bar and shared screen titles -->
     <string id="ModeAscent">ASCENT</string>
     <string id="ModeDescent">DESCENT</string>
     <string id="TitleHr">HEART RATE</string>
     <string id="TitleStatus">TRIP STATUS</string>
 
-    <!-- Ekran 1 — podstawowy -->
+    <!-- Screen 1 — basic -->
     <string id="LblAscentTime">ASCENT TIME</string>
     <string id="LblDistance">DISTANCE</string>
     <string id="LblHrShort">HR</string>
 
-    <!-- Ekran 2 — przewyższenie -->
+    <!-- Screen 2 — elevation gain -->
     <string id="LblSegmentGain">THIS ASCENT</string>
     
     <string id="LblDescents">DESCENTS</string>
     <string id="LblAltitude">ALTITUDE</string>
 
-    <!-- Ekran 3 — prędkość -->
+    <!-- Screen 3 — speed -->
     <string id="LblSpeed">SPEED</string>
     <string id="LblVAvg">V-AVG</string>
     <string id="LblVMax">V-MAX</string>
 
-    <!-- Ekran 4 — tętno -->
+    <!-- Screen 4 — heart rate -->
     <string id="UnitBpm">bpm</string>
     <string id="LblZone">ZONE</string>
-    <!-- Formy krótkie na ciasną linię ekranu tętna, gdzie kontekst daje tytuł
-         ekranu. Pary LblHrAvg / LblHrMax używa podsumowanie, gdzie kontekstu nie ma. -->
+    <!-- Short forms for the tight line of the heart-rate screen, where the screen
+         title provides context. The LblHrAvg / LblHrMax pair is used by the summary, where there is no context. -->
     <string id="LblAvgShort">AVG</string>
     <string id="LblMaxShort">MAX</string>
     <string id="Zone1">WARM-UP</string>
@@ -36,15 +36,15 @@
     <string id="Zone4">THRESHOLD</string>
     <string id="Zone5">MAXIMUM</string>
 
-    <!-- Ekran 5 — stan wyprawy -->
+    <!-- Screen 5 — tour status -->
     <string id="LblCalories">CALORIES</string>
     <string id="LblTimeShort">TIME</string>
-    <!-- Rzeczownik: godzina startu aktywności. Osobny od ActionStart, który jest
-         czasownikiem na przycisku - ta sama forma po polsku, różne role. -->
+    <!-- Noun: activity start time. Separate from ActionStart, which is a
+         verb on the button - the same form in Polish, different roles. -->
     <string id="LblStart">START</string>
     <string id="LblSunset">UNTIL DARK</string>
 
-    <!-- Etykiety trybu DESCENT -->
+    <!-- DESCENT mode labels -->
     <string id="LblDrop">DOWN</string>
     <string id="LblDescentDrop">THIS DESCENT</string>
     <string id="LblAscents">ASCENTS</string>
@@ -54,12 +54,12 @@
     <string id="LblHrMax">MAX HR</string>
     <string id="TitleEffort">EFFORT</string>
 
-    <!-- Komunikat zmiany trybu -->
+    <!-- Mode change message -->
     <string id="LblSegment">SEGMENT</string>
     <string id="ToastAscentNote">Ascent counter reset</string>
     <string id="ToastDescentNote">MAX reset</string>
 
-    <!-- Podsumowanie po zapisie -->
+    <!-- Summary after saving -->
     <string id="TitleSaved">SAVED</string>
     <string id="AscentOne">ascent</string>
     <string id="AscentFew">ascents</string>
@@ -71,7 +71,7 @@
     <string id="LapFew">laps in FIT file</string>
     <string id="LapMany">laps in FIT file</string>
 
-    <!-- Auto-pauza -->
+    <!-- Auto-pause -->
     <string id="TitlePause">PAUSED</string>
     <string id="ToastAutoPause">AUTO-PAUSE</string>
     <string id="ToastRecording">RESUMED</string>
@@ -84,19 +84,19 @@
     <string id="UnitKcal">kcal</string>
     <string id="UnitMeters">m</string>
 
-    <!-- Ekrany startu i zakończenia -->
+    <!-- Start and finish screens -->
     <string id="GpsLabel">GPS</string>
     <string id="ActionStart">START</string>
     <string id="HintBackExit">BACK - exit</string>
     <string id="GpsUnavailable">GPS UNAVAILABLE</string>
 
-    <!-- Rotujące podsumowanie na ekranie zakończenia (co 3 s) -->
+    <!-- Rotating summary on the finish screen (every 3 s) -->
     <string id="StatTime">ACTIVITY TIME</string>
     <string id="MenuSave">SAVE</string>
     <string id="MenuResume">RESUME</string>
     <string id="MenuDiscard">DISCARD</string>
 
-    <!-- Potwierdzenie odrzucenia i autozapis -->
+    <!-- Discard confirmation and autosave -->
     <string id="ConfirmDiscard1">DISCARD</string>
     <string id="ConfirmDiscard2">ACTIVITY?</string>
     <string id="ConfirmIrreversible">This cannot be undone</string>

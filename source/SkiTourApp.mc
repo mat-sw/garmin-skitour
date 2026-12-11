@@ -2,7 +2,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-//! Punkt wejścia aplikacji Ski Tour.
+//! Entry point of the Ski Tour app.
 class SkiTourApp extends Application.AppBase {
 
     private var _manager as ActivityManager?;
@@ -11,7 +11,7 @@ class SkiTourApp extends Application.AppBase {
         AppBase.initialize();
     }
 
-    //! Widok startowy wraz z obsługą przycisków.
+    //! The initial view together with button handling.
     function getInitialView() as [Views] or [Views, InputDelegates] {
         var manager = new ActivityManager();
         _manager = manager;
@@ -20,7 +20,7 @@ class SkiTourApp extends Application.AppBase {
         return [ view, new SkiTourDelegate(manager, view) ];
     }
 
-    //! Zwolnienie timera i GPS przy wyjściu — inaczej odbiornik zostałby włączony.
+    //! Release the timer and GPS on exit — otherwise the receiver would stay on.
     function onStop(state as Dictionary?) as Void {
         var manager = _manager;
         if (manager != null) {

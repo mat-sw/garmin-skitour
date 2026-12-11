@@ -1,33 +1,33 @@
 #!/usr/bin/env bash
-# Uruchamia symulator Connect IQ (jeśli nie działa) i wgrywa do niego aplikację.
+# Starts the Connect IQ simulator (if not running) and loads the app into it.
 source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
 [[ -f "$REPO_ROOT/bin/SkiTour.prg" ]] || "$REPO_ROOT/tools/build.sh"
 
-# Wykrywanie po pełnej ścieżce binarki SDK — sama nazwa "simulator" występuje
-# w wierszach poleceń zupełnie niezwiązanych programów.
+# Detect by the full path of the SDK binary — the bare name "simulator" appears
+# in the command lines of completely unrelated programs.
 SIM_BIN="$CIQ_SDK_HOME/bin/ConnectIQ.app/Contents/MacOS/simulator"
 [[ -x "$SIM_BIN" ]] || SIM_BIN="$CIQ_SDK_HOME/bin/simulator"
 
 if pgrep -f "$SIM_BIN" >/dev/null 2>&1; then
-  echo "Symulator już działa."
+  echo "Simulator is already running."
 else
-  echo "Uruchamiam symulator…"
+  echo "Starting the simulator…"
   "$CIQ_SDK_HOME/bin/connectiq" >/dev/null 2>&1 &
   for _ in $(seq 1 30); do
     pgrep -f "$SIM_BIN" >/dev/null 2>&1 && break
     sleep 1
   done
   pgrep -f "$SIM_BIN" >/dev/null 2>&1 || {
-    echo "Symulator nie wystartował w ciągu 30 s." >&2; exit 1; }
-  sleep 3   # symulator potrzebuje chwili na otwarcie portu sterującego
+    echo "Simulator did not start within 30 s." >&2; exit 1; }
+  sleep 3   # the simulator needs a moment to open its control port
 fi
 
-echo "Wgrywam bin/SkiTour.prg na ${CIQ_DEVICE}…"
-# monkeydo bywa podpięty do symulatora i strumieniuje wyjście System.println —
-# wtedy nie kończy się sam. To nie jest zawieszenie; przerwij Ctrl+C, gdy skończysz.
+echo "Loading bin/SkiTour.prg onto ${CIQ_DEVICE}…"
+# monkeydo may stay attached to the simulator and stream System.println output —
+# then it does not exit on its own. This is not a hang; press Ctrl+C when done.
 #
-# NIE zabijaj tego procesu z zewnątrz (pkill, kill): SIGTERM dla monkeydo zatrzymuje
-# także aplikację w symulatorze i przyciski przestają reagować. Ponowne uruchomienie
-# sim.sh podmienia aplikację samo, bez sprzątania poprzedniego połączenia.
+# Do NOT kill this process from outside (pkill, kill): SIGTERM to monkeydo also stops
+# the app in the simulator and the buttons stop responding. Re-running sim.sh
+# replaces the app by itself, without cleaning up the previous connection.
 "$CIQ_SDK_HOME/bin/monkeydo" "$REPO_ROOT/bin/SkiTour.prg" "$CIQ_DEVICE"

@@ -2,14 +2,14 @@ import Toybox.Lang;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
 
-//! Formatowanie wartości do postaci pokazywanej na ekranie.
+//! Formatting values into the form shown on screen.
 //!
-//! Wewnątrz aplikacji trzymamy jednostki SI (metry, m/s, milisekundy) i przeliczamy
-//! dopiero tutaj, przy rysowaniu. Każde pole Activity.Info może być null, więc każda
-//! funkcja przyjmuje null i zwraca PLACEHOLDER — widok nie musi tego sprawdzać.
+//! Inside the app we keep SI units (meters, m/s, milliseconds) and convert only here,
+//! at draw time. Every Activity.Info field can be null, so every function accepts null
+//! and returns PLACEHOLDER — the view doesn't have to check.
 module Fmt {
 
-    //! Pokazywane zamiast wartości, której urządzenie jeszcze nie zna.
+    //! Shown instead of a value the device doesn't know yet.
     const PLACEHOLDER = "--";
 
     const MS_PER_SECOND = 1000;
@@ -18,7 +18,7 @@ module Fmt {
     const METERS_PER_KM = 1000.0;
     const MPS_TO_KMH = 3.6;
 
-    //! Czas trwania: "mm:ss" poniżej godziny, "h:mm:ss" powyżej.
+    //! Duration: "mm:ss" under an hour, "h:mm:ss" above.
     function duration(milliseconds as Number?) as String {
         if (milliseconds == null) {
             return PLACEHOLDER;
@@ -34,7 +34,7 @@ module Fmt {
         return minutes.format("%02d") + ":" + seconds.format("%02d");
     }
 
-    //! Dystans w metrach na kilometry z jednym miejscem po przecinku.
+    //! Distance from meters to kilometers with one decimal place.
     function km(meters as Float?) as String {
         if (meters == null) {
             return PLACEHOLDER;
@@ -42,7 +42,7 @@ module Fmt {
         return (meters / METERS_PER_KM).format("%.1f");
     }
 
-    //! Prędkość w m/s na km/h z jednym miejscem po przecinku.
+    //! Speed from m/s to km/h with one decimal place.
     function kmh(metersPerSecond as Float?) as String {
         if (metersPerSecond == null) {
             return PLACEHOLDER;
@@ -50,7 +50,7 @@ module Fmt {
         return (metersPerSecond * MPS_TO_KMH).format("%.1f");
     }
 
-    //! Wysokość albo przewyższenie, pełne metry.
+    //! Altitude or elevation gain, whole meters.
     function meters(value as Numeric?) as String {
         if (value == null) {
             return PLACEHOLDER;
@@ -58,7 +58,7 @@ module Fmt {
         return value.format("%d");
     }
 
-    //! Przewyższenie w górę: "+624".
+    //! Elevation gain upward: "+624".
     function gain(value as Numeric?) as String {
         if (value == null) {
             return PLACEHOLDER;
@@ -66,11 +66,11 @@ module Fmt {
         return "+" + value.toNumber().format("%d");
     }
 
-    //! Przewyższenie w dół: "-482". Activity.Info podaje totalDescent jako wartość
-    //! dodatnią, znak dokładamy tutaj.
+    //! Elevation loss downward: "-482". Activity.Info reports totalDescent as a positive
+    //! value, we add the sign here.
     //!
-    //! Używamy dywisu, nie minusa typograficznego — U+2212 nie ma glifu w foncie
-    //! fr255 i renderuje się jako pusty prostokąt (docs/EKRANY.md).
+    //! We use a hyphen, not the typographic minus — U+2212 has no glyph in the fr255 font
+    //! and renders as an empty rectangle (docs/EKRANY.md).
     function loss(value as Numeric?) as String {
         if (value == null) {
             return PLACEHOLDER;
@@ -85,7 +85,7 @@ module Fmt {
         return value.format("%d");
     }
 
-    //! Godzina zegarowa z momentu w czasie, np. dla początku aktywności.
+    //! Wall-clock time of a moment in time, e.g. for the start of the activity.
     function clockAt(moment as Time.Moment?) as String {
         if (moment == null) {
             return PLACEHOLDER;
@@ -94,8 +94,8 @@ module Fmt {
         return when.hour.format("%02d") + ":" + when.min.format("%02d");
     }
 
-    //! Czas w postaci "h:mm" — dla wartości, przy których sekundy nie mają znaczenia,
-    //! jak czas pozostały do zmroku.
+    //! Time as "h:mm" — for values where seconds don't matter,
+    //! like the time remaining until dusk.
     function hoursMinutes(totalSeconds as Number?) as String {
         if (totalSeconds == null) {
             return PLACEHOLDER;
@@ -105,8 +105,8 @@ module Fmt {
         return hours.format("%d") + ":" + minutes.format("%02d");
     }
 
-    //! Polska odmiana rzeczownika po liczebniku: 1 podejście, 2 podejścia,
-    //! 5 podejść. Bez tego aplikacja pisałaby „4 podejść”.
+    //! Polish noun inflection after a numeral: 1 podejście, 2 podejścia,
+    //! 5 podejść. Without it the app would write „4 podejść”.
     function plural(count as Number, one as String, few as String,
                     many as String) as String {
         if (count == 1) {

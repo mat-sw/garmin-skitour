@@ -1,10 +1,10 @@
 import Toybox.Lang;
 
-//! Migawka statystyk zrobiona w chwili zapisu aktywności.
+//! A snapshot of the stats taken at the moment the activity is saved.
 //!
-//! Ekran podsumowania **nie może** czytać Activity.Info: po session.save() sesja
-//! przestaje istnieć i firmware zwraca zera oraz nulle. Bez migawki wartości
-//! pokazują się przez ułamek sekundy, po czym gasną.
+//! The summary screen **must not** read Activity.Info: after session.save() the session
+//! ceases to exist and the firmware returns zeros and nulls. Without the snapshot the values
+//! show up for a fraction of a second and then vanish.
 class ActivitySummary {
 
     var elapsedTime as Number?;
@@ -32,8 +32,8 @@ class ActivitySummary {
     function initialize() {
     }
 
-    //! Średnia prędkość podejść, w m/s. Liczona z agregatów, bo firmware nie wie
-    //! o naszym podziale na podejścia i zjazdy.
+    //! Average ascent speed, in m/s. Computed from aggregates, because the firmware doesn't
+    //! know about our split into ascents and descents.
     function getAscentAverageSpeed() as Float? {
         return averageOf(ascentDistance, ascentTime);
     }

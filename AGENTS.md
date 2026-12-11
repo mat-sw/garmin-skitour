@@ -1,81 +1,81 @@
-# AGENTS.md — instrukcje dla agentów AI
+# AGENTS.md — instructions for AI agents
 
-Ten plik jest kontraktem pracy dla każdego agenta (Claude Code, Opencode, Copilot, Cursor)
-działającego w tym repo. Czytaj go w całości **przed** pierwszą zmianą w kodzie.
+This file is the working contract for every agent (Claude Code, Opencode, Copilot, Cursor)
+operating in this repo. Read it in full **before** making your first code change.
 
-Zakres produktu opisuje [`README.md`](README.md), układ ekranów [`docs/EKRANY.md`](docs/EKRANY.md).
-Ten plik mówi *jak* pracować.
-
----
-
-## 1. Projekt w jednym zdaniu
-
-Natywna aplikacja Garmin Connect IQ (**Device App**, Monkey C) dla **Forerunner 255**,
-rejestrująca wycieczki ski-tourowe jako jedną aktywność GPS podzieloną na naprzemienne
-segmenty **ASCENT** (podejście) i **DESCENT** (zjazd), przełączane ręcznie przyciskiem.
+The product scope is described in [`README.md`](README.md), the screen layout in [`docs/EKRANY.md`](docs/EKRANY.md).
+This file says *how* to work.
 
 ---
 
-## 2. Środowisko
+## 1. The project in one sentence
 
-Repozytorium jest **wolne od ścieżek bezwzględnych** — patrz §15. Wszystko, co zależy
-od maszyny, siedzi w `.env.local` (poza gitem, szablon w `.env.example`).
+A native Garmin Connect IQ app (**Device App**, Monkey C) for the **Forerunner 255**
+that records ski-touring trips as a single GPS activity split into alternating
+**ASCENT** and **DESCENT** segments, switched manually with a button.
 
-| Element | Skąd |
+---
+
+## 2. Environment
+
+The repository is **free of absolute paths** — see §15. Everything that depends
+on the machine lives in `.env.local` (outside git, template in `.env.example`).
+
+| Item | Source |
 |---|---|
-| SDK | `CIQ_SDK_HOME` z `.env.local`, inaczej auto-detekcja z `current-sdk.cfg` |
-| Urządzenie docelowe | `CIQ_DEVICE` (domyślnie `fr255`; obsługiwany też `fr255m`) |
-| Klucz dewelopera | `CIQ_DEVELOPER_KEY` z `.env.local` — plik trzymany **poza** repo |
-| Docs API offline | `$CIQ_SDK_HOME/doc/Toybox/**` |
+| SDK | `CIQ_SDK_HOME` from `.env.local`, otherwise auto-detected from `current-sdk.cfg` |
+| Target device | `CIQ_DEVICE` (default `fr255`; `fr255m` is also supported) |
+| Developer key | `CIQ_DEVELOPER_KEY` from `.env.local` — the file is kept **outside** the repo |
+| Offline API docs | `$CIQ_SDK_HOME/doc/Toybox/**` |
 
-Wersja SDK, na której projekt był weryfikowany: **Connect IQ 9.2.0**.
+SDK version the project was verified against: **Connect IQ 9.2.0**.
 
-## 3. Twarde fakty o Forerunner 255
+## 3. Hard facts about the Forerunner 255
 
-Odczytane z `Devices/fr255/{compiler,simulator}.json` w SDK — nie z pamięci.
+Read from `Devices/fr255/{compiler,simulator}.json` in the SDK — not from memory.
 
-- **API level 5.2.0** (`deviceGroup: "API level 5.2"`). API nowsze niż 5.2.0 **nie istnieje** na tym zegarku.
-- **Ekran:** 260 × 260 px, okrągły (`round-260x260`), typ **MIP**, **8 bpp = 64 kolory**.
-- **Uwaga o wariantach:** `fr255` i `fr255m` mają 260 × 260 (`round-260x260`), ale
-  **`fr255s` i `fr255sm` mają 218 × 218** (`round-218x218`). Siatka układu w `docs/EKRANY.md`
-  jest wyliczona dla 260 × 260, więc małe warianty są **poza zakresem** — dodanie ich wymaga
-  osobnego zestawu współrzędnych. Nie wpisuj ich do `manifest.xml` „na zapas”.
-- **Brak ekranu dotykowego.** Cała obsługa wyłącznie przyciskami.
-- **Limit pamięci Device App:** 524 288 B (512 KB).
-- **Barometr:** obecny (`Activity.Info.ambientPressure` ma `fr255` na liście Supported Devices),
-  więc `Activity.Info.altitude`, `totalAscent` i `totalDescent` są barometryczne, nie GPS-owe.
+- **API level 5.2.0** (`deviceGroup: "API level 5.2"`). APIs newer than 5.2.0 **do not exist** on this watch.
+- **Display:** 260 × 260 px, round (`round-260x260`), **MIP** type, **8 bpp = 64 colors**.
+- **Note on variants:** `fr255` and `fr255m` are 260 × 260 (`round-260x260`), but
+  **`fr255s` and `fr255sm` are 218 × 218** (`round-218x218`). The layout grid in `docs/EKRANY.md`
+  is computed for 260 × 260, so the small variants are **out of scope** — adding them requires
+  a separate set of coordinates. Do not add them to `manifest.xml` "just in case".
+- **No touchscreen.** All input is buttons only.
+- **Device App memory limit:** 524,288 B (512 KB).
+- **Barometer:** present (`fr255` is in the Supported Devices list of `Activity.Info.ambientPressure`),
+  so `Activity.Info.altitude`, `totalAscent` and `totalDescent` are barometric, not GPS-based.
 - **GNSS:** GPS L1/L5, GALILEO L1/L5, GLONASS, BEIDOU L1/L5, **SatIQ**.
-- **Fonty systemowe:** `xtiny, tiny, small, medium, large` oraz numeryczne
-  `numberMild, numberMedium, numberHot, numberThaiHot`. Fontów `FONT_AUX*` **nie ma**.
-- **Uprawnienia w `manifest.xml`:** każdy moduł wymagający uprawnienia ma **własny** wpis.
-  Aktualnie: `Positioning` (`Toybox.Position`), `Fit` (`Toybox.ActivityRecording`),
-  `FitContributor` (własne pola FIT — samo `Fit` **nie wystarcza**), `UserProfile`
-  (strefy tętna). Kompilator mówi wprost, którego brakuje: `Permission 'X' required for…`.
-  Nie zakładaj, że jedno uprawnienie obsłuży pokrewny moduł.
-- **Glify:** polskie znaki diakrytyczne i `Σ` renderują się poprawnie, ale minus
-  typograficzny `−` (U+2212) daje **pusty prostokąt**. Do wartości ujemnych używaj
-  dywizu `-`. Pełna lista sprawdzonych znaków: `docs/EKRANY.md`.
+- **System fonts:** `xtiny, tiny, small, medium, large` and the numeric
+  `numberMild, numberMedium, numberHot, numberThaiHot`. There are **no** `FONT_AUX*` fonts.
+- **Permissions in `manifest.xml`:** every module that needs a permission has its **own** entry.
+  Currently: `Positioning` (`Toybox.Position`), `Fit` (`Toybox.ActivityRecording`),
+  `FitContributor` (custom FIT fields — `Fit` alone is **not enough**), `UserProfile`
+  (heart rate zones). The compiler says outright which one is missing: `Permission 'X' required for…`.
+  Do not assume that one permission covers a related module.
+- **Glyphs:** Polish diacritics and `Σ` render correctly, but the typographic
+  minus `−` (U+2212) produces an **empty rectangle**. Use the hyphen `-` for negative
+  values. Full list of verified characters: `docs/EKRANY.md`.
 
-### Przyciski — zachowanie potwierdzone na fizycznym zegarku
+### Buttons — behavior confirmed on a physical watch
 
-| Klawisz CIQ | Fizyczny | Natywne zachowanie w aktywności |
+| CIQ key | Physical | Native behavior during an activity |
 |---|---|---|
-| `esc` | BACK, prawy dolny | **dodaje okrążenie (LAP)** |
-| `enter` | START/STOP, prawy górny | pauza, po chwili menu: wznów / zapisz / okrążenie / powrót do startu / odrzuć |
-| `up` | lewy środkowy | poprzedni ekran (long-press: menu systemowe) |
-| `down` | lewy dolny | następny ekran |
-| — | LIGHT, lewy górny | obsługiwany przez system, aplikacja go nie widzi |
+| `esc` | BACK, lower right | **adds a lap (LAP)** |
+| `enter` | START/STOP, upper right | pause, after a moment a menu: resume / save / lap / back to start / discard |
+| `up` | middle left | previous screen (long-press: system menu) |
+| `down` | lower left | next screen |
+| — | LIGHT, upper left | handled by the system, the app does not see it |
 
-Aplikacja **odwzorowuje ten sam układ**, żeby nie uczyć użytkownika drugiego zestawu odruchów.
+The app **mirrors this same layout**, so the user does not have to learn a second set of reflexes.
 
 ---
 
-## 4. ZASADA NR 1 — nie zgaduj API
+## 4. RULE #1 — do not guess the API
 
-To najczęstszy sposób, w jaki agent psuje ten projekt: wymyśla metodę, która istnieje
-na fēnix 7, ale nie na FR255 — albo nie istnieje wcale.
+This is the most common way an agent breaks this project: it invents a method that exists
+on the fēnix 7 but not on the FR255 — or does not exist at all.
 
-**Przed użyciem dowolnego symbolu Toybox uruchom weryfikator:**
+**Before using any Toybox symbol, run the verifier:**
 
 ```bash
 python3 tools/ciq-api.py Session.addLap
@@ -83,352 +83,354 @@ python3 tools/ciq-api.py SUB_SPORT_BACKCOUNTRY
 python3 tools/ciq-api.py --list Toybox/ActivityRecording
 ```
 
-Interpretacja wyniku:
+Reading the result:
 
-| Wynik | Znaczenie |
+| Result | Meaning |
 |---|---|
-| `OK (fr255 na liscie Supported Devices)` | Używaj. |
-| `OK (brak listy urzadzen)` | Używaj — API bez ograniczeń sprzętowych. |
-| `NIEDOSTEPNE NA fr255` | **Nie używaj.** Znajdź alternatywę. |
-| `BRAK: ... nie wystepuje` | **API nie istnieje.** Nie pisz kodu „na wyczucie”. |
+| `OK (fr255 is in the Supported Devices list)` | Use it. |
+| `OK (no device list)` | Use it — an API with no hardware restrictions. |
+| `NOT AVAILABLE ON fr255` | **Do not use it.** Find an alternative. |
+| `MISSING: ... is not in the SDK documentation` | **The API does not exist.** Do not write code "by feel". |
 
-Dodatkowo:
-- sprawdź `since` — jeśli > `5.2.0`, API nie jest dostępne na FR255 mimo obecności w docach SDK;
-- stałe wymagające sprzętu (np. `CONFIGURATION_SAT_IQ`) potwierdź dodatkowo
-  w `Devices/fr255/simulator.json`.
+Additionally:
+- check `since` — if it is > `5.2.0`, the API is not available on the FR255 even though it appears in the SDK docs;
+- for constants that require hardware (e.g. `CONFIGURATION_SAT_IQ`), also confirm
+  in `Devices/fr255/simulator.json`.
 
-Jeżeli po weryfikacji nadal nie masz pewności — **napisz o tym i zapytaj**.
-Zgłoszenie niepewności jest tańsze niż kod, który nie kompiluje się na urządzeniu.
+If you are still unsure after verification — **say so and ask**.
+Reporting uncertainty is cheaper than code that does not compile on the device.
 
-### Dokumentacja SDK nie wystarcza — firmware ma ostatnie słowo
+### SDK documentation is not enough — the firmware has the last word
 
-Zaobserwowane na fizycznym FR255 (firmware 29.05, ConnectIQ **6.0.2** — nowszy niż
-5.2.0 z profilu urządzenia w SDK): `Position.enableLocationEvents()` z opcją
-`:configuration => CONFIGURATION_SAT_IQ` **rzuca wyjątek**, mimo że:
+Observed on a physical FR255 (firmware 29.05, ConnectIQ **6.0.2** — newer than the
+5.2.0 in the device profile in the SDK): `Position.enableLocationEvents()` with the option
+`:configuration => CONFIGURATION_SAT_IQ` **throws an exception**, even though:
 
-- stała istnieje w dokumentacji SDK od API 3.3.6,
-- profil `fr255` deklaruje `SATIQ` w `constellationConfiguration`,
-- kompilator przyjmuje wywołanie bez zastrzeżeń,
-- w symulatorze działa poprawnie.
+- the constant has been in the SDK documentation since API 3.3.6,
+- the `fr255` profile declares `SATIQ` in `constellationConfiguration`,
+- the compiler accepts the call without complaint,
+- it works correctly in the simulator.
 
-Wniosek na przyszłość: `tools/ciq-api.py` mówi, czy API **istnieje**, a nie czy
-**zadziała**. Każde wywołanie zewnętrznego modułu, od którego zależy start aplikacji,
-opakuj w `try/catch` z sensownym zachowaniem awaryjnym. Wyjątek w konstruktorze
-zabija aplikację, zanim powstanie widok — użytkownik widzi „IQ!” i nie ma z czego
-wywnioskować przyczyny.
+Lesson for the future: `tools/ciq-api.py` tells you whether an API **exists**, not whether it
+will **work**. Wrap every call to an external module that the app's startup depends on
+in `try/catch` with sensible fallback behavior. An exception in a constructor
+kills the app before the view is created — the user sees "IQ!" and has nothing
+to infer the cause from.
 
-Dotyczy w szczególności: `Position`, `Weather`, `UserProfile`, `Attention` — modułów
-zależnych od uprawnień, sprzętu albo danych, których może nie być.
+This applies in particular to: `Position`, `Weather`, `UserProfile`, `Attention` — modules
+that depend on permissions, hardware, or data that may not be there.
 
-## 4a. ZASADA NR 2 — nie przepisuj tego, co robi firmware
+## 4a. RULE #2 — do not reimplement what the firmware does
 
-FR255 liczy już przewyższenie, dystans, prędkość średnią i maksymalną — z filtracją,
-której nie odtworzysz. Własne całkowanie różnic wysokości co sekundę to klasyczne miejsce,
-w którym amatorskie aplikacje pokazują +2400 m na trasie mającej 1200 m.
+The FR255 already computes elevation gain, distance, average and maximum speed — with filtering
+you cannot reproduce. Integrating altitude differences yourself every second is the classic place
+where amateur apps show +2400 m on a route that has 1200 m.
 
-- Czytaj gotowe wartości z `Activity.Info`: `timerTime`, `elapsedDistance`, `altitude`,
+- Read ready-made values from `Activity.Info`: `timerTime`, `elapsedDistance`, `altitude`,
   `totalAscent`, `totalDescent`, `averageSpeed`, `maxSpeed`, `currentHeartRate`.
-- Sam licz **wyłącznie różnice względem początku segmentu** (`wartość_teraz − wartość_na_starcie_lapu`).
-- Nie implementuj własnego filtru wysokości, wygładzania prędkości ani detekcji ruchu
-  poza histerezą auto-pauzy.
+- Compute **only differences relative to the start of the segment** (`value_now − value_at_lap_start`).
+- Do not implement your own altitude filter, speed smoothing, or motion detection
+  beyond the auto-pause hysteresis.
 
 ---
 
-## 5. Budowanie i uruchamianie
+## 5. Building and running
 
 ```bash
-cp .env.example .env.local     # raz, po sklonowaniu — uzupełnij ścieżkę do klucza
+cp .env.example .env.local     # once, after cloning — fill in the path to the key
 
-./tools/build.sh               # kompilacja debug (-w -l 2)
-./tools/build.sh --release     # wersja do publikacji
-./tools/sim.sh                 # symulator + wgranie aplikacji
+./tools/build.sh               # debug build (-w -l 2)
+./tools/build.sh --release     # release build
+./tools/sim.sh                 # simulator + app upload
 ```
 
-Flagi `-w` (warningi) i `-l 2` (type check „informative”) są wbudowane w `build.sh`
-i **obowiązkowe**. Warning w Monkey C to zwykle przyszły crash.
+The flags `-w` (warnings) and `-l 2` (type check "informative") are built into `build.sh`
+and are **mandatory**. A warning in Monkey C is usually a future crash.
 
-**Każda faza musi się kompilować.** Nie oddawaj pracy, która nie przechodzi `build.sh`.
+**Every phase must compile.** Do not hand over work that does not pass `build.sh`.
 
 ---
 
-## 6. Architektura
+## 6. Architecture
 
-Struktura bez rozrostu:
+Structure without sprawl:
 
 ```
 source/
-  SkiTourApp.mc        # AppBase: cykl życia, wejście
-  SkiTourView.mc       # rysowanie ekranów danych
-  SkiTourDelegate.mc   # mapowanie przycisków na akcje
-  ActivityManager.mc   # Session, GPS, lapy, pola FIT — jedyne miejsce dotykające ActivityRecording
-  ActivityState.mc     # maszyna stanów + tryb ASCENT/DESCENT
-  AutoPauseManager.mc  # histereza auto-pauzy
-  StatsManager.mc      # statystyki total / ascent / descent
-  Fmt.mc               # formatowanie wartości do postaci ekranowej
-  Config.mc            # WSZYSTKIE stałe strojeniowe
+  SkiTourApp.mc        # AppBase: lifecycle, entry point
+  SkiTourView.mc       # drawing the data screens
+  SkiTourDelegate.mc   # mapping buttons to actions
+  ActivityManager.mc   # Session, GPS, laps, FIT fields — the only place touching ActivityRecording
+  ActivityState.mc     # state machine + ASCENT/DESCENT mode
+  AutoPauseManager.mc  # auto-pause hysteresis
+  StatsManager.mc      # total / ascent / descent statistics
+  Fmt.mc               # formatting values into on-screen form
+  Config.mc            # ALL tuning constants
 resources/
 docs/
-  EKRANY.md            # układ ekranów i mapa przycisków
-  TESTY.md             # scenariusze testowe i pomiary
+  EKRANY.md            # screen layout and button map
+  TESTY.md             # test scenarios and measurements
 tools/
   build.sh sim.sh env.sh
-  ciq-api.py           # weryfikator API
-  make-test-track.py   # trasa GPX do testów w symulatorze
-  check-privacy.sh     # kontrola przed upublicznieniem repo
+  ciq-api.py           # API verifier
+  make-test-track.py   # GPX track for simulator tests
+  check-privacy.sh     # check before making the repo public
 ```
 
-Reguły:
-- **Nie mnóż klas.** Jeśli nowa klasa nie usuwa duplikacji ani nie izoluje API — nie twórz jej.
-- `ActivityManager` to jedyny moduł wołający `Toybox.ActivityRecording`. Reszta kodu go nie zna.
-- `View` **nie liczy** — tylko czyta gotowe wartości ze `StatsManager` i rysuje.
-- Wewnątrz aplikacji obowiązują jednostki SI (metry, m/s, milisekundy). Przeliczenie
-  na kilometry i km/h następuje wyłącznie w `Fmt`, przy rysowaniu.
-- Każde pole `Activity.Info` może być `null`. Obsługą zajmuje się `Fmt` — zwraca `--`.
-  Widok nie ma prawa sprawdzać `null` samodzielnie.
-- Najpierw działające MVP, refaktor dopiero potem.
+Rules:
+- **Do not multiply classes.** If a new class does not remove duplication or isolate an API, do not create it.
+- `ActivityManager` is the only module calling `Toybox.ActivityRecording`. The rest of the code does not know it.
+- The `View` **does not compute** — it only reads ready-made values from `StatsManager` and draws.
+- Inside the app, SI units apply (meters, m/s, milliseconds). Conversion
+  to kilometers and km/h happens only in `Fmt`, at draw time.
+- Every `Activity.Info` field can be `null`. `Fmt` handles it — it returns `--`.
+  The view must not check for `null` on its own.
+- A working MVP first, refactoring only afterwards.
 
-## 7. Maszyna stanów — kontrakt
+## 7. State machine — the contract
 
-Stany (`StateId`): `IDLE → RECORDING ⇄ PAUSED` (auto-pauza); `RECORDING` / `PAUSED → FINISHED`
-(pauza ręczna z menu Wznów / Zapisz / Odrzuć) `→ SUMMARY → IDLE`; długa pauza prowadzi do `AUTOSAVE`.
-Tryb ASCENT / DESCENT to osobna oś (`Config.Mode`), nie stan — zmienia go BACK bez zmiany stanu.
+States (`StateId`): `IDLE → RECORDING ⇄ PAUSED` (auto-pause); `RECORDING` / `PAUSED → FINISHED`
+(manual pause from the menu RESUME / SAVE / DISCARD) `→ SUMMARY → IDLE`; a long pause leads to `AUTOSAVE`.
+The ASCENT / DESCENT mode is a separate axis (`Config.Mode`), not a state — BACK changes it without changing the state.
 
-Akcje przycisków w stanie nagrywania:
+Button actions in the recording state:
 
-| Klawisz | Akcja |
+| Key | Action |
 |---|---|
-| `esc` (BACK) | **zmiana trybu** ASCENT ⇄ DESCENT + `Session.addLap()` |
-| `enter` (START/STOP) | pauza ręczna → menu: **Wznów / Zapisz / Odrzuć** |
-| `up` / `down` | poprzedni / następny ekran danych |
+| `esc` (BACK) | **mode change** ASCENT ⇄ DESCENT + `Session.addLap()` |
+| `enter` (START/STOP) | manual pause → menu: **RESUME / SAVE / DISCARD** |
+| `up` / `down` | previous / next data screen |
 
-W pauzie ręcznej (menu po START/STOP), jak w natywnych aktywnościach Garmina:
+In manual pause (the menu after START/STOP), as in native Garmin activities:
 
-| Klawisz | W menu | Na ekranach danych (menu schowane) |
+| Key | In the menu | On data screens (menu hidden) |
 |---|---|---|
-| `esc` (BACK) | chowa menu — pauza trwa, ekrany danych z **czerwono-różowym pierścieniem** na obręczy | zmiana trybu (wznawia, niezmiennik 9) |
-| `enter` (START/STOP) | zatwierdza pozycję | **wznawia** |
-| `up` / `down` | wybór pozycji | poprzedni / następny ekran danych |
+| `esc` (BACK) | hides the menu — the pause continues, data screens show a **red-pink ring** on the bezel | mode change (resumes, invariant 9) |
+| `enter` (START/STOP) | confirms the selected item | **resumes** |
+| `up` / `down` | item selection | previous / next data screen |
 
-Pierścień oznacza wyłącznie pauzę ręczną. Auto-pauza ma własny ekran `PAUSED`
-— użytkownik musi od razu widzieć, czy zegarek czeka na niego, czy na prędkość.
+The ring means manual pause only. Auto-pause has its own `PAUSED` screen
+— the user must see at once whether the watch is waiting for them or for speed.
 
-Niezmienniki, których agentowi nie wolno złamać:
-1. Zmiana trybu **nigdy** nie kończy sesji ani nie wyłącza GPS.
-2. Zmiana trybu **nigdy** nie zeruje statystyk całej aktywności (czas, dystans, suma przewyższeń).
-3. Zmiana trybu **zawsze** tworzy nowy lap (`Session.addLap()`) i zeruje statystyki bieżącego segmentu.
-4. `MAX SPEED` resetuje się na starcie każdego segmentu DESCENT.
-5. Auto-pauza nie zmienia trybu ASCENT/DESCENT i **nie** tworzy lapu.
-6. Pauza — ręczna i automatyczna — jest realizowana przez `Session.stop()` / `Session.start()`,
-   żeby czas w pliku FIT był prawdziwy. Nie prowadź własnego „moving time” obok.
-7. Menu pod START/STOP zawiera **wyłącznie `Wznów / Zapisz / Odrzuć`**. Bez pozycji
-   „Okrążenie” — lap powstaje wyłącznie przy zmianie trybu przyciskiem BACK. Dwa sposoby
-   na to samo zdarzenie tylko myliłyby użytkownika.
-8. Pauza ręczna **nie tworzy lapu**, tak jak w natywnych aktywnościach Garmina.
-   Zatrzymuje też licznik aktywności: pole `CZAS AKTYWNOŚCI` czyta `timerTime`,
-   nie `elapsedTime`. To drugie liczy czas zegarowy i rośnie także w pauzie.
-9. Zmiana trybu na taki, w którym auto-pauza nie działa, **wznawia nagrywanie**.
-   Bez tej reguły użytkownik, który przełączył się na ASCENT w trakcie auto-pauzy,
-   zostałby w pauzie, z której nic by go nie wyciągnęło. Do potwierdzenia w #10.
+Invariants the agent must not break:
+1. A mode change **never** ends the session or turns off GPS.
+2. A mode change **never** resets whole-activity statistics (time, distance, total elevation gain).
+3. A mode change **always** creates a new lap (`Session.addLap()`) and resets the current segment's statistics.
+4. `V-MAX` resets at the start of every DESCENT segment.
+5. Auto-pause does not change the ASCENT/DESCENT mode and does **not** create a lap.
+6. Pause — manual and automatic — is implemented with `Session.stop()` / `Session.start()`,
+   so that the time in the FIT file is true. Do not keep your own "moving time" alongside it.
+7. The menu under START/STOP contains **only `RESUME / SAVE / DISCARD`**. No
+   "Lap" item — a lap is created only on a mode change with the BACK button. Two ways
+   to do the same thing would only confuse the user.
+8. Manual pause **does not create a lap**, just like in native Garmin activities.
+   It also stops the activity timer: the `ACTIVITY TIME` field reads `timerTime`,
+   not `elapsedTime`. The latter counts wall-clock time and keeps growing during a pause.
+9. A mode change to one in which auto-pause does not apply **resumes recording**.
+   Without this rule, a user who switched to ASCENT during an auto-pause
+   would stay in a pause that nothing would get them out of. To be confirmed in #10.
 
-## 8. Parametry strojeniowe
+## 8. Tuning parameters
 
-Wszystkie progi w **jednym** pliku `source/Config.mc`. Zero magicznych liczb w logice.
+All thresholds in **one** file, `source/Config.mc`. Zero magic numbers in logic.
 
 ```
-// Auto-pauza — TYLKO w trybie DESCENT
-AUTOPAUSE_IN_ASCENT   = false   // podejście pauzujemy ręcznie (START/STOP)
+// Auto-pause — ONLY in DESCENT mode
+AUTOPAUSE_IN_ASCENT   = false   // we pause ascents manually (START/STOP)
 AUTOPAUSE_IN_DESCENT  = true
 
-PAUSE_SPEED_KMH       = 3.0     // poniżej tego → kandydat do pauzy
-RESUME_SPEED_KMH      = 4.0     // powyżej tego → wznowienie (histereza)
-PAUSE_DELAY_SEC       = 3       // jak długo poniżej progu, zanim pauza zadziała
+PAUSE_SPEED_KMH       = 3.0     // below this → pause candidate
+RESUME_SPEED_KMH      = 4.0     // above this → resume (hysteresis)
+PAUSE_DELAY_SEC       = 3       // how long below the threshold before the pause kicks in
 
-// Autozapis po długiej pauzie, jak w natywnych aktywnościach
-AUTOSAVE_AFTER_SEC     = 1800   // 30 minut w pauzie
-AUTOSAVE_COUNTDOWN_SEC = 30     // tyle na anulowanie, z wibracją na 30/20/10
+// Autosave after a long pause, as in native activities
+AUTOSAVE_AFTER_SEC     = 1800   // 30 minutes in pause
+AUTOSAVE_COUNTDOWN_SEC = 30     // time to cancel, with vibration at 30/20/10
 ```
 
-**Dlaczego auto-pauza jest wyłączona na podejściu:** marszowe tempo na fokach w stromym
-terenie to realnie 2–3 km/h. Próg 3 km/h włączałby pauzę w trakcie normalnego podejścia.
-Nie „napraw” tego, obniżając próg globalnie — progi zjazdowe są dobre i mają zostać.
+**Why auto-pause is disabled on ascents:** walking pace on skins in steep
+terrain is realistically 2–3 km/h. A 3 km/h threshold would trigger a pause in the middle of a normal ascent.
+Do not "fix" this by lowering the threshold globally — the descent thresholds are right and must stay.
 
-**Auto-pauza w buildzie debug jest wyłączona.** `Config.autoPauseApplies()` ma dwa
-warianty wybierane adnotacją przy kompilacji: `./tools/build.sh` wyłącza auto-pauzę,
-`./tools/build.sh --release` włącza. Wymuszenie: `CIQ_AUTOPAUSE=on|off` w `.env.local`.
-Skrypt zawsze wypisuje stan, żeby to nigdy nie było niespodzianką.
+**Auto-pause is disabled in the debug build.** `Config.autoPauseApplies()` has two
+variants selected by an annotation at compile time: `./tools/build.sh` disables auto-pause,
+`./tools/build.sh --release` enables it. Override: `CIQ_AUTOPAUSE=on|off` in `.env.local`.
+The script always prints the state, so it is never a surprise.
 
-Adnotacje wyklucza się **wyłącznie przez plik jungle** (`base.excludeAnnotations`);
-opcja `-x` jest przestarzała i niekompatybilna z `-f`. `build.sh` generuje w tym celu
-`bin/autopause.jungle` i przekazuje `-f "monkey.jungle;bin/autopause.jungle"`.
+Annotations are excluded **only through the jungle file** (`base.excludeAnnotations`);
+the `-x` option is deprecated and incompatible with `-f`. `build.sh` generates
+`bin/autopause.jungle` for this and passes `-f "monkey.jungle;bin/autopause.jungle"`.
 
-Progi trafiają też do **tekstu na ekranie** (`poniżej 3.0 km/h przez 3 s`, `> 4.0 km/h`) —
-komunikaty są składane z tych stałych, więc zmiana progu automatycznie aktualizuje to,
-co widzi użytkownik. Nie wpisuj wartości progów do `strings.xml`.
+The thresholds also end up in the **on-screen text** (`below 3.0 km/h for 3 s`, `> 4.0 km/h`) —
+the messages are assembled from these constants, so changing a threshold automatically updates
+what the user sees. Do not put threshold values into `strings.xml`.
 
-## 9. Bateria — twarde reguły
+## 9. Battery — hard rules
 
-Aplikacja ma przeżyć wielogodzinną wycieczkę.
+The app must survive a multi-hour trip.
 
-**Największy pojedynczy lewar to konfiguracja GNSS, nie liczba odrysowań.** Ekran MIP świeci
-cały czas niezależnie od nas; odbiornik multiband (GPS L1+L5) potrafi skrócić czas pracy
-kilkukrotnie. Domyślnie używamy `Position.CONFIGURATION_SAT_IQ` (adaptacyjny, wspierany na fr255);
-multiband wyłącznie jako świadomy wybór użytkownika, nigdy jako domyślny.
+**The single biggest lever is the GNSS configuration, not the number of redraws.** The MIP display is lit
+all the time regardless of us; a multiband receiver (GPS L1+L5) can cut runtime
+several times over. By default we use `Position.CONFIGURATION_SAT_IQ` (adaptive, supported on fr255);
+multiband only as a conscious user choice, never as the default.
 
-Poza tym:
-- `WatchUi.requestUpdate()` **wyłącznie** gdy dane faktycznie się zmieniły albo raz na sekundę timera — nigdy w pętli.
-- Zero **dających się wyciągnąć** alokacji w `onUpdate()`. Bufory, tablice, zasoby
-  tekstowe i stringi składane wyłącznie ze stałych twórz raz, w `initialize()`.
-  Formatowanie zmiennych wartości (`Fmt.duration`, `Fmt.km`) alokuje z definicji
-  i jest w porządku — nie da się sformatować liczby bez utworzenia stringa.
-- Ciężkie obliczenia (średnie, konwersje) rób w handlerze danych, nie w rysowaniu.
-- Nie odpytuj `Activity.getActivityInfo()` wielokrotnie w jednym cyklu — pobierz raz, przekaż dalej.
+Beyond that:
+- `WatchUi.requestUpdate()` **only** when data has actually changed or once per second of the timer — never in a loop.
+- Zero **avoidable** allocations in `onUpdate()`. Create buffers, arrays, text
+  resources and strings assembled only from constants once, in `initialize()`.
+  Formatting variable values (`Fmt.duration`, `Fmt.km`) allocates by definition
+  and is fine — you cannot format a number without creating a string.
+- Do heavy computation (averages, conversions) in the data handler, not in drawing.
+- Do not poll `Activity.getActivityInfo()` multiple times in one cycle — fetch it once, pass it on.
 
 ---
 
-## 10. Commity
+## 10. Commits
 
 Format:
 
 ```
-#<numer-issue> | <krótki, treściwy opis w trybie rozkazującym>
+#<issue-number> | <short, substantive description in the imperative mood>
 ```
 
-Przykłady:
+The description is written in English.
+
+Examples:
 
 ```
-#12 | Dodaj maszynę stanów ASCENT/DESCENT z przełączaniem przyciskiem BACK
-#12 | Zeruj max speed przy wejściu w segment DESCENT
-Popraw literówkę w README
+#12 | Add ASCENT/DESCENT state machine with mode switching on the BACK button
+#12 | Reset max speed on entering a DESCENT segment
+Fix typo in README
 ```
 
-Zasady:
-- Numer issue **na początku**, gdy commit odnosi się do issue. Bez issue — sam opis.
-- Krótko, ale treściwie: co i po co, nie „fix”, nie „update”, nie „wip”.
-- **Bez stopki `Co-Authored-By:`** i bez „Generated with…”. Żadnych znaczników agenta.
-- Jeden commit = jedna spójna zmiana. Nie mieszaj refaktoru z nową funkcją.
-- Commituj tylko na wyraźną prośbę użytkownika.
+Rules:
+- Issue number **at the beginning**, when the commit relates to an issue. Without an issue — the description alone.
+- Short but substantive: what and why, not "fix", not "update", not "wip".
+- **No `Co-Authored-By:` trailer** and no "Generated with…". No agent markers whatsoever.
+- One commit = one coherent change. Do not mix refactoring with a new feature.
+- Commit only on explicit user request.
 
 ## 11. Issues
 
-Issue tworzone przez agenta musi być **samowystarczalne** — czytelne bez kontekstu czatu.
-Szablon:
+An issue created by an agent must be **self-contained** — readable without the chat context.
+Issues are written in English. Template:
 
 ```markdown
-## Kontekst
-Skąd to wynika (faza, obserwacja z symulatora).
+## Context
+Where this comes from (phase, simulator observation).
 
-## Zakres
-Co konkretnie ma powstać. Lista plików, jeśli znana.
+## Scope
+What exactly is to be built. List of files, if known.
 
-## Kryteria akceptacji
-- [ ] weryfikowalny warunek 1
-- [ ] weryfikowalny warunek 2
-- [ ] `./tools/build.sh` przechodzi bez błędów i warningów
+## Acceptance criteria
+- [ ] verifiable condition 1
+- [ ] verifiable condition 2
+- [ ] `./tools/build.sh` passes with no errors or warnings
 
-## Weryfikacja API
-Symbole sprawdzone przez `tools/ciq-api.py` i ich status.
+## API verification
+Symbols checked with `tools/ciq-api.py` and their status.
 
-## Poza zakresem
-Co świadomie zostaje na później.
+## Out of scope
+What is consciously left for later.
 ```
 
-**Zawsze nadawaj etykiety.** Zestaw etykiet repo:
+**Always assign labels.** The repo's label set:
 
-| Etykieta | Znaczenie |
+| Label | Meaning |
 |---|---|
-| `feature` | nowa funkcjonalność |
-| `bug` | błąd |
-| `refactor` | zmiana bez zmiany zachowania |
-| `docs` | dokumentacja |
-| `ui` | ekrany, layout, czytelność |
-| `api-risk` | wymaga potwierdzenia dostępności API na FR255 |
-| `battery` | wpływ na zużycie energii |
-| `blocked` | czeka na decyzję użytkownika |
+| `feature` | new functionality |
+| `bug` | defect |
+| `refactor` | change without a change in behavior |
+| `docs` | documentation |
+| `ui` | screens, layout, legibility |
+| `api-risk` | requires confirming API availability on FR255 |
+| `battery` | affects energy consumption |
+| `blocked` | waiting for a user decision |
 
-Minimum jedna etykieta per issue.
+At least one label per issue.
 
-Tworzenie: `gh issue create --title "..." --body-file <plik> --label "feature,ui"`.
+Creating: `gh issue create --title "..." --body-file <file> --label "feature,ui"`.
 
 ---
 
-## 12. Roadmapa faz
+## 12. Phase roadmap
 
-Uwaga do kolejności: **sesja `ActivityRecording`
-musi powstać w fazie 3**, bo `Activity.getActivityInfo()` zwraca `timerTime` i `elapsedDistance`
-dopiero, gdy sesja trwa. Bez niej faza 3 nie ma z czego czytać danych.
+A note on ordering: **the `ActivityRecording` session
+must be created in phase 3**, because `Activity.getActivityInfo()` returns `timerTime` and `elapsedDistance`
+only while a session is running. Without it, phase 3 has no data to read.
 
-| Faza | Zakres | Definition of Done |
+| Phase | Scope | Definition of Done |
 |---|---|---|
-| 1 | Minimalna Device App | uruchamia się w symulatorze fr255 |
-| 2 | UI + przyciski | przełączanie ekranów, mapowanie BACK/START/UP/DOWN |
-| 3 | **Session** + GPS + czas + dystans + prędkość | `Session.start()`, dane z `Activity.Info` rosną |
-| 4 | Wysokość + przewyższenie | `altitude`, `totalAscent`, `totalDescent` z barometru |
-| 5 | ASCENT / DESCENT | tryb przełączalny BACK, statystyki segmentu zerowane |
-| 6 | Segmenty + pola FIT lapu | `addLap()` + `createField(:mesgType => MESG_TYPE_LAP)` z typem segmentu |
-| 7 | Auto Pause (tylko DESCENT) | `Session.stop()`/`start()`, brak migotania na progu |
-| 8 | Statystyki | rozdział total / ascent / descent |
-| 9 | Konfiguracja GNSS + podsumowanie | SatIQ, ekran podsumowania po zapisie |
-| 10 | Testy + bateria | pomiar zużycia w długiej sesji |
+| 1 | Minimal Device App | runs in the fr255 simulator |
+| 2 | UI + buttons | screen switching, BACK/START/UP/DOWN mapping |
+| 3 | **Session** + GPS + time + distance + speed | `Session.start()`, data from `Activity.Info` grows |
+| 4 | Altitude + elevation gain | `altitude`, `totalAscent`, `totalDescent` from the barometer |
+| 5 | ASCENT / DESCENT | mode switchable with BACK, segment statistics reset |
+| 6 | Segments + lap FIT fields | `addLap()` + `createField(:mesgType => MESG_TYPE_LAP)` with the segment type |
+| 7 | Auto Pause (DESCENT only) | `Session.stop()`/`start()`, no flicker at the threshold |
+| 8 | Statistics | split into total / ascent / descent |
+| 9 | GNSS configuration + summary | SatIQ, summary screen after saving |
+| 10 | Tests + battery | consumption measured over a long session |
 
-Po **każdej** fazie projekt się kompiluje i uruchamia w symulatorze.
+After **every** phase the project compiles and runs in the simulator.
 
-### Faza 6 — dlaczego pola FIT
+### Phase 6 — why FIT fields
 
-Sam `addLap()` da 8 okrążeń, ale ani Garmin Connect, ani Strava nie będą wiedzieć,
-które z nich to podejścia. Typ segmentu zapisujemy jako pole lapu:
-`Session.createField(..., :mesgType => FitContributor.MESG_TYPE_LAP)` — zweryfikowane,
-dostępne na fr255 od API 1.3.0. Bez tego cała praca z segmentami zostaje w zegarku.
+`addLap()` alone gives 8 laps, but neither Garmin Connect nor Strava will know
+which of them are ascents. We store the segment type as a lap field:
+`Session.createField(..., :mesgType => FitContributor.MESG_TYPE_LAP)` — verified,
+available on fr255 since API 1.3.0. Without it, all the segment work stays on the watch.
 
-Aktywność zapisujemy jako `SPORT_CROSS_COUNTRY_SKIING` + `SUB_SPORT_BACKCOUNTRY`
-(obie stałe zweryfikowane, `SUB_SPORT_BACKCOUNTRY` od API 4.1.6 ≤ 5.2.0).
+We save the activity as `SPORT_CROSS_COUNTRY_SKIING` + `SUB_SPORT_BACKCOUNTRY`
+(both constants verified, `SUB_SPORT_BACKCOUNTRY` since API 4.1.6 ≤ 5.2.0).
 
 ---
 
-## 13. Czego NIE robić
+## 13. What NOT to do
 
-- ❌ Nie generuj całego projektu jednym strzałem. Praca jest iteracyjna, faza po fazie.
-- ❌ Nie dodawaj funkcji spoza zakresu z README i `docs/` bez uzgodnienia (nawet „drobnych ułatwień”).
-- ❌ Nie zakładaj dostępności API „bo jest na fēnix”.
-- ❌ Nie licz sam tego, co liczy firmware (§4a).
-- ❌ Nie wpisuj ścieżek bezwzględnych do plików śledzonych przez git (§15).
-- ❌ Nie commituj klucza dewelopera ani `bin/`.
-- ❌ Nie zostawiaj kodu, który się nie kompiluje.
-- ❌ Nie dopisuj `Co-Authored-By` do commitów.
+- ❌ Do not generate the whole project in one shot. Work is iterative, phase by phase.
+- ❌ Do not add features outside the scope of the README and `docs/` without agreement (not even "small conveniences").
+- ❌ Do not assume an API is available "because it is on the fēnix".
+- ❌ Do not compute what the firmware computes (§4a).
+- ❌ Do not put absolute paths into files tracked by git (§15).
+- ❌ Do not commit the developer key or `bin/`.
+- ❌ Do not leave code that does not compile.
+- ❌ Do not add `Co-Authored-By` to commits.
 
-## 14. Kwestie otwarte — wymagają decyzji użytkownika
+## 14. Open questions — require a user decision
 
-Agent, który natrafi na jedną z nich, **pyta**, nie decyduje sam.
+An agent that runs into one of these **asks**, and does not decide on its own.
 
-1. ~~**Ekran utraty fixa GPS**~~ — zrobione. Do wiersza godziny doklejana jest
-   przekreślona plakietka `GPS`, dystans szarzeje, jedna wibracja — przy jakości
-   poniżej `QUALITY_POOR` w trakcie nagrywania (`docs/EKRANY.md`).
-2. ~~**Prezentacja `SUB_SPORT_BACKCOUNTRY` w Garmin Connect**~~ — sprawdzone na realnym
-   zapisie: Connect pokazuje właściwą ikonę narciarstwa backcountry.
-3. ~~**Czy `Session.addLap()` działa na zatrzymanej sesji**~~ — sprawdzone: **nie**.
-   Dlatego `changeMode()` wznawia sesję **przed** `addLap()` — inaczej granica segmentu
-   nie trafiłaby do pliku FIT, mimo że licznik segmentów na ekranie by się zwiększył.
-4. **Warianty `fr255s` / `fr255sm` (218 × 218)** — czy w ogóle je wspierać. Wymagałoby
-   drugiego zestawu współrzędnych układu.
+1. ~~**GPS fix loss screen**~~ — done. A struck-through `GPS` badge is appended to the
+   clock row, the distance turns gray, one vibration — when quality drops
+   below `QUALITY_POOR` while recording (`docs/EKRANY.md`).
+2. ~~**How `SUB_SPORT_BACKCOUNTRY` is presented in Garmin Connect**~~ — checked on a real
+   recording: Connect shows the correct backcountry skiing icon.
+3. ~~**Whether `Session.addLap()` works on a stopped session**~~ — checked: **it does not**.
+   That is why `changeMode()` resumes the session **before** `addLap()` — otherwise the segment
+   boundary would not make it into the FIT file, even though the segment counter on screen would increase.
+4. **The `fr255s` / `fr255sm` variants (218 × 218)** — whether to support them at all. It would require
+   a second set of layout coordinates.
 
-## 15. Prywatność repozytorium
+## 15. Repository privacy
 
-Repo jest dziś prywatne, ale **projektujemy je tak, jakby jutro było publiczne**.
+The repo is private today, but **we design it as if it were public tomorrow**.
 
-- W plikach śledzonych przez git **nie ma ścieżek bezwzględnych** ani nazwy użytkownika.
-  Wszystko lokalne idzie do `.env.local` (ignorowanego), szablon w `.env.example`.
-- Klucz dewelopera leży poza repo, wskazywany przez `CIQ_DEVELOPER_KEY`.
-- Notatki specyficzne dla maszyny wpisuj do `AGENTS.local.md` — jest w `.gitignore`.
-- Przed każdym commitem i **obowiązkowo przed upublicznieniem**:
+- Files tracked by git contain **no absolute paths** or user name.
+  Everything local goes into `.env.local` (ignored), template in `.env.example`.
+- The developer key lives outside the repo, pointed to by `CIQ_DEVELOPER_KEY`.
+- Put machine-specific notes in `AGENTS.local.md` — it is in `.gitignore`.
+- Before every commit and **mandatorily before making the repo public**:
 
 ```bash
 ./tools/check-privacy.sh
 ```
 
-Skrypt skanuje pliki śledzone przez git pod kątem ścieżek `/Users/…`, `/home/…`,
-nazwy użytkownika, materiału klucza prywatnego i tokenów. Można go podpiąć jako hook:
+The script scans git-tracked files for `/Users/…` and `/home/…` paths,
+the user name, private key material, and tokens. It can be hooked up as a hook:
 
 ```bash
 ln -s ../../tools/check-privacy.sh .git/hooks/pre-commit
 ```
 
-Historia gita jest wieczna — łatwiej nie wpuścić ścieżki do commita, niż potem przepisywać historię.
+Git history is forever — it is easier not to let a path into a commit than to rewrite history later.

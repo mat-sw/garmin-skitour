@@ -6,13 +6,13 @@ import Toybox.Timer;
 import Toybox.UserProfile;
 import Toybox.WatchUi;
 
-//! Silnik pięciu ekranów danych.
+//! Engine for the five data screens.
 //!
-//! Widok wyłącznie rysuje — nie liczy niczego poza formatowaniem (AGENTS.md §6).
-//! Wszystkie współrzędne pochodzą z Config, który odzwierciedla docs/EKRANY.md §2a.
+//! The view only draws — it computes nothing beyond formatting (AGENTS.md §6).
+//! All coordinates come from Config, which mirrors docs/EKRANY.md §2a.
 //!
-//! Wszystkie wartości pochodzą z Activity.Info przez StatsManager. Widok nigdy
-//! nie sprawdza null — dostaje gotowe "--" z modułu Fmt.
+//! All values come from Activity.Info via StatsManager. The view never
+//! checks for null — it gets a ready "--" from the Fmt module.
 class SkiTourView extends WatchUi.View {
 
     private var _manager as ActivityManager;
@@ -20,20 +20,20 @@ class SkiTourView extends WatchUi.View {
     private var _menuIndex as Number = Config.MENU_RESUME;
     private var _summaryPage as Number = Config.SUMMARY_PAGE_BALANCE;
     private var _confirmingDiscard as Boolean = false;
-    //! Ręczna pauza ze schowanym menu: ekrany danych + czerwony pierścień.
+    //! Manual pause with the menu hidden: data screens + red ring.
     private var _menuHidden as Boolean = false;
 
-    // Komunikaty pełnoekranowe. Jeden timer tworzony raz — restartowany, nie
-    // alokowany ponownie przy każdym komunikacie.
+    // Full-screen messages. A single timer created once — restarted, not
+    // allocated again for every message.
     private var _toastTimer as Timer.Timer;
     private var _toastKind as Number = Config.TOAST_NONE;
 
-    // Fonty dobrane raz, w onLayout — patrz Config.SAMPLE_*.
+    // Fonts picked once, in onLayout — see Config.SAMPLE_*.
     private var _fontPrimary as FontType = Graphics.FONT_NUMBER_MILD;
     private var _fontPair as FontType = Graphics.FONT_NUMBER_MILD;
     private var _fontHalf as FontType = Graphics.FONT_NUMBER_MILD;
 
-    // Teksty wczytane raz — onUpdate nie może alokować (AGENTS.md §9).
+    // Strings loaded once — onUpdate must not allocate (AGENTS.md §9).
     private var _modeAscent as String = "";
     private var _modeDescent as String = "";
     private var _titleHr as String = "";
@@ -76,14 +76,14 @@ class SkiTourView extends WatchUi.View {
     private var _lblAvgShort as String = "";
     private var _lblMaxShort as String = "";
 
-    // Strefy tętna i ich kolory pobierane raz — nie zmieniają się w trakcie
-    // aktywności, a onUpdate nie może alokować (AGENTS.md §9).
+    // Heart rate zones and their colors fetched once — they don't change during
+    // the activity, and onUpdate must not allocate (AGENTS.md §9).
     private var _hrZones as Array<Number>?;
     private var _zoneNames as Array<String> = [];
     private var _zoneColors as Array<Graphics.ColorType> = [];
     private var _zoneDimColors as Array<Graphics.ColorType> = [];
-    //! Odcienie segmentów łuku GPS, od ciemnego do jasnego. MIP ma tylko
-    //! cztery szarości, więc dwa środkowe segmenty dzielą jedną.
+    //! Shades of the GPS arc segments, from dark to light. MIP has only
+    //! four grays, so the two middle segments share one.
     private var _gpsShades as Array<Graphics.ColorType> = [];
     private var _gpsLabel as String = "";
     private var _actionStart as String = "";
@@ -97,8 +97,8 @@ class SkiTourView extends WatchUi.View {
 
     private var _lblDrop as String = "";
 
-    // Teksty składane ze stałych, a nie z danych — budowane raz, bo onUpdate
-    // nie ma powodu ich odtwarzać co sekundę przez całą wyprawę (AGENTS.md §9).
+    // Strings composed from constants, not from data — built once, because onUpdate
+    // has no reason to rebuild them every second throughout the tour (AGENTS.md §9).
     private var _pauseReason as String = "";
     private var _resumeCondition as String = "";
     private var _segmentWord as String = "";
@@ -131,7 +131,7 @@ class SkiTourView extends WatchUi.View {
         buildConstantStrings();
     }
 
-    //! Teksty, które nie zależą od danych — składane raz zamiast co klatkę.
+    //! Strings that don't depend on data — composed once instead of every frame.
     private function buildConstantStrings() as Void {
         _pauseReason = _wordBelow + " " + Config.PAUSE_SPEED_KMH.format("%.1f") + " "
             + _unitKmh + " " + _wordFor + " "
@@ -141,13 +141,13 @@ class SkiTourView extends WatchUi.View {
         _appName = _appName.toUpper();
     }
 
-    //! Dobór fontów pod najszerszą możliwą wartość. Robimy to raz — rozmiar cyfr
-    //! nie może skakać w trakcie aktywności przy przejściu z 9:59 na 10:00.
+    //! Picks fonts for the widest possible value. Done once — digit size must
+    //! not jump during the activity when going from 9:59 to 10:00.
     function onLayout(dc as Dc) as Void {
         _fontPrimary = pickNumberFont(dc, Config.SAMPLE_PRIMARY_LONG,
             usableWidth(Config.PRIMARY_VALUE_Y));
         _fontPair = pickNumberFont(dc, Config.SAMPLE_PAIR, Config.PAIR_COLUMN_W);
-        // Górny wiersz ekranu stanu: pełny czas aktywności w połowie szerokości.
+        // Top row of the status screen: full activity time at half width.
         _fontHalf = pickNumberFont(dc, Config.SAMPLE_PRIMARY_LONG,
             Config.PAIR_COLUMN_W);
     }
@@ -156,8 +156,8 @@ class SkiTourView extends WatchUi.View {
         dc.setColor(Config.COLOR_VALUE, Config.COLOR_BG);
         dc.clear();
 
-        // Komunikat pokazujemy wyłącznie w trakcie trwającej aktywności — gdyby
-        // użytkownik w tym czasie nacisnął START, menu nie może zostać zasłonięte.
+        // The toast is shown only while an activity is in progress — if the
+        // user pressed START meanwhile, the menu must not be covered.
         if (_toastKind != Config.TOAST_NONE && _manager.getState().isActive()) {
             drawToast(dc);
             return;
@@ -174,8 +174,8 @@ class SkiTourView extends WatchUi.View {
                     drawFinish(dc);
                     return;
                 }
-                // Pierścień pod treścią: tytuł u góry jest szerszy niż okrąg
-                // wewnątrz pierścienia, więc rysowany na wierzchu ucinałby go.
+                // Ring under the content: the title at the top is wider than the circle
+                // inside the ring, so drawing it on top would clip the title.
                 drawStoppedRing(dc);
                 break;
         }
@@ -190,9 +190,9 @@ class SkiTourView extends WatchUi.View {
         drawPageDots(dc, _page, Config.PAGE_COUNT);
     }
 
-    //! Ręczna pauza ze schowanym menu, jak w natywnych aktywnościach: dane
-    //! normalnie, a czerwony pierścień na obręczy mówi, że timer stoi. Celowo
-    //! inaczej niż auto-pauza, która ma własny ekran z warunkiem wznowienia.
+    //! Manual pause with the menu hidden, as in native activities: data
+    //! as usual, and a red ring on the bezel says the timer is stopped. Deliberately
+    //! different from auto-pause, which has its own screen with the resume condition.
     private function drawStoppedRing(dc as Dc) as Void {
         dc.setColor(Config.COLOR_PAUSE, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(Config.STOPPED_RING_W);
@@ -201,7 +201,7 @@ class SkiTourView extends WatchUi.View {
         dc.setPenWidth(1);
     }
 
-    // ---------------------------------------------------------------- nawigacja
+    // --------------------------------------------------------------- navigation
 
     function nextPage() as Void {
         _page = (_page + 1) % Config.PAGE_COUNT;
@@ -236,8 +236,8 @@ class SkiTourView extends WatchUi.View {
         return _menuIndex;
     }
 
-    //! Domyślnie zaznaczone „Wznów”, jak w natywnych aktywnościach — START naciska
-    //! się też przez pomyłkę, a wtedy najtańszym wyjściem jest powrót do nagrywania.
+    //! "Resume" is selected by default, as in native activities — START is also
+    //! pressed by mistake, and then the cheapest way out is going back to recording.
     function resetMenu() as Void {
         _menuIndex = Config.MENU_RESUME;
         _confirmingDiscard = false;
@@ -248,7 +248,7 @@ class SkiTourView extends WatchUi.View {
         return _menuHidden;
     }
 
-    //! BACK w menu pauzy: powrót na ekrany danych, pauza trwa.
+    //! BACK in the pause menu: return to the data screens, the pause continues.
     function hideMenu() as Void {
         _menuHidden = true;
     }
@@ -265,8 +265,8 @@ class SkiTourView extends WatchUi.View {
         _confirmingDiscard = false;
     }
 
-    //! Pokazuje komunikat pełnoekranowy. Po jego zniknięciu wracamy do **tego
-    //! samego** ekranu danych, który był oglądany — _page nie jest ruszane.
+    //! Shows a full-screen message. After it disappears we return to **the same**
+    //! data screen that was being viewed — _page is not touched.
     function showToast(kind as Number) as Void {
         _toastKind = kind;
         _toastTimer.stop();
@@ -278,18 +278,18 @@ class SkiTourView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
-    // ------------------------------------------------------------------- ekrany
+    // ------------------------------------------------------------------ screens
 
-    //! Ten sam układ w obu trybach: czas segmentu jako pole główne, po lewej
-    //! statystyka charakterystyczna dla trybu (średnia pod górę, maksymalna w dół),
-    //! po prawej prędkość bieżąca. Wzrok trafia w to samo miejsce niezależnie
-    //! od trybu — a tryb i tak sygnalizuje nagłówek.
+    //! The same layout in both modes: segment time as the primary field, on the left
+    //! the mode-specific stat (average going up, maximum going down), on the right
+    //! current speed. The eye lands on the same spot regardless of mode — and the
+    //! header signals the mode anyway.
     private function drawMain(dc as Dc) as Void {
         var stats = _manager.getStats();
         drawModeHeader(dc);
         if (isAscent()) {
-            // Wysokość bezwzględna jest na ekranie 2 — powtarzanie jej tutaj
-            // zajmowało miejsce bez nowej informacji.
+            // Absolute altitude is on screen 2 — repeating it here took
+            // space without adding information.
             drawPrimary(dc, _lblAscentTime, Fmt.duration(stats.getSegmentTime()));
             drawPair(dc,
                 _lblVAvg, Fmt.kmh(stats.getSegmentAverageSpeed()),
@@ -305,13 +305,13 @@ class SkiTourView extends WatchUi.View {
             _lblHrShort, Fmt.integer(stats.getHeartRate()), distanceColor());
     }
 
-    //! Bez fixa dystans przestaje rosnąć — szarzeje, żeby nie udawał aktualnego.
+    //! Without a fix the distance stops growing — it is grayed out so it doesn't pretend to be current.
     private function distanceColor() as Graphics.ColorType {
         return _manager.isGpsLost() ? Config.COLOR_LABEL : Config.COLOR_VALUE;
     }
 
-    //! Ten sam układ w obu trybach, odwrócone priorytety: na podejściu na górze
-    //! jest przyrost, na zjeździe spadek.
+    //! The same layout in both modes, priorities reversed: on an ascent the gain
+    //! is on top, on a descent the loss.
     private function drawElevation(dc as Dc) as Void {
         var stats = _manager.getStats();
         drawModeHeader(dc);
@@ -329,10 +329,10 @@ class SkiTourView extends WatchUi.View {
         drawMiniSingle(dc, _lblAltitude, Fmt.meters(stats.getAltitude()));
     }
 
-    //! Ekran wspólny dla obu trybów — bez nagłówka trybu i bez koloru trybu.
+    //! Screen shared by both modes — no mode header and no mode color.
     //!
-    //! Strefy pochodzą z profilu użytkownika, nie z zaślepki. Gdy tętna nie ma
-    //! albo profil nie zwróci kompletu granic, pasek rysuje się bez podświetlenia.
+    //! Zones come from the user profile, not a placeholder. When there is no heart rate
+    //! or the profile does not return a full set of boundaries, the bar is drawn without highlight.
     private function drawHeartRate(dc as Dc) as Void {
         var stats = _manager.getStats();
         var heartRate = stats.getHeartRate();
@@ -350,8 +350,8 @@ class SkiTourView extends WatchUi.View {
 
         for (var i = 0; i < Config.HR_ZONE_COUNT; i++) {
             var active = (i == zone);
-            // Nieaktywne przygaszone, jak w modelu — w pełnym kolorze aktywna
-            // strefa ginęła wśród pozostałych mimo większej wysokości.
+            // Inactive zones are dimmed, as in the mockup — in full color the active
+            // zone got lost among the others despite its greater height.
             dc.setColor((active ? _zoneColors[i] : _zoneDimColors[i]) as Graphics.ColorType,
                 Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(
@@ -375,12 +375,12 @@ class SkiTourView extends WatchUi.View {
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    //! Indeks strefy 0-4 dla danego tętna albo HR_ZONE_NONE, gdy nie ma tętna
-    //! lub profilu.
+    //! Zone index 0-4 for the given heart rate, or HR_ZONE_NONE when there is no
+    //! heart rate or profile.
     //!
-    //! zones[0] to minimum strefy 1, zones[i] dla i = 1..4 to maksimum strefy i.
-    //! Tętno poniżej minimum strefy 1 (np. 90 przy granicy ~95) też jest strefą 1,
-    //! jak w natywnych aktywnościach — inaczej w spoczynku nie świeci nic.
+    //! zones[0] is the minimum of zone 1, zones[i] for i = 1..4 is the maximum of zone i.
+    //! Heart rate below the minimum of zone 1 (e.g. 90 with a boundary of ~95) is also zone 1,
+    //! as in native activities — otherwise nothing lights up at rest.
     private function zoneFor(heartRate as Number?) as Number {
         var zones = _hrZones;
         if (heartRate == null || zones == null
@@ -395,18 +395,18 @@ class SkiTourView extends WatchUi.View {
         return 0;
     }
 
-    //! Ekran wspólny dla obu trybów.
+    //! Screen shared by both modes.
     //!
-    //! Wielka godzina zniknęła: jest na pasku górnym na każdym ekranie, więc
-    //! powtarzanie jej tutaj było marnowaniem najlepszego miejsca. Pole główne
-    //! dostał **całkowity czas aktywności** — jedyne miejsce, gdzie widać go
-    //! w trakcie nagrywania (ekran 1 pokazuje czas segmentu, ekran 3 czas w ruchu).
+    //! The big clock is gone: it is in the top bar on every screen, so repeating
+    //! it here wasted the best spot. The primary field
+    //! now holds **total activity time** — the only place where it is visible
+    //! during recording (screen 1 shows segment time, screen 3 moving time).
     private function drawStatus(dc as Dc) as Void {
         var stats = _manager.getStats();
         drawTitleHeader(dc, _titleStatus);
 
-        // Górny wiersz w układzie pary: dystans **całej aktywności** nie był
-        // dostępny nigdzie indziej — ekrany 1 i 2 pokazują wyłącznie segment.
+        // Top row in pair layout: the distance of **the whole activity** was not
+        // available anywhere else — screens 1 and 2 show only the segment.
         drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PRIMARY_LABEL_Y,
             Config.PRIMARY_VALUE_Y, _lblTimeShort, Fmt.duration(stats.getTimerTime()),
             _fontHalf, Config.COLOR_VALUE);
@@ -420,10 +420,10 @@ class SkiTourView extends WatchUi.View {
         drawMiniSingle(dc, _lblCalories, Fmt.integer(stats.getCalories()));
     }
 
-    //! Podsumowanie po zapisie: cztery strony przewijane UP/DOWN.
+    //! Summary after saving: four pages scrolled with UP/DOWN.
     //!
-    //! Czyta **migawkę**, nie Activity.Info — po session.save() firmware zwraca zera
-    //! i ekran gasł po ułamku sekundy (patrz ActivitySummary).
+    //! Reads the **snapshot**, not Activity.Info — after session.save() the firmware returns zeros
+    //! and the screen blanked out after a fraction of a second (see ActivitySummary).
     private function drawSummary(dc as Dc) as Void {
         var summary = _manager.getSummary();
         if (summary == null) {
@@ -438,8 +438,8 @@ class SkiTourView extends WatchUi.View {
         drawPageDots(dc, _summaryPage, Config.SUMMARY_PAGE_COUNT);
     }
 
-    //! Strona 1 — rozbicie na podejścia i zjazdy. Jedyna rzecz, której nie pokazuje
-    //! rotujące podsumowanie na ekranie zakończenia.
+    //! Page 1 — breakdown into ascents and descents. The one thing not shown by
+    //! the rotating summary on the finish screen.
     private function drawSummaryBalance(dc as Dc, summary as ActivitySummary) as Void {
         dc.setColor(Config.COLOR_OK, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.SUMMARY_TITLE_Y, Graphics.FONT_XTINY,
@@ -500,8 +500,8 @@ class SkiTourView extends WatchUi.View {
         drawMiniSingle(dc, _lblTotalTime, Fmt.duration(summary.elapsedTime));
     }
 
-    //! Nagłówek stron 2-4: słowo w miejscu tytułu, żeby od razu było wiadomo,
-    //! czy patrzy się na podejścia, czy na zjazdy. Bez koloru trybu.
+    //! Header of pages 2-4: a word in place of the title, so it is immediately clear
+    //! whether you are looking at ascents or descents. No mode color.
     private function drawSummaryHeader(dc as Dc, title as String) as Void {
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.BANNER_TEXT_Y, Graphics.FONT_SMALL, title,
@@ -511,13 +511,13 @@ class SkiTourView extends WatchUi.View {
     private function drawSummaryRow(dc as Dc, baselineY as Number, up as Boolean,
                                     count as Number, noun as String,
                                     value as String) as Void {
-        // Ta sama strzałka co w nagłówku trybu — biała, kierunek niesie kształt.
+        // The same arrow as in the mode header — white, the direction is carried by the shape.
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawShaftArrow(dc, Config.SUMMARY_ARROW_CX, baselineY + 1 - Config.MODE_ARROW_H,
             Config.MODE_ARROW_W, Config.MODE_ARROW_H, Config.MODE_ARROW_HEAD_H,
             Config.MODE_ARROW_SHAFT_W, up);
 
-        // Liczba biała, rzeczownik i jednostka przygaszone — wartość czyta się pierwsza.
+        // Count in white, noun and unit dimmed — the value is read first.
         var countText = count.format("%d") + " ";
         drawAt(dc, Config.SUMMARY_TEXT_X, baselineY, Graphics.FONT_XTINY, countText,
             Graphics.TEXT_JUSTIFY_LEFT);
@@ -541,8 +541,8 @@ class SkiTourView extends WatchUi.View {
         drawModeToast(dc);
     }
 
-    //! Wejście w auto-pauzę. Komunikat podaje **powód** — bez niego pauza wygląda
-    //! jak zawieszenie zegarka.
+    //! Entering auto-pause. The message gives the **reason** — without it the pause looks
+    //! like the watch hanging.
     private function drawPauseToast(dc as Dc) as Void {
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(3);
@@ -561,7 +561,7 @@ class SkiTourView extends WatchUi.View {
             _pauseReason, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    //! Wznowienie — symetryczne potwierdzenie powrotu do nagrywania.
+    //! Resume — a symmetric confirmation of returning to recording.
     private function drawResumeToast(dc as Dc) as Void {
         var stats = _manager.getStats();
 
@@ -589,14 +589,14 @@ class SkiTourView extends WatchUi.View {
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    //! Ekran pauzy. Wartości zamrożone, ale **widoczne i przygaszone** — zamrożone
-    //! dane to nadal dane. Na dole warunek wznowienia napisany wprost: bez niego
-    //! użytkownik przy 3,5 km/h nie wie, czy zegarek działa zgodnie z projektem.
+    //! Pause screen. Values frozen, but **visible and dimmed** — frozen
+    //! data is still data. At the bottom the resume condition is spelled out: without it
+    //! at 3.5 km/h the user can't tell whether the watch is working as designed.
     private function drawPaused(dc as Dc) as Void {
         var stats = _manager.getStats();
 
-        // Nagłówek jak na ekranach danych: stan u góry (ikona pauzy i słowo,
-        // białe, bo to stan, nie tryb), pod nim większa godzina i bateria.
+        // Header as on the data screens: state at the top (pause icon and word,
+        // white, because it is state, not mode), below it the larger clock and battery.
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         var left = headerLeft(dc, _titlePause);
         var top = Config.TOPBAR_Y - Config.MODE_ARROW_H;
@@ -639,9 +639,9 @@ class SkiTourView extends WatchUi.View {
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    //! Pełnoekranowe potwierdzenie zmiany trybu. Musi być czytelne kątem oka,
-    //! bo dzieje się wtedy, gdy użytkownik nie patrzy na zegarek. Czarno-białe:
-    //! tryb niosą strzałka, słowo i wibracja, nie kolor tła.
+    //! Full-screen confirmation of a mode change. Must be readable out of the corner of the eye,
+    //! because it happens when the user is not looking at the watch. Black and white:
+    //! the mode is carried by the arrow, word and vibration, not the background color.
     private function drawModeToast(dc as Dc) as Void {
         var ascent = isAscent();
 
@@ -674,11 +674,11 @@ class SkiTourView extends WatchUi.View {
         return _manager.getState().getMode() == Config.MODE_ASCENT;
     }
 
-    // ------------------------------------------------- ekrany poza nagrywaniem
+    // ----------------------------------------------- screens outside recording
 
-    //! Ekran startowy. Jakość fixa widoczna na łuku po obręczy, zanim
-    //! cokolwiek naciśniesz — nie startujemy na ślepo. W środku ikona
-    //! aktywności, nazwa, godzina i bateria, pod nimi przycisk START.
+    //! Start screen. Fix quality is visible on the arc along the bezel before
+    //! you press anything — we don't start blind. In the middle the activity
+    //! icon, name, clock and battery, below them the START button.
     private function drawIdle(dc as Dc) as Void {
         drawGpsArc(dc);
 
@@ -693,7 +693,7 @@ class SkiTourView extends WatchUi.View {
 
         drawStatusLine(dc, Config.SPLASH_INFO_Y, Graphics.FONT_XTINY, Config.COLOR_LABEL);
 
-        // Biały przycisk z czarnym play i słowem START, wyśrodkowane jako grupa.
+        // White button with a black play icon and the word START, centered as a group.
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(Config.SPLASH_BUTTON_X, Config.SPLASH_BUTTON_TOP,
             Config.SPLASH_BUTTON_W, Config.SPLASH_BUTTON_H);
@@ -708,8 +708,8 @@ class SkiTourView extends WatchUi.View {
             Graphics.FONT_SMALL, _actionStart,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        // Odbiornik, którego nie udało się uruchomić, wygląda na łuku tak samo
-        // jak brak sygnału — a to inna sytuacja i inne działanie użytkownika.
+        // A receiver that failed to start looks the same on the arc as having
+        // no signal — but that is a different situation with a different user action.
         var unavailable = (_manager.getGnssMode() == GNSS_UNAVAILABLE);
         dc.setColor(unavailable ? Config.COLOR_DANGER : Config.COLOR_LABEL,
             Graphics.COLOR_TRANSPARENT);
@@ -718,8 +718,8 @@ class SkiTourView extends WatchUi.View {
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    // Trzy kotwice podpowiedzi. Każdy ekran korzysta z tych samych, więc ikona
-    // zawsze wypada na prostej biegnącej od klawisza do środka tarczy.
+    // Three hint anchors. Every screen uses the same ones, so the icon
+    // always lies on the straight line running from the key to the dial center.
 
     private function drawStartHint(dc as Dc, kind as Number) as Void {
         drawIcon(dc, kind, Config.KEYHINT_START_X, Config.KEYHINT_START_Y,
@@ -736,8 +736,8 @@ class SkiTourView extends WatchUi.View {
             Config.KEYHINT_SIZE);
     }
 
-    //! Menu zakończenia: Wznów / Zapisz / Odrzuć — i nic więcej. „Okrążenie” celowo
-    //! nie występuje, lap tworzy wyłącznie zmiana trybu (AGENTS.md §7).
+    //! Finish menu: Resume / Save / Discard — and nothing more. "Lap" is deliberately
+    //! absent, a lap is created only by a mode change (AGENTS.md §7).
     private function drawFinish(dc as Dc) as Void {
         if (_confirmingDiscard) {
             drawDiscardConfirmation(dc);
@@ -749,9 +749,9 @@ class SkiTourView extends WatchUi.View {
         drawListItem(dc, Config.MENU_DISCARD, _menuDiscard);
     }
 
-    //! Odrzucenie jest nieodwracalne, więc dostaje osobne pytanie — tak jak
-    //! w natywnych aktywnościach. START potwierdza, BACK i DOWN cofają.
-    //! Czerwień ta sama co pierścień pauzy ręcznej.
+    //! Discarding is irreversible, so it gets a separate question — as in
+    //! native activities. START confirms, BACK and DOWN cancel.
+    //! The same red as the manual pause ring.
     private function drawDiscardConfirmation(dc as Dc) as Void {
         var stats = _manager.getStats();
 
@@ -779,11 +779,11 @@ class SkiTourView extends WatchUi.View {
         drawDownHint(dc, Config.ICON_RETURN);
     }
 
-    //! Odliczanie do autozapisu. Pierścień na obwodzie tarczy kurczy się
-    //! proporcjonalnie do pozostałego czasu — widać go kątem oka, bez czytania.
+    //! Countdown to autosave. The ring on the dial perimeter shrinks
+    //! in proportion to the remaining time — visible out of the corner of the eye, no reading.
     //!
-    //! Kolor: zieleń aplikacji, ta sama co przycisk ZAPISZ. Connect IQ nie
-    //! udostępnia koloru motywu zegarka — w DeviceSettings nie ma takiego pola.
+    //! Color: the app green, the same as the SAVE button. Connect IQ does not
+    //! expose the watch theme color — DeviceSettings has no such field.
     private function drawAutosave(dc as Dc) as Void {
         var remaining = _manager.getAutosaveCountdown();
 
@@ -799,9 +799,9 @@ class SkiTourView extends WatchUi.View {
         drawCountdownRing(dc, remaining);
     }
 
-    //! Ikony przy krawędziach, na wysokości fizycznych klawiszy: zapis pod START,
-    //! cofnięcie pod BACK i pod DOWN. Sam kształt mówi, co się stanie — szybciej
-    //! niż zdanie, którego i tak nikt nie przeczyta w trzydzieści sekund.
+    //! Icons at the edges, at the height of the physical keys: save under START,
+    //! return under BACK and under DOWN. The shape alone says what will happen — faster
+    //! than a sentence nobody would read in thirty seconds anyway.
     private function drawAutosaveHints(dc as Dc) as Void {
         dc.setColor(Config.COLOR_OK, Graphics.COLOR_TRANSPARENT);
         drawStartHint(dc, Config.MENU_SAVE);
@@ -811,13 +811,13 @@ class SkiTourView extends WatchUi.View {
         drawDownHint(dc, Config.ICON_RETURN);
     }
 
-    //! Strzałka zawracająca: dolna kreska, półokrąg po prawej, górna kreska
-    //! zakończona grotem w lewo. Sam trójkąt czytał się jak „poprzedni”,
-    //! a chodzi o „wróć”.
+    //! Return arrow: bottom stroke, semicircle on the right, top stroke
+    //! ending in an arrowhead pointing left. A bare triangle read as "previous",
+    //! but the meaning is "go back".
     //!
-    //! Grot wystaje ponad górną kreskę, więc oś zawijasa leży 2 px poniżej
-    //! kotwicy — bez tego przesunięcia cała ikona wisiałaby nad punktem,
-    //! na którym ma być wyśrodkowana.
+    //! The arrowhead protrudes above the top stroke, so the axis of the curl sits 2 px below
+    //! the anchor — without this shift the whole icon would hang above the point
+    //! it is meant to be centered on.
     private function drawReturnIcon(dc as Dc, cx as Number, cy as Number) as Void {
         var r = 5;
         var y = cy + 1;
@@ -829,9 +829,9 @@ class SkiTourView extends WatchUi.View {
         dc.drawLine(cx - 7, y + r, arcX, y + r);
         dc.setPenWidth(1);
 
-        // Grot 6 x 8, nie 7 x 10. Większy zasłaniał całą górną kreskę i z „U”
-        // zostawał sam trójkąt z haczykiem — dokładnie ten kształt, który już
-        // raz odrzuciliśmy, bo czyta się jak „poprzedni”.
+        // Arrowhead 6 x 8, not 7 x 10. A larger one covered the whole top stroke and the "U"
+        // was left as a bare triangle with a hook — exactly the shape we already
+        // rejected once, because it reads as "previous".
         dc.fillPolygon([
             [cx - 8, y - r],
             [cx - 2, y - r - 4],
@@ -848,7 +848,7 @@ class SkiTourView extends WatchUi.View {
 
         var sweep = 360 * remaining / Config.AUTOSAVE_COUNTDOWN_SEC;
         if (sweep >= 360) {
-            // Pełny obwód jako łuk byłby zdegenerowany — rysujemy okrąg.
+            // A full perimeter as an arc would be degenerate — draw a circle.
             dc.drawCircle(Config.CENTER_X, Config.CENTER_Y, Config.AUTOSAVE_RING_R);
         } else {
             var end = Config.AUTOSAVE_RING_START_DEG - sweep;
@@ -861,9 +861,9 @@ class SkiTourView extends WatchUi.View {
         dc.setPenWidth(1);
     }
 
-    //! Bilans aktywności zamiast pytania „zakończyć?”. Pytanie i tak wynika
-    //! z widocznych opcji, a te 68 pikseli lepiej wykorzystać na liczby, których
-    //! nigdzie indziej nie widać. Kolejna wartość co FINISH_STAT_SECONDS sekund.
+    //! Activity summary instead of the "finish?" question. The question follows anyway
+    //! from the visible options, and these 68 pixels are better spent on numbers
+    //! seen nowhere else. The next value every FINISH_STAT_SECONDS seconds.
     private function drawFinishStat(dc as Dc) as Void {
         var stats = _manager.getStats();
         var index = (_manager.getTicks() / Config.FINISH_STAT_SECONDS)
@@ -902,9 +902,9 @@ class SkiTourView extends WatchUi.View {
             value, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    //! Pozycja listy jak w menu Garmina: pionowy znacznik przy wybranej,
-    //! ikona, tekst. Ikona mówi, co się stanie, szybciej niż przeczytane słowo
-    //! — w rękawicach i przy mrozie to różnica między pomyłką a jej brakiem.
+    //! List item as in the Garmin menu: a vertical marker next to the selected one,
+    //! icon, text. The icon says what will happen faster than a read word
+    //! — with gloves on and in the cold that is the difference between a mistake and none.
     private function drawListItem(dc as Dc, index as Number, label as String) as Void {
         var cy = Config.FINISH_LIST_FIRST_Y + index * Config.FINISH_LIST_STEP;
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
@@ -917,16 +917,16 @@ class SkiTourView extends WatchUi.View {
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    //! Wszystkie ikony rysują się wokół zadanego środka. Dzięki temu ten sam
-    //! kod obsługuje ikonę w przycisku menu i podpowiedź przy fizycznym
-    //! klawiszu, a kotwica znaczy zawsze to samo: środek glifu.
+    //! All icons are drawn around a given center. This way the same
+    //! code serves the icon in a menu button and the hint next to a physical
+    //! key, and the anchor always means the same thing: the glyph center.
     private function drawIcon(dc as Dc, kind as Number, cx as Number, cy as Number,
                               size as Number) as Void {
         if (kind == Config.ICON_RETURN) {
             drawReturnIcon(dc, cx, cy);
             return;
         }
-        // Każdy glif mieści się w kwadracie size x size o środku (cx, cy).
+        // Every glyph fits in a size x size square centered on (cx, cy).
         var half = size / 2;
         var left = cx - half;
         if (kind == Config.MENU_RESUME) {
@@ -938,7 +938,7 @@ class SkiTourView extends WatchUi.View {
             return;
         }
         if (kind == Config.MENU_SAVE) {
-            // Strzałka w dół nad podstawką — uniwersalny „zapisz”.
+            // Arrow down over a base — the universal "save".
             dc.fillRectangle(left + half - 2, cy - half, 4, half);
             dc.fillPolygon([
                 [left + half - 6, cy - 1],
@@ -948,7 +948,7 @@ class SkiTourView extends WatchUi.View {
             dc.fillRectangle(left, cy + half - 3, size, 3);
             return;
         }
-        // Kosz: uchwyt, pokrywa, zwężający się korpus.
+        // Trash can: handle, lid, tapered body.
         dc.fillRectangle(left + size / 3, cy - half, size / 3, 2);
         dc.fillRectangle(left, cy - half + 3, size, 3);
         dc.fillPolygon([
@@ -959,15 +959,15 @@ class SkiTourView extends WatchUi.View {
         ] as Array<Point2D>);
     }
 
-    //! Łuk po obręczy od godz. 10 do 2: cztery segmenty wypełniane wg
-    //! Position.Quality (0-4), od ciemno- do jasnoszarego. Niewypełnione
-    //! zostają cienkim torem, żeby było widać, ile jeszcze brakuje.
+    //! Arc along the bezel from 10 to 2 o'clock: four segments filled according to
+    //! Position.Quality (0-4), from dark to light gray. Unfilled ones
+    //! stay as a thin track, so you can see how much is still missing.
     private function drawGpsArc(dc as Dc) as Void {
         var quality = _manager.getGpsQuality();
         var segW = (Config.GPS_ARC_SPAN - Config.GPS_ARC_MID - Config.GPS_ARC_GAP) / 2;
         for (var i = 0; i < Config.GPS_ARC_COUNT; i++) {
-            // Kąt od godz. 12 zgodnie z ruchem wskazówek; CIQ liczy od godz. 3
-            // przeciwnie, stąd 90 - kąt.
+            // Angle from 12 o'clock clockwise; CIQ measures from 3 o'clock
+            // counterclockwise, hence 90 - angle.
             var from = (i < Config.GPS_ARC_COUNT / 2)
                 ? -Config.GPS_ARC_SPAN + i * (segW + Config.GPS_ARC_GAP)
                 : Config.GPS_ARC_MID + (i - Config.GPS_ARC_COUNT / 2) * (segW + Config.GPS_ARC_GAP);
@@ -985,26 +985,26 @@ class SkiTourView extends WatchUi.View {
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    // --------------------------------------------------------- elementy układu
+    // --------------------------------------------------------- layout elements
 
-    //! Godzina i bateria — obecne na każdym ekranie, także poza nagrywaniem.
-    //! Na wielogodzinnej trasie obie są decyzją bezpieczeństwa i nie powinny
-    //! wymagać szukania po ekranach.
-    //! Wiersz „godzina | bateria” na zadanej wysokości — na górze ekranów
-    //! wspólnych, pod nagłówkiem trybu na ekranach trybu, pod nazwą na IDLE.
+    //! Clock and battery — present on every screen, also outside recording.
+    //! On a multi-hour tour both are a safety decision and should not
+    //! require searching through screens.
+    //! "clock | battery" row at a given height — at the top of shared
+    //! screens, below the mode header on mode screens, below the name on IDLE.
     //!
-    //! Utrata fixa w trakcie nagrywania dokleja do wiersza odwróconą plakietkę
-    //! GPS z przekreśleniem. Bez niej dystans po prostu przestaje rosnąć,
-    //! a użytkownik dowiaduje się o tym dopiero po wycieczce, patrząc na ucięty
-    //! ślad. Godzina i bateria zostają — to też decyzje bezpieczeństwa.
+    //! Losing the fix during recording appends an inverted GPS badge with a
+    //! strike-through to the row. Without it the distance simply stops growing,
+    //! and the user only learns about it after the trip, looking at a truncated
+    //! track. Clock and battery stay — those are safety decisions too.
     private function drawStatusLine(dc as Dc, baselineY as Number, font as FontType,
                                     color as Graphics.ColorType) as Void {
         var clock = formatClock();
         var battery = System.getSystemStats().battery.format("%d") + "%";
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         if (!_manager.isGpsLost()) {
-            // Kreska dokładnie na osi ekranu: godzina i bateria mają różne
-            // szerokości, więc wyśrodkowany cały napis przesuwał ją w bok.
+            // The bar exactly on the screen axis: clock and battery have different
+            // widths, so centering the whole string shifted it sideways.
             var half = dc.getTextWidthInPixels(" | ", font) / 2;
             drawAt(dc, Config.CENTER_X - half, baselineY, font, clock,
                 Graphics.TEXT_JUSTIFY_RIGHT);
@@ -1021,7 +1021,7 @@ class SkiTourView extends WatchUi.View {
             baselineY - Config.GPS_BADGE_ASCENT);
     }
 
-    //! Biała plakietka z czarnym „GPS” i ukośną kreską od lewego dołu do prawej góry.
+    //! White badge with a black "GPS" and a diagonal stroke from bottom left to top right.
     private function drawGpsBadge(dc as Dc, x as Number, top as Number) as Void {
         var w = Config.GPS_BADGE_W;
         var h = Config.GPS_BADGE_H;
@@ -1035,15 +1035,15 @@ class SkiTourView extends WatchUi.View {
         dc.setPenWidth(1);
     }
 
-    //! Nagłówek ekranów trybu: małe szare słowo i strzałka na samej górze,
-    //! pod nimi większa godzina i bateria. Kolor nie niesie trybu — na MIP
-    //! w słońcu i w goglach i tak nie wystarcza (docs/EKRANY.md §2).
+    //! Header of mode screens: a small gray word and arrow at the very top,
+    //! below them the larger clock and battery. Color does not carry the mode — on MIP
+    //! in sunlight and with goggles it isn't enough anyway (docs/EKRANY.md §2).
     private function drawModeHeader(dc as Dc) as Void {
         var ascent = isAscent();
         var label = ascent ? _modeAscent : _modeDescent;
 
-        // Strzałka i słowo tworzą jedną grupę wyśrodkowaną na tarczy — pozycje
-        // liczone z szerokości tekstu, żeby zmiana fontu nie rozjechała układu.
+        // The arrow and word form one group centered on the dial — positions
+        // computed from text width, so a font change doesn't break the layout.
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
         var left = headerLeft(dc, label);
         drawShaftArrow(dc, left + Config.MODE_ARROW_W / 2,
@@ -1056,9 +1056,9 @@ class SkiTourView extends WatchUi.View {
         drawStatusLine(dc, Config.MODE_CLOCK_Y, Graphics.FONT_TINY, Config.COLOR_VALUE);
     }
 
-    //! Nagłówek ekranów wspólnych (tętno, stan wyprawy): szary tytuł w miejscu
-    //! słowa trybu, pod nim godzina i bateria — te same wysokości co na ekranach
-    //! trybu, więc wzrok trafia w to samo miejsce po każdym UP/DOWN.
+    //! Header of shared screens (heart rate, tour status): a gray title in place of
+    //! the mode word, below it clock and battery — the same heights as on mode
+    //! screens, so the eye lands on the same spot after every UP/DOWN.
     private function drawTitleHeader(dc as Dc, title as String) as Void {
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.TOPBAR_Y, Graphics.FONT_XTINY, title,
@@ -1066,15 +1066,15 @@ class SkiTourView extends WatchUi.View {
         drawStatusLine(dc, Config.MODE_CLOCK_Y, Graphics.FONT_TINY, Config.COLOR_VALUE);
     }
 
-    //! Lewa krawędź grupy „ikona + słowo” nagłówka, wyśrodkowanej na tarczy.
-    //! Liczona z szerokości tekstu, żeby zmiana fontu nie rozjechała układu.
+    //! Left edge of the header's "icon + word" group, centered on the dial.
+    //! Computed from text width so a font change doesn't break the layout.
     private function headerLeft(dc as Dc, label as String) as Number {
         var textW = dc.getTextWidthInPixels(label, Graphics.FONT_XTINY);
         return Config.CENTER_X - (Config.MODE_ARROW_W + Config.MODE_ARROW_GAP + textW) / 2;
     }
 
-    //! Strzałka z trzonem, rysowana wielokątem, nie znakiem Unicode — glify
-    //! strzałek nie są gwarantowane w foncie systemowym, trójkąt jest.
+    //! Arrow with a shaft, drawn as a polygon, not a Unicode character — arrow
+    //! glyphs are not guaranteed in the system font, a triangle is.
     private function drawShaftArrow(dc as Dc, cx as Number, top as Number, w as Number,
                                     h as Number, headH as Number, shaftW as Number,
                                     up as Boolean) as Void {
@@ -1165,17 +1165,17 @@ class SkiTourView extends WatchUi.View {
         }
     }
 
-    // -------------------------------------------------------------- narzędzia
+    // -------------------------------------------------------------- utilities
 
-    //! drawText pozycjonuje po górnej krawędzi, a siatka w docs/EKRANY.md §2a
-    //! operuje liniami bazowymi. Ta różnica to wysokość ascentu fontu.
+    //! drawText positions by the top edge, while the grid in docs/EKRANY.md §2a
+    //! works in baselines. The difference is the font's ascent height.
     private function drawAt(dc as Dc, x as Number, baselineY as Number, font as FontType,
                             text as String, justify as Number) as Void {
         dc.drawText(x, baselineY - Graphics.getFontAscent(font), font, text, justify);
     }
 
-    //! Połowa cięciwy okręgu na danej wysokości — ekran jest okrągły, więc
-    //! dostępna szerokość zależy od y.
+    //! Half the chord of the circle at a given height — the screen is round, so
+    //! the available width depends on y.
     private function halfChord(y as Number) as Number {
         var dy = y - Config.CENTER_Y;
         var squared = Config.RADIUS * Config.RADIUS - dy * dy;
@@ -1190,9 +1190,9 @@ class SkiTourView extends WatchUi.View {
         return (w > 0) ? w : 0;
     }
 
-    //! Największy font numeryczny, w którym tekst wzorcowy mieści się w zadanej
-    //! szerokości. Kolejność ustalana pomiarem, nie nazwą — nazwy fontów Garmina
-    //! nie odzwierciedlają ich rozmiaru.
+    //! The largest number font in which the sample text fits within the given
+    //! width. Order determined by measurement, not by name — Garmin font names
+    //! do not reflect their size.
     private function pickNumberFont(dc as Dc, sample as String,
                                     maxWidth as Number) as FontType {
         var fonts = [
@@ -1270,8 +1270,8 @@ class SkiTourView extends WatchUi.View {
         try {
             _hrZones = UserProfile.getHeartRateZones(UserProfile.HR_ZONE_SPORT_GENERIC);
         } catch (e) {
-            // Brak profilu lub uprawnienia: pasek stref narysuje się bez
-            // podświetlenia, zamiast zabić aplikację przy starcie.
+            // No profile or permission: the zone bar is drawn without
+            // highlighting, instead of killing the app at startup.
             _hrZones = null;
         }
         _zoneNames = [
@@ -1288,8 +1288,8 @@ class SkiTourView extends WatchUi.View {
             Graphics.COLOR_ORANGE,
             Graphics.COLOR_RED
         ];
-        // MIP ma 64 kolory (po 4 poziomy na kanał), więc „przygaszony” to
-        // najbliższy ciemniejszy odcień z palety, nie przezroczystość.
+        // MIP has 64 colors (4 levels per channel), so "dimmed" is the
+        // nearest darker shade from the palette, not transparency.
         _zoneDimColors = [
             Graphics.COLOR_DK_GRAY,
             0x0055AA,

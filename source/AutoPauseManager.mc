@@ -1,23 +1,23 @@
 import Toybox.Lang;
 
-//! Decyzja auto-pauzy. Manager sam nie wykonuje żadnej akcji — zwraca, co należy
-//! zrobić, a wykonaniem zajmuje się ActivityManager, jedyny moduł dotykający sesji.
+//! The auto-pause decision. The manager performs no action itself — it returns what
+//! should be done, and ActivityManager, the only module touching the session, does it.
 enum AutoPauseAction {
     AUTOPAUSE_NONE,
     AUTOPAUSE_PAUSE,
     AUTOPAUSE_RESUME
 }
 
-//! Auto-pauza z histerezą, wyłącznie w trybie DESCENT.
+//! Auto-pause with hysteresis, in DESCENT mode only.
 //!
-//! RESUME_SPEED > PAUSE_SPEED to histereza, nie literówka — bez tego odstępu
-//! aplikacja migotałaby między RECORDING a PAUSED przy prędkości granicznej.
+//! RESUME_SPEED > PAUSE_SPEED is hysteresis, not a typo — without this gap the app
+//! would flicker between RECORDING and PAUSED at the borderline speed.
 class AutoPauseManager {
 
     private var _state as ActivityState;
     private var _stats as StatsManager;
 
-    //! Ile kolejnych sekund prędkość utrzymuje się poniżej progu pauzy.
+    //! How many consecutive seconds the speed has stayed below the pause threshold.
     private var _secondsBelow as Number = 0;
 
     function initialize(state as ActivityState, stats as StatsManager) {
@@ -29,26 +29,26 @@ class AutoPauseManager {
         _secondsBelow = 0;
     }
 
-    //! Wołane raz na sekundę, z cyklu timera.
+    //! Called once per second, from the timer cycle.
     function evaluate() as AutoPauseAction {
         var paused = (_state.get() == STATE_PAUSED);
 
         if (!appliesToCurrentMode()) {
             _secondsBelow = 0;
-            // Po zmianie trybu na taki bez auto-pauzy nie ma już czego czekać —
-            // bez tego użytkownik zostałby w pauzie, z której nic go nie wyciągnie.
+            // After switching to a mode without auto-pause there is nothing left to wait for —
+            // otherwise the user would be stuck in a pause nothing will pull them out of.
             return paused ? AUTOPAUSE_RESUME : AUTOPAUSE_NONE;
         }
 
         var speed = _stats.getCurrentSpeed();
         if (speed == null) {
-            // Brak odczytu prędkości to nie jest powód do zmiany stanu.
+            // A missing speed reading is no reason to change state.
             return AUTOPAUSE_NONE;
         }
 
         if (paused) {
-            // Wznowienie natychmiastowe: opóźnienie przy ruszaniu gubi pierwsze
-            // sekundy zjazdu.
+            // Resume immediately: a delay when starting off loses the first
+            // seconds of the descent.
             return (speed >= toMps(Config.RESUME_SPEED_KMH))
                 ? AUTOPAUSE_RESUME
                 : AUTOPAUSE_NONE;

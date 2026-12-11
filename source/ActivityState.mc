@@ -1,14 +1,14 @@
 import Toybox.Lang;
 
-//! Jak udało się uruchomić odbiornik GNSS. Pozwala odróżnić „szukam sygnału”
-//! od „GPS w ogóle nie wystartował”, co na ekranie wygląda tak samo.
+//! How the GNSS receiver was started. Lets us tell "searching for signal"
+//! from "GPS never started at all", which look the same on screen.
 enum GnssMode {
     GNSS_UNAVAILABLE,
     GNSS_BASIC,
     GNSS_CONFIGURED
 }
 
-//! Stany aplikacji. PAUSED dochodzi w fazie 7, tryby ASCENT/DESCENT w fazie 5.
+//! App states. PAUSED arrives in phase 7, the ASCENT/DESCENT modes in phase 5.
 enum StateId {
     STATE_IDLE,
     STATE_RECORDING,
@@ -18,10 +18,10 @@ enum StateId {
     STATE_SUMMARY
 }
 
-//! Maszyna stanów: bieżący stan i tryb aktywności.
+//! State machine: the current state and activity mode.
 //!
-//! Klasa celowo nie zna ani sesji, ani GPS — trzyma wyłącznie „gdzie jesteśmy”.
-//! Skutki uboczne przejść realizuje ActivityManager.
+//! The class deliberately knows neither the session nor GPS — it holds only "where we are".
+//! The side effects of transitions are carried out by ActivityManager.
 class ActivityState {
 
     private var _state as StateId = STATE_IDLE;
@@ -43,7 +43,7 @@ class ActivityState {
         return _state == STATE_RECORDING;
     }
 
-    //! Aktywność trwa — nagrywa albo jest w pauzie. Sesja w obu przypadkach istnieje.
+    //! The activity is in progress — recording or paused. The session exists in both cases.
     function isActive() as Boolean {
         return _state == STATE_RECORDING || _state == STATE_PAUSED;
     }
@@ -52,8 +52,8 @@ class ActivityState {
         return _mode;
     }
 
-    //! Zmiana trybu nie dotyka stanu — nie kończy aktywności i nie wyłącza GPS
-    //! (AGENTS.md §7, niezmiennik 1).
+    //! Changing the mode doesn't touch the state — it doesn't end the activity and doesn't
+    //! turn GPS off (AGENTS.md §7, invariant 1).
     function toggleMode() as Void {
         _mode = (_mode == Config.MODE_ASCENT) ? Config.MODE_DESCENT : Config.MODE_ASCENT;
         _segmentNumber += 1;
@@ -63,7 +63,7 @@ class ActivityState {
         return _segmentNumber;
     }
 
-    //! Nowa aktywność zaczyna się od pierwszego segmentu w trybie ASCENT.
+    //! A new activity starts with the first segment in ASCENT mode.
     function startActivity() as Void {
         _mode = Config.MODE_ASCENT;
         _segmentNumber = 1;

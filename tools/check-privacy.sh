@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Skanuje pliki ŚLEDZONE PRZEZ GIT w poszukiwaniu danych, których nie chcemy
-# w publicznym repozytorium: ścieżek bezwzględnych, nazwy użytkownika, kluczy.
+# Scans GIT-TRACKED files for data we do not want in a public repository:
+# absolute paths, the system username, keys.
 #
 #   ./tools/check-privacy.sh
 #
-# Podłączenie jako hook przed commitem:
+# Install as a pre-commit hook:
 #   ln -s ../../tools/check-privacy.sh .git/hooks/pre-commit
 set -uo pipefail
 
@@ -26,14 +26,14 @@ scan() {
   fi
 }
 
-scan "Ścieżka bezwzględna do katalogu domowego" '/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|[A-Z]:\\\\Users\\\\'
-scan "Nazwa użytkownika systemu (${USER:-?})" "\\b${USER:-__none__}\\b"
-scan "Materiał klucza prywatnego" 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'
-scan "Możliwy klucz/token" '(gh[pousr]_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16})'
+scan "Absolute path to a home directory" '/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|[A-Z]:\\\\Users\\\\'
+scan "System username (${USER:-?})" "\\b${USER:-__none__}\\b"
+scan "Private key material" 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'
+scan "Possible key/token" '(gh[pousr]_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16})'
 
 if [[ $FOUND -eq 0 ]]; then
-  echo "check-privacy: czysto — brak ścieżek bezwzględnych i sekretów w plikach śledzonych."
+  echo "check-privacy: clean — no absolute paths or secrets in tracked files."
 else
-  echo "check-privacy: ZNALEZIONO wpisy do usunięcia przed upublicznieniem repozytorium." >&2
+  echo "check-privacy: FOUND entries to remove before making the repository public." >&2
   exit 1
 fi

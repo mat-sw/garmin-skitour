@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Sprawdza dostepnosc API Connect IQ na Forerunner 255 w lokalnej dokumentacji SDK.
+"""Checks Connect IQ API availability on the Forerunner 255 in the local SDK documentation.
 
-Uzycie:
+Usage:
     python3 tools/ciq-api.py addLap
-    python3 tools/ciq-api.py Session.addLap        # zawez do pliku zawierajacego "Session"
+    python3 tools/ciq-api.py Session.addLap        # narrow to files containing "Session"
     python3 tools/ciq-api.py SPORT_CROSS_COUNTRY_SKIING
     python3 tools/ciq-api.py --list Toybox/ActivityRecording
 
-Zrodlo prawdy: katalog doc/ zainstalowanego SDK (sekcje "Since" i "Supported Devices").
-Sciezke SDK ustala, w kolejnosci:
-    1. zmienna srodowiskowa CIQ_SDK_HOME
+Source of truth: the doc/ directory of the installed SDK ("Since" and "Supported Devices" sections).
+The SDK path is determined, in order, from:
+    1. the CIQ_SDK_HOME environment variable
     2. ~/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg   (macOS)
     3. ~/.Garmin/ConnectIQ/current-sdk.cfg                             (Linux/Windows)
 """
@@ -34,10 +34,10 @@ def sdk_doc_root():
                 root = open(path).read().strip()
                 break
     if not root:
-        sys.exit("Nie znaleziono SDK. Ustaw CIQ_SDK_HOME na katalog SDK.")
+        sys.exit("SDK not found. Set CIQ_SDK_HOME to the SDK directory.")
     doc = os.path.join(root, "doc")
     if not os.path.isdir(doc):
-        sys.exit("Nie znaleziono doc/ w SDK: %s" % root)
+        sys.exit("doc/ not found in SDK: %s" % root)
     return doc
 
 
@@ -58,7 +58,7 @@ def html_files(doc, cls):
 
 
 def scan_members(doc, cls, member):
-    """Metody i pola: <h3 class="signature" id="NAME-kind">."""
+    """Methods and fields: <h3 class="signature" id="NAME-kind">."""
     pat = re.compile(r'<h3 class="signature" id="(%s)-'
                      r'(instance_function|module_function|var|class)">'
                      % re.escape(member))
@@ -81,7 +81,7 @@ def scan_members(doc, cls, member):
 
 
 def scan_constants(doc, cls, member):
-    """Stale enum: <tr class="enumTable..." id="NAME-const"> z komorkami tabeli."""
+    """Enum constants: <tr class="enumTable..." id="NAME-const"> with table cells."""
     pat = re.compile(r'id="(%s)-const">(.*?)</tr>' % re.escape(member), re.S)
     hits = []
     for rel, body in html_files(doc, cls):
@@ -100,8 +100,8 @@ def scan_constants(doc, cls, member):
 
 def report(hits, symbol):
     if not hits:
-        print("BRAK: '%s' nie wystepuje w dokumentacji SDK." % symbol)
-        print("      Nie uzywaj tego API. Sprawdz nazwe albo znajdz alternatywe.")
+        print("MISSING: '%s' is not in the SDK documentation." % symbol)
+        print("      Do not use this API. Check the name or find an alternative.")
         return 1
     seen = set()
     for h in hits:
@@ -110,19 +110,19 @@ def report(hits, symbol):
             continue
         seen.add(key)
         if h["devices"] is None:
-            verdict = "OK (brak listy urzadzen)"
+            verdict = "OK (no device list)"
         elif ("<li>%s</li>" % DEVICE) in h["devices"]:
-            verdict = "OK (fr255 na liscie Supported Devices)"
+            verdict = "OK (fr255 is in the Supported Devices list)"
         else:
-            verdict = "NIEDOSTEPNE NA fr255"
+            verdict = "NOT AVAILABLE ON fr255"
         print(h["sig"])
-        print("  plik   : %s" % h["file"])
+        print("  file   : %s" % h["file"])
         print("  since  : %s" % h["since"])
         print("  fr255  : %s" % verdict)
         if h["note"]:
-            print("  uwaga  : %s" % h["note"])
-            print("           (dla stalych sprzetowych sprawdz tez profil urzadzenia")
-            print("            w Devices/fr255/simulator.json)")
+            print("  note   : %s" % h["note"])
+            print("           (for hardware constants also check the device profile")
+            print("            in Devices/fr255/simulator.json)")
         print()
     return 0
 
@@ -140,7 +140,7 @@ def list_module(doc, mod):
                 r'(?:instance_function|module_function|var|const|class)"', body))):
             print(i)
         return 0
-    sys.exit("Nie znaleziono modulu: %s" % mod)
+    sys.exit("Module not found: %s" % mod)
 
 
 if __name__ == "__main__":

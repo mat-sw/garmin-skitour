@@ -10,27 +10,27 @@ import Toybox.Timer;
 import Toybox.Weather;
 import Toybox.WatchUi;
 
-//! Jedyny moduł dotykający Toybox.ActivityRecording i Toybox.Position (AGENTS.md §6).
+//! The only module touching Toybox.ActivityRecording and Toybox.Position (AGENTS.md §6).
 //!
-//! Sesja powstaje już w tej fazie, bo Activity.getActivityInfo() zwraca timerTime
-//! i elapsedDistance wyłącznie w trakcie trwającej sesji — bez niej nie ma czego
-//! wyświetlać (AGENTS.md §12).
+//! The session is created this early because Activity.getActivityInfo() returns timerTime
+//! and elapsedDistance only during a running session — without it there is nothing
+//! to display (AGENTS.md §12).
 class ActivityManager {
 
-    //! Od tej jakości fixa uznajemy GPS za gotowy do startu.
+    //! From this fix quality on, GPS counts as ready to start.
     const QUALITY_READY = Position.QUALITY_USABLE;
 
     private var _state as ActivityState;
     private var _stats as StatsManager;
     private var _autoPause as AutoPauseManager;
 
-    //! Widok, któremu zgłaszamy komunikaty pełnoekranowe. Ustawiany po utworzeniu
-    //! widoku — manager działa też bez niego (np. w testach).
+    //! View that receives full-screen messages. Set after the view is created —
+    //! the manager also works without it (e.g. in tests).
     private var _toastSink as SkiTourView?;
     private var _session as ActivityRecording.Session?;
     private var _timer as Timer.Timer?;
 
-    // Pola własne zapisywane do każdego okrążenia w pliku FIT.
+    // Custom fields written to every lap in the FIT file.
     private var _fieldSegmentType as FitContributor.Field?;
     private var _fieldSegmentNumber as FitContributor.Field?;
 
@@ -39,20 +39,20 @@ class ActivityManager {
     private var _gpsLocation as Position.Location? = null;
     private var _gnssMode as Number = GNSS_UNAVAILABLE;
 
-    //! Zachód słońca liczymy raz na fix — to obliczenie astronomiczne z pozycji,
-    //! nie zapytanie sieciowe, ale nie ma powodu powtarzać go co sekundę.
+    //! Sunset is computed once per fix — it is an astronomical calculation from the position,
+    //! not a network request, but there is no reason to repeat it every second.
     private var _sunset as Time.Moment? = null;
 
-    //! Migawka statystyk z chwili zapisu. Patrz ActivitySummary.
+    //! Snapshot of the stats taken at save time. See ActivitySummary.
     private var _summary as ActivitySummary?;
 
-    //! Sekundy spędzone w pauzie (ręcznej lub automatycznej) oraz odliczanie
-    //! do autozapisu. Oba zerowane przy każdym powrocie do nagrywania.
+    //! Seconds spent paused (manual or automatic) and the autosave countdown.
+    //! Both are reset on every return to recording.
     private var _pausedSeconds as Number = 0;
     private var _autosaveCountdown as Number = 0;
 
-    //! Sekundy od uruchomienia aplikacji. Widok używa ich do rotacji podsumowania —
-    //! taniej niż drugi timer działający przez całą wyprawę.
+    //! Seconds since the app started. The view uses them to rotate the summary —
+    //! cheaper than a second timer running for the whole trip.
     private var _ticks as Number = 0;
 
     function initialize() {
@@ -68,15 +68,15 @@ class ActivityManager {
         _timer = timer;
     }
 
-    //! Uruchomienie GPS w trzech krokach, od najlepszego do najgorszego.
+    //! Starting GPS in three steps, from best to worst.
     //!
-    //! Wariant z :configuration rzucał wyjątek na fizycznym FR255 (firmware 29.05,
-    //! ConnectIQ 6.0.2) i zabijał aplikację przy starcie, mimo że stała istnieje
-    //! w SDK, a profil urządzenia deklaruje wsparcie SatIQ. Dokumentacja SDK nie
-    //! wystarcza — firmware może odrzucić wywołanie, które kompilator przyjmuje.
+    //! The :configuration variant threw an exception on a physical FR255 (firmware 29.05,
+    //! ConnectIQ 6.0.2) and killed the app at startup, even though the constant exists
+    //! in the SDK and the device profile declares SatIQ support. The SDK docs are not
+    //! enough — firmware can reject a call that the compiler accepts.
     //!
-    //! Żaden z wariantów nie ma prawa przerwać startu aplikacji: brak GPS to
-    //! informacja do pokazania na ekranie, nie powód do śmierci bez śladu.
+    //! No variant may abort app startup: missing GPS is information to show on screen,
+    //! not a reason to die without a trace.
     private function startPositioning() as Void {
         try {
             Position.enableLocationEvents({
@@ -86,7 +86,7 @@ class ActivityManager {
             _gnssMode = GNSS_CONFIGURED;
             return;
         } catch (e) {
-            // Konfiguracja odrzucona — próbujemy wariantu podstawowego.
+            // Configuration rejected — trying the basic variant.
         }
 
         try {
@@ -95,7 +95,7 @@ class ActivityManager {
             _gnssMode = GNSS_BASIC;
             return;
         } catch (e) {
-            // Zwykle brak uprawnienia Positioning albo GPS zajęty.
+            // Usually missing Positioning permission or GPS busy.
         }
 
         _gnssMode = GNSS_UNAVAILABLE;
@@ -105,11 +105,11 @@ class ActivityManager {
         return _gnssMode;
     }
 
-    //! Utrata fixa w trakcie nagrywania. Poza aktywnością stan GPS i tak
-    //! pokazuje łuk na ekranie startowym.
+    //! Fix lost while recording. Outside an activity the GPS state is shown anyway
+    //! as an arc on the start screen.
     //!
-    //! QUALITY_POOR jeszcze podaje pozycję, tylko niedokładną — ostrzegamy
-    //! dopiero przy realnej utracie, inaczej w lesie alert świeciłby bez przerwy.
+    //! QUALITY_POOR still reports a position, just an inaccurate one — we warn only
+    //! on a real loss, otherwise in a forest the alert would be on constantly.
     function isGpsLost() as Boolean {
         if (!_state.isActive()) {
             return false;
@@ -126,11 +126,11 @@ class ActivityManager {
         try {
             Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
         } catch (e) {
-            // Wyłączanie czegoś, czego nie udało się włączyć, nie jest błędem.
+            // Disabling something that failed to enable is not an error.
         }
     }
 
-    // ------------------------------------------------------------------ odczyty
+    // ------------------------------------------------------------------ reads
 
     function setToastSink(view as SkiTourView) as Void {
         _toastSink = view;
@@ -148,19 +148,19 @@ class ActivityManager {
         return _summary;
     }
 
-    //! Jakość fixa. Kolejność źródeł jest istotna.
+    //! Fix quality. Source order matters.
     //!
-    //! Zdarzenia Position po utracie sygnału **przestają przychodzić**, więc
-    //! wartość z listenera zamraża się na ostatnim dobrym odczycie i nigdy nie
-    //! spada. Utrata fixa w trakcie nagrywania byłaby wtedy niewykrywalna.
-    //! Activity.Info.currentLocationAccuracy odświeża firmware co cykl.
+    //! Position events **stop arriving** after signal loss, so the listener value
+    //! freezes at the last good reading and never drops. Losing the fix while
+    //! recording would then be undetectable. Activity.Info.currentLocationAccuracy
+    //! is refreshed by firmware every cycle.
     function getGpsQuality() as Position.Quality {
         var live = _stats.getLocationAccuracy();
         if (live != null) {
             return live;
         }
-        // Przed rozpoczęciem sesji Activity.Info nie ma jeszcze tego pola —
-        // wtedy jedynym źródłem jest listener.
+        // Before a session starts Activity.Info does not have this field yet —
+        // the listener is then the only source.
         return _gpsQuality;
     }
 
@@ -172,7 +172,7 @@ class ActivityManager {
         return _autosaveCountdown;
     }
 
-    //! Sekundy do zachodu słońca albo null, gdy nie znamy pozycji lub zmrok już zapadł.
+    //! Seconds to sunset, or null when the position is unknown or dusk has already fallen.
     function getSecondsToSunset() as Number? {
         var sunset = _sunset;
         if (sunset == null) {
@@ -193,7 +193,7 @@ class ActivityManager {
         try {
             _sunset = Weather.getSunset(location, Time.now());
         } catch (e) {
-            // Brak danych pogodowych nie może przerwać nagrywania — pole pokaże "--".
+            // Missing weather data must not interrupt recording — the field will show "--".
             _sunset = null;
         }
     }
@@ -202,13 +202,13 @@ class ActivityManager {
         return getGpsQuality() >= QUALITY_READY;
     }
 
-    // ---------------------------------------------------------------- przejścia
+    // ---------------------------------------------------------------- transitions
 
-    //! IDLE → RECORDING, bez ekranu pośredniego.
+    //! IDLE → RECORDING, with no intermediate screen.
     //!
-    //! Czekanie na fix było zbędnym krokiem: jakość sygnału widać na ekranie
-    //! startowym przed naciśnięciem START, a jego utratę w trakcie sygnalizuje
-    //! pasek ostrzegawczy. Ekran „szukam GPS” tylko opóźniał start.
+    //! Waiting for a fix was an unnecessary step: signal quality is visible on the
+    //! start screen before pressing START, and losing it mid-activity is signalled by
+    //! the warning bar. A "searching for GPS" screen only delayed the start.
     function beginRecording() as Void {
         if (_session == null) {
             var session = ActivityRecording.createSession({
@@ -225,7 +225,7 @@ class ActivityManager {
         }
         _state.set(STATE_RECORDING);
 
-        // Punkt zerowy pierwszego segmentu; zmiana trybu robi później to samo.
+        // Zero point of the first segment; a mode change later does the same.
         _state.startActivity();
         writeSegmentFields();
         _autoPause.reset();
@@ -234,21 +234,21 @@ class ActivityManager {
         _stats.resetSegment();
     }
 
-    //! Zmiana trybu ASCENT ⇄ DESCENT.
+    //! Mode change ASCENT ⇄ DESCENT.
     //!
-    //! Nie kończy sesji, nie wyłącza GPS i nie zeruje statystyk całej aktywności —
-    //! zeruje wyłącznie statystyki bieżącego segmentu (AGENTS.md §7).
-    //! Lap w pliku FIT dokłada faza 6.
+    //! Does not end the session, disable GPS or reset whole-activity stats —
+    //! it resets only the current segment's stats (AGENTS.md §7).
+    //! The lap in the FIT file is added in phase 6.
     function changeMode() as Void {
-        // Zmiana trybu w pauzie i tak wznawia nagrywanie (niezmiennik 9), a lap
-        // na zatrzymanej sesji nie powstaje — potwierdzone na zegarku. Wznawiamy
-        // więc PRZED addLap(), inaczej granica segmentu nie trafiłaby do pliku FIT,
-        // mimo że licznik segmentów na ekranie by się zwiększył.
+        // A mode change while paused resumes recording anyway (invariant 9), and a lap
+        // cannot be created on a stopped session — confirmed on the watch. So we resume
+        // BEFORE addLap(), otherwise the segment boundary would not reach the FIT file,
+        // even though the on-screen segment counter would increase.
         resumeIfPaused();
 
-        // Dalsza kolejność też jest istotna: addLap() zamyka okrążenie z wartościami
-        // pól ustawionymi w trakcie jego trwania, a closeSegment() liczy tryb sprzed
-        // przełączenia — dopiero potem opisujemy nowy segment.
+        // The remaining order matters too: addLap() closes the lap with the field values
+        // set during its run, and closeSegment() counts the mode from before the
+        // switch — only then do we describe the new segment.
         _stats.update();
         _stats.closeSegment(_state.getMode());
         closeLap();
@@ -273,20 +273,20 @@ class ActivityManager {
         _state.set(STATE_RECORDING);
     }
 
-    //! Zamyka bieżące okrążenie. Nieudane addLap() **nie blokuje** zmiany trybu —
-    //! utrata jednego lapu w pliku nie może zatrzymać użytkownika na stoku.
+    //! Closes the current lap. A failed addLap() **does not block** the mode change —
+    //! losing one lap in the file must not stop the user on the slope.
     private function closeLap() as Void {
         var session = _session;
         if (session == null) {
             return;
         }
         if (!session.addLap()) {
-            System.println("addLap() nieudane dla segmentu "
+            System.println("addLap() failed for segment "
                 + _state.getSegmentNumber().format("%d"));
         }
     }
 
-    //! Tworzy pola własne zapisywane do każdego okrążenia.
+    //! Creates the custom fields written to every lap.
     private function createLapFields(session as ActivityRecording.Session) as Void {
         _fieldSegmentType = session.createField(
             Config.FIELD_NAME_SEGMENT_TYPE,
@@ -300,8 +300,8 @@ class ActivityManager {
             { :mesgType => FitContributor.MESG_TYPE_LAP });
     }
 
-    //! Opisuje **bieżące, otwarte** okrążenie. Wartość pola lapu trafia do pliku
-    //! przy jego zamknięciu, więc musi być ustawiona w trakcie trwania segmentu.
+    //! Describes the **current, open** lap. The lap field value goes to the file
+    //! when it closes, so it must be set while the segment is running.
     private function writeSegmentFields() as Void {
         var typeField = _fieldSegmentType;
         if (typeField != null) {
@@ -315,8 +315,8 @@ class ActivityManager {
         }
     }
 
-    //! Potwierdzenie akcji wykonanej w rękawicach, gdy użytkownik nie patrzy
-    //! na zegarek. Respektujemy ustawienie systemowe.
+    //! Confirmation of an action performed in gloves, when the user is not looking
+    //! at the watch. We respect the system setting.
     private function vibrateFeedback() as Void {
         if (!System.getDeviceSettings().vibrateOn) {
             return;
@@ -326,9 +326,9 @@ class ActivityManager {
         }
     }
 
-    //! START/STOP w trakcie nagrywania: pauza i menu Wznów / Zapisz / Odrzuć.
-    //! Pauza idzie przez Session.stop(), żeby czas w pliku FIT był prawdziwy
-    //! (AGENTS.md §7, niezmiennik 6).
+    //! START/STOP while recording: pause and the Resume / Save / Discard menu.
+    //! Pause goes through Session.stop() so that the time in the FIT file is true
+    //! (AGENTS.md §7, invariant 6).
     function requestFinish() as Void {
         var session = _session;
         if (session != null && session.isRecording()) {
@@ -349,11 +349,11 @@ class ActivityManager {
     }
 
     function saveActivity() as Void {
-        // Ostatni segment też musi trafić do agregatów, inaczej podsumowanie
-        // pokazywałoby o jedno podejście lub zjazd za mało.
+        // The last segment must also reach the aggregates, otherwise the summary
+        // would show one ascent or descent too few.
         _stats.update();
         _stats.closeSegment(_state.getMode());
-        // Migawkę robimy PRZED save(): potem Activity.Info zwraca już zera.
+        // Snapshot taken BEFORE save(): afterwards Activity.Info returns zeros.
         _summary = _stats.snapshot(_state.getSegmentNumber());
 
         var session = _session;
@@ -363,7 +363,7 @@ class ActivityManager {
         clearSession(STATE_SUMMARY);
     }
 
-    //! Wyjście z podsumowania do ekranu startowego.
+    //! Exit from the summary to the start screen.
     function dismissSummary() as Void {
         _state.set(STATE_IDLE);
     }
@@ -376,8 +376,8 @@ class ActivityManager {
         clearSession(STATE_IDLE);
     }
 
-    //! Pola FIT należą do sesji — po jej zamknięciu referencje muszą zniknąć,
-    //! inaczej następna aktywność pisałaby do nieistniejącego pliku.
+    //! FIT fields belong to the session — after it closes the references must go,
+    //! otherwise the next activity would write to a nonexistent file.
     private function clearSession(nextState as StateId) as Void {
         _session = null;
         _fieldSegmentType = null;
@@ -385,7 +385,7 @@ class ActivityManager {
         _state.set(nextState);
     }
 
-    // ------------------------------------------------------------------- zdarzenia
+    // ------------------------------------------------------------------- events
 
     function onPosition(info as Position.Info) as Void {
         _gpsQuality = info.accuracy;
@@ -393,8 +393,8 @@ class ActivityManager {
         updateSunset();
     }
 
-    //! Jedyne miejsce odświeżające dane i ekran. Raz na sekundę — nie częściej
-    //! i nie w pętli (AGENTS.md §9).
+    //! The only place that refreshes data and the screen. Once per second — no more often
+    //! and not in a loop (AGENTS.md §9).
     function onTick() as Void {
         _ticks += 1;
         _stats.update();
@@ -404,8 +404,8 @@ class ActivityManager {
         WatchUi.requestUpdate();
     }
 
-    //! Jedna wibracja w chwili utraty fixa — plakietka na ekranie nic nie da,
-    //! gdy zegarek jest pod rękawem. Odzyskanie sygnału nie wibruje.
+    //! One vibration at the moment the fix is lost — an on-screen badge is useless
+    //! when the watch is under a sleeve. Regaining the signal does not vibrate.
     private function applyGpsLossAlert() as Void {
         var lost = isGpsLost();
         if (lost && !_gpsLostAlerted) {
@@ -414,11 +414,11 @@ class ActivityManager {
         _gpsLostAlerted = lost;
     }
 
-    //! Autozapis po długiej pauzie, wzorowany na natywnych aktywnościach Garmina.
+    //! Autosave after a long pause, modelled on Garmin's native activities.
     //!
-    //! Zapomniana aktywność potrafi zjeść baterię do zera i zapisać ślad, który
-    //! przez pół dnia stoi w jednym punkcie. Trzydzieści sekund odliczania wystarcza,
-    //! żeby cofnąć decyzję, gdy zegarek jest akurat na ręce.
+    //! A forgotten activity can drain the battery to zero and save a track that
+    //! sits in one spot for half a day. Thirty seconds of countdown is enough
+    //! to undo the decision when the watch is on the wrist.
     private function applyAutosave() as Void {
         var state = _state.get();
 
@@ -436,7 +436,7 @@ class ActivityManager {
             return;
         }
 
-        // Liczy się każda pauza: automatyczna na zjeździe i ręczna z menu.
+        // Every pause counts: automatic on descents and manual from the menu.
         if (_session == null || (state != STATE_PAUSED && state != STATE_FINISHED)) {
             _pausedSeconds = 0;
             return;
@@ -450,16 +450,16 @@ class ActivityManager {
         }
     }
 
-    //! Anulowanie odliczania dowolnym przyciskiem. Wracamy do menu, a licznik
-    //! pauzy startuje od zera — użytkownik właśnie pokazał, że jest przy zegarku.
+    //! Cancelling the countdown with any button. We return to the menu and the pause
+    //! counter starts from zero — the user just showed they are at the watch.
     function cancelAutosave() as Void {
         _autosaveCountdown = 0;
         _pausedSeconds = 0;
         _state.set(STATE_FINISHED);
     }
 
-    //! Auto-pauza nie zmienia trybu i nie tworzy lapu (AGENTS.md §7, niezmiennik 5).
-    //! Pauza idzie przez Session.stop()/start(), żeby czas w pliku FIT był prawdziwy.
+    //! Auto-pause does not change the mode and does not create a lap (AGENTS.md §7, invariant 5).
+    //! Pause goes through Session.stop()/start() so that the time in the FIT file is true.
     private function applyAutoPause() as Void {
         if (!_state.isActive()) {
             return;
