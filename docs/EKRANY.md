@@ -51,9 +51,9 @@ Od góry:
    ostrzegamy dopiero przy realnej utracie, inaczej w lesie alert świeciłby stale.
    Ostrzeżenie pojawia się tylko w stanie aktywnym; na ekranie startowym stan GPS
    jest i tak pokazany łukiem na obręczy. — drobny, wyszarzony, wyśrodkowany.
-   *Poza specyfikacją:* na wielogodzinnej trasie obie te wartości są decyzją
+   *Decyzja projektowa:* na wielogodzinnej trasie obie te wartości są decyzją
    bezpieczeństwa i nie powinny wymagać szukania po ekranach. Pasek jest obecny
-   na **każdym** ekranie, także w `IDLE`, `STARTING` i `PAUSED`.
+   na **każdym** ekranie, także w `IDLE` i `PAUSED`.
 2. **Nagłówek trybu** (ekrany 1–2) — na samej górze małe szare słowo `ASCENT`/`DESCENT`
    ze strzałką, pod nim **większa** godzina i bateria. Bez koloru i bez tła.
 3. **Pole główne** — jedna duża liczba, ta najważniejsza w danym trybie.
@@ -265,7 +265,7 @@ Wzrok trafia w to samo miejsce niezależnie od trybu, a o tym, który tryb jest
 aktywny, i tak mówi nagłówek. Rozjechany układ zmuszał do czytania etykiet
 za każdym razem po zmianie trybu.
 
-**Odstępstwo od specyfikacji (sekcja 6 i 12).** Specyfikacja przewiduje osobny ekran
+**Decyzja: brak osobnego ekranu prędkości.** Pierwotnie planowany był osobny ekran
 prędkości z SPEED, AVG SPEED i MAX SPEED. **Tego ekranu nie ma.** Prędkość bieżąca
 i V-MAX mieszczą się na ekranie 1, a średnie są ciekawe dopiero w podsumowaniu —
 osobna strona dla nich to jedno kliknięcie więcej w rękawicy za liczby, na które
@@ -516,17 +516,19 @@ Komunikat auto-pauzy podaje **powód**. Bez powodu pauza wygląda jak zawieszeni
 ## 7. Graf przejść
 
 ```
-IDLE ──START──► STARTING ──fix──► RECORDING_ASCENT ◄──BACK──► RECORDING_DESCENT
-                                                                     │
-                                              auto-pauza (tylko DESCENT, < 3 km/h przez 3 s)
-                                                                     ▼
-                                                                  PAUSED
-                                                                     │  > 4 km/h
-                                                                     ▼
-                                                          (powrót do DESCENT)
+IDLE ──START──► RECORDING        tryb ASCENT ⇄ DESCENT zmienia BACK i nie zmienia stanu
+                   │  ▲
+  auto-pauza       ▼  │  > 4 km/h
+  (tylko DESCENT,  PAUSED
+   < 3 km/h przez 3 s)
 
-dowolny stan RECORDING/PAUSED ──START/STOP──► menu ──► FINISHED ──► zapis FIT
-                                               menu ──BACK──► ekrany danych + pierścień pauzy (pauza trwa) ──START──► RECORDING
+RECORDING / PAUSED ──START──► FINISHED (menu: Wznów / Zapisz / Odrzuć)
+FINISHED ──Wznów──► RECORDING
+FINISHED ──BACK──► ekrany danych + pierścień pauzy (pauza trwa) ──START──► RECORDING
+FINISHED ──Zapisz──► SUMMARY ──► IDLE        (plik FIT zapisany)
+FINISHED ──Odrzuć──► potwierdzenie ──► IDLE
+PAUSED / FINISHED ──30 min──► AUTOSAVE ──30 s──► zapis FIT ──► SUMMARY
+                              AUTOSAVE ──dowolny przycisk──► FINISHED
 ```
 
 Auto-pauza jest **jedynym** przejściem, którego nie wywołuje człowiek, i działa

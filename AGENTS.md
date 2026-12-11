@@ -3,9 +3,8 @@
 Ten plik jest kontraktem pracy dla każdego agenta (Claude Code, Opencode, Copilot, Cursor)
 działającego w tym repo. Czytaj go w całości **przed** pierwszą zmianą w kodzie.
 
-Specyfikacja produktowa: [`Ski_Tour-Cel_projektu.md`](Ski_Tour-Cel_projektu.md) —
-to jest źródło prawdy o wymaganiach. Ten plik mówi *jak* pracować, tamten *co* zbudować.
-Układ ekranów: [`docs/EKRANY.md`](docs/EKRANY.md).
+Zakres produktu opisuje [`README.md`](README.md), układ ekranów [`docs/EKRANY.md`](docs/EKRANY.md).
+Ten plik mówi *jak* pracować.
 
 ---
 
@@ -154,7 +153,7 @@ i **obowiązkowe**. Warning w Monkey C to zwykle przyszły crash.
 
 ## 6. Architektura
 
-Struktura z sekcji 13 specyfikacji, bez rozrostu:
+Struktura bez rozrostu:
 
 ```
 source/
@@ -186,11 +185,13 @@ Reguły:
   na kilometry i km/h następuje wyłącznie w `Fmt`, przy rysowaniu.
 - Każde pole `Activity.Info` może być `null`. Obsługą zajmuje się `Fmt` — zwraca `--`.
   Widok nie ma prawa sprawdzać `null` samodzielnie.
-- Najpierw działające MVP, refaktor dopiero potem (sekcja 13 spec).
+- Najpierw działające MVP, refaktor dopiero potem.
 
 ## 7. Maszyna stanów — kontrakt
 
-Stany: `IDLE → STARTING → RECORDING_ASCENT ⇄ RECORDING_DESCENT`, każdy z nich ⇄ `PAUSED`, oraz `FINISHED`.
+Stany (`StateId`): `IDLE → RECORDING ⇄ PAUSED` (auto-pauza); `RECORDING` / `PAUSED → FINISHED`
+(pauza ręczna z menu Wznów / Zapisz / Odrzuć) `→ SUMMARY → IDLE`; długa pauza prowadzi do `AUTOSAVE`.
+Tryb ASCENT / DESCENT to osobna oś (`Config.Mode`), nie stan — zmienia go BACK bez zmiany stanu.
 
 Akcje przycisków w stanie nagrywania:
 
@@ -314,7 +315,7 @@ Szablon:
 
 ```markdown
 ## Kontekst
-Skąd to wynika (sekcja specyfikacji, faza, obserwacja z symulatora).
+Skąd to wynika (faza, obserwacja z symulatora).
 
 ## Zakres
 Co konkretnie ma powstać. Lista plików, jeśli znana.
@@ -352,7 +353,7 @@ Tworzenie: `gh issue create --title "..." --body-file <plik> --label "feature,ui
 
 ## 12. Roadmapa faz
 
-Kolejność zmodyfikowana względem sekcji 18 specyfikacji: **sesja `ActivityRecording`
+Uwaga do kolejności: **sesja `ActivityRecording`
 musi powstać w fazie 3**, bo `Activity.getActivityInfo()` zwraca `timerTime` i `elapsedDistance`
 dopiero, gdy sesja trwa. Bez niej faza 3 nie ma z czego czytać danych.
 
@@ -386,7 +387,7 @@ Aktywność zapisujemy jako `SPORT_CROSS_COUNTRY_SKIING` + `SUB_SPORT_BACKCOUNTR
 ## 13. Czego NIE robić
 
 - ❌ Nie generuj całego projektu jednym strzałem. Praca jest iteracyjna, faza po fazie.
-- ❌ Nie dodawaj funkcji spoza specyfikacji bez uzgodnienia (nawet „drobnych ułatwień”).
+- ❌ Nie dodawaj funkcji spoza zakresu z README i `docs/` bez uzgodnienia (nawet „drobnych ułatwień”).
 - ❌ Nie zakładaj dostępności API „bo jest na fēnix”.
 - ❌ Nie licz sam tego, co liczy firmware (§4a).
 - ❌ Nie wpisuj ścieżek bezwzględnych do plików śledzonych przez git (§15).
