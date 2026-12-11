@@ -1,14 +1,14 @@
 <?xml version="1.0"?>
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
     <!--
-        Ski Tour — Device App dla Garmin Forerunner 255.
+        Ski Tour — Device App for the Forerunner 255 and other five-button watches.
 
-        Produkty: wyłącznie warianty 260 × 260 (round-260x260). fr255s i fr255sm
-        mają 218 × 218 i wymagałyby osobnego zestawu współrzędnych układu —
-        patrz AGENTS.md §3 i §14.
+        Products: 260 × 260 round screens only (round-260x260): fr255, fr255m, fr955, fenix7. fr255s and fr255sm are
+        218 × 218 and would need a separate set of layout coordinates — see README.md
+        ("Device support") and AGENTS.md §3 and §14.
 
-        minApiLevel = 5.2.0 — dokładnie poziom API Forerunnera 255. Wyżej się nie da,
-        niżej nie ma powodu schodzić, dopóki celujemy tylko w to urządzenie.
+        minApiLevel = 5.2.0 — exactly the API level of the Forerunner 255. Going higher is
+        not possible, going lower has no point as long as we target only these devices.
     -->
     <iq:application id="702086c1-c45d-46b2-8ab9-3fd9f06af40c"
                     type="watch-app"
@@ -19,15 +19,17 @@
         <iq:products>
             <iq:product id="fr255"/>
             <iq:product id="fr255m"/>
+            <iq:product id="fr955"/>
+            <iq:product id="fenix7"/>
         </iq:products>
         <!--
             Positioning     — Toybox.Position.
-            Fit             — Toybox.ActivityRecording; dokumentacja modułu podaje
-                              wprost „Requires Permission: Fit".
-            FitContributor  — własne pola zapisywane do pliku FIT. To OSOBNE
-                              uprawnienie: samo "Fit" nie wystarcza i kompilator
-                              odrzuca użycie Toybox.FitContributor bez niego.
-            UserProfile     — strefy tętna użytkownika na ekranie 4.
+            Fit             — Toybox.ActivityRecording; the module documentation states
+                              explicitly "Requires Permission: Fit".
+            FitContributor  — custom fields written to the FIT file. This is a SEPARATE
+                              permission: "Fit" alone is not enough and the compiler
+                              rejects Toybox.FitContributor without it.
+            UserProfile     — the user's heart rate zones on the heart rate screen.
         -->
         <iq:permissions>
             <iq:uses-permission id="Positioning"/>
