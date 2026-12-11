@@ -28,15 +28,24 @@ module Config {
     //! QUALITY_POOR jeszcze podaje pozycję, tylko niedokładną — ostrzegamy dopiero
     //! przy realnej utracie sygnału, inaczej w lesie pasek świeciłby bez przerwy.
     const GPS_WARN_BELOW = Position.QUALITY_POOR;
-    const WARN_BAR_TOP = 8;
-    const WARN_BAR_H = 22;
-    const BANNER_TOP = 30;
-    const BANNER_H = 34;
+    //! Plakietka GPS doklejana do wiersza godziny przy utracie fixa.
+    const GPS_BADGE_W = 36;
+    const GPS_BADGE_H = 19;
+    const GPS_BADGE_GAP = 8;
+    const GPS_BADGE_ASCENT = 15;    // górna krawędź tyle nad linią bazową wiersza
     const BANNER_TEXT_Y = 54;
-    const ARROW_W = 12;
-    const ARROW_GAP = 16;
-    const ARROW_TOP_OFFSET = 18;
-    const ARROW_BOTTOM_OFFSET = 2;
+
+    //! Nagłówek ekranów trybu: małe szare słowo ASCENT/DESCENT ze strzałką na
+    //! samej górze, pod nim większa godzina i bateria. Kolorowy pas był zbyt
+    //! krzykliwy, a kolor i tak nie wystarcza na MIP w słońcu i w goglach.
+    const MODE_CLOCK_Y = 51;
+    const MODE_ARROW_W = 10;
+    const MODE_ARROW_H = 12;
+    const MODE_ARROW_HEAD_H = 7;
+    const MODE_ARROW_SHAFT_W = 4;
+    const MODE_ARROW_GAP = 5;
+    //! Ikona pauzy w nagłówku PAUSED: dwie belki na szerokości strzałki trybu.
+    const PAUSE_BAR_W = 4;
 
     // --- ekrany danych: pole główne ---
     const PRIMARY_LABEL_Y = 84;
@@ -69,8 +78,14 @@ module Config {
     const MINI_LABEL_Y = 212;
     const MINI_VALUE_Y = 234;
 
+    //! O tyle niżej stoją ekrany wspólne (tętno: pasek i tytuł, stan wyprawy:
+    //! całość poza kropkami). Plakietka GPS doklejana do paska górnego przy
+    //! y=22 wychodziła poza okrąg — na y=30 cięciwa jest wyraźnie szersza.
+    const COMMON_SHIFT_Y = 8;
+
     // --- wskaźnik stron ---
-    const DOTS_X = 248;
+    //! Po lewej, przy UP/DOWN — przyciskach, które przełączają strony.
+    const DOTS_X = 12;
     const DOTS_FIRST_Y = 104;
     const DOTS_STEP = 13;
     const DOT_R_ACTIVE = 3;
@@ -145,8 +160,8 @@ module Config {
     const TOAST_RESUME = 3;
 
     // --- ekran pauzy ---
-    const PAUSE_HINT_LABEL_Y = 206;
-    const PAUSE_HINT_VALUE_Y = 232;
+    const PAUSE_HINT_LABEL_Y = 216;
+    const PAUSE_HINT_VALUE_Y = 240;
 
     // --- ikona w komunikacie pauzy i wznowienia ---
     const ICON_CENTER_Y = 112;
@@ -166,31 +181,42 @@ module Config {
 
     // --- komunikat zmiany trybu (pełny ekran, ~2 s) ---
     const TOAST_MS = 2000;
-    const TOAST_ARROW_TOP = 52;
-    const TOAST_ARROW_W = 44;
-    const TOAST_ARROW_H = 40;
-    const TOAST_WORD_Y = 130;
-    const TOAST_RULE_Y = 150;
+    //! Czarno-biały: strzałka z trzonem, słowo i wibracja. Tryb niesie kształt,
+    //! nie kolor tła.
+    const TOAST_ARROW_TOP = 44;
+    const TOAST_ARROW_W = 48;
+    const TOAST_ARROW_H = 54;
+    const TOAST_ARROW_HEAD_H = 28;
+    const TOAST_ARROW_SHAFT_W = 18;
+    const TOAST_WORD_Y = 140;
+    const TOAST_RULE_Y = 158;
     const TOAST_RULE_HALF = 58;
-    const TOAST_SEGMENT_Y = 178;
-    const TOAST_NOTE_Y = 206;
+    const TOAST_SEGMENT_Y = 184;
+    const TOAST_NOTE_Y = 210;
 
     // --- ekran IDLE ---
-    const SPLASH_TITLE_Y = 52;
-    const SPLASH_RULE_Y = 66;
-    const SPLASH_RULE_X1 = 72;
-    const SPLASH_RULE_X2 = 188;
-    const SPLASH_INFO_Y = 164;
+    const SPLASH_ICON_X = 96;
+    const SPLASH_ICON_Y = 50;
+    const SPLASH_TITLE_Y = 142;
+    const SPLASH_INFO_Y = 165;
+    const SPLASH_BUTTON_X = 64;
+    const SPLASH_BUTTON_TOP = 180;
+    const SPLASH_BUTTON_W = 132;
+    const SPLASH_BUTTON_H = 32;
+    const SPLASH_PLAY_W = 12;
+    const SPLASH_PLAY_GAP = 10;
+    const SPLASH_HINT_Y = 234;
 
-    // --- wskaźnik jakości GPS (4 słupki o wspólnej podstawie) ---
-    const GPS_BAR_FIRST_X = 104;
-    const GPS_BAR_STEP = 13;
-    const GPS_BAR_W = 9;
-    const GPS_BAR_BOTTOM = 122;
-    const GPS_BAR_MIN_H = 10;
-    const GPS_BAR_GROW = 9;
-    const GPS_BAR_COUNT = 4;
-    const GPS_STATUS_Y = 138;
+    //! Wskaźnik jakości GPS: wąski łuk po obręczy od godz. 10 do 2, cztery
+    //! segmenty — dwa po lewej, dwa po prawej, napis GPS na godz. 12.
+    //! Kąty liczone od godz. 12 zgodnie z ruchem wskazówek.
+    const GPS_ARC_R = 121;
+    const GPS_ARC_W = 9;
+    const GPS_ARC_SPAN = 60;      // od godz. 12 do końca łuku po każdej stronie
+    const GPS_ARC_MID = 9;        // pół przerwy na napis GPS
+    const GPS_ARC_GAP = 3;        // przerwa między segmentami
+    const GPS_ARC_COUNT = 4;
+    const GPS_LABEL_Y = 15;
 
     //! Kotwice ikon podpowiadających, co robi który fizyczny przycisk.
     //! Środek ikony leży na prostej łączącej klawisz ze środkiem tarczy,
@@ -211,17 +237,16 @@ module Config {
     const KEYHINT_SIZE = 18;
 
 
-    // --- ekran FINISHED ---
-    const FINISH_ITEM_X = 46;
-    const FINISH_ITEM_W = 168;
-    const FINISH_ITEM_H = 36;
-    const FINISH_FIRST_TOP = 86;
-    const FINISH_SECOND_TOP = 130;
-    const FINISH_SEPARATOR_Y = 182;
-    const FINISH_DISCARD_X = 56;
-    const FINISH_DISCARD_TOP = 196;
-    const FINISH_DISCARD_W = 148;
-    const FINISH_DISCARD_H = 34;
+    // --- ekran FINISHED: lista jak w menu Garmina ---
+    //! Pionowy znacznik przy wybranej pozycji, ikona, tekst. Bez ramek
+    //! i bez kolorów — o wyborze mówi znacznik, o akcji ikona.
+    const FINISH_LIST_FIRST_Y = 104;   // środek pierwszej pozycji
+    const FINISH_LIST_STEP = 42;
+    const FINISH_MARKER_X = 50;
+    const FINISH_MARKER_W = 4;
+    const FINISH_MARKER_H = 30;
+    const FINISH_ICON_X = 78;
+    const FINISH_TEXT_X = 100;
 
     // Kolejność jak w natywnych aktywnościach: najpierw wyjście najmniej
     // kosztowne, na końcu nieodwracalne.
@@ -230,7 +255,6 @@ module Config {
     const MENU_DISCARD = 2;
     const MENU_ITEM_COUNT = 3;
     const MENU_ICON_SIZE = 18;
-    const MENU_ICON_GAP = 12;
 
     //! Ikona spoza menu, rysowana tym samym kodem co pozycje menu — stąd
     //! numer w tej samej serii, poza zakresem MENU_ITEM_COUNT.
@@ -274,13 +298,13 @@ module Config {
     const SUMMARY_ASCENT_Y = 112;
     const SUMMARY_DESCENT_Y = 138;
     const SUMMARY_RULE_BOTTOM_Y = 154;
-    const SUMMARY_ARROW_X = 56;
+    const SUMMARY_ARROW_CX = 63;     // środek strzałki z trzonem
     const SUMMARY_TEXT_X = 78;
     const SUMMARY_VALUE_X = 206;
-    const SUMMARY_ARROW_W = 12;
-    const SUMMARY_ARROW_H = 14;
     const SUMMARY_PAIR_LABEL_Y = 172;
     const SUMMARY_PAIR_VALUE_Y = 202;
+    const SUMMARY_DIVIDER_TOP_Y = 160;
+    const SUMMARY_DIVIDER_BOTTOM_Y = 210;
     const SUMMARY_FOOTER_Y = 232;
 
     // --- rotujące podsumowanie na ekranie FINISHED ---
@@ -319,12 +343,9 @@ module Config {
     const COLOR_VALUE = Graphics.COLOR_WHITE;
     const COLOR_LABEL = Graphics.COLOR_LT_GRAY;
     const COLOR_RULE = Graphics.COLOR_DK_GRAY;
-    const COLOR_ASCENT = Graphics.COLOR_ORANGE;
     const COLOR_DESCENT = Graphics.COLOR_BLUE;
     const COLOR_ON_BANNER = Graphics.COLOR_BLACK;
-    const COLOR_BATTERY = Graphics.COLOR_GREEN;
     const COLOR_OK = Graphics.COLOR_GREEN;
-    const COLOR_WARN = Graphics.COLOR_ORANGE;
     const COLOR_DANGER = Graphics.COLOR_RED;
 
     //! Teksty wzorcowe do doboru fontu. Font dobieramy raz, pod **najszerszą możliwą**

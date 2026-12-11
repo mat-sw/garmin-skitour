@@ -1,7 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
-import Toybox.Position;
 import Toybox.System;
 import Toybox.Timer;
 import Toybox.UserProfile;
@@ -80,13 +79,15 @@ class SkiTourView extends WatchUi.View {
     private var _hrZones as Array<Number>?;
     private var _zoneNames as Array<String> = [];
     private var _zoneColors as Array<Graphics.ColorType> = [];
-    private var _gpsReady as String = "";
-    private var _gpsUsable as String = "";
-    private var _gpsPoor as String = "";
-    private var _gpsLastKnown as String = "";
-    private var _gpsNone as String = "";
+    private var _zoneDimColors as Array<Graphics.ColorType> = [];
+    //! Odcienie segmentów łuku GPS, od ciemnego do jasnego. MIP ma tylko
+    //! cztery szarości, więc dwa środkowe segmenty dzielą jedną.
+    private var _gpsShades as Array<Graphics.ColorType> = [];
+    private var _gpsLabel as String = "";
+    private var _actionStart as String = "";
+    private var _hintBackExit as String = "";
+    private var _skierIcon as WatchUi.BitmapResource?;
     private var _gpsUnavailable as String = "";
-    private var _gpsLost as String = "";
     private var _appName as String = "";
     private var _menuSave as String = "";
     private var _menuResume as String = "";
@@ -136,6 +137,7 @@ class SkiTourView extends WatchUi.View {
             + Config.PAUSE_DELAY_SEC.format("%d") + " " + _unitSec;
         _resumeCondition = "> " + Config.RESUME_SPEED_KMH.format("%.1f") + " " + _unitKmh;
         _segmentWord = _lblSegment.toLower();
+        _appName = _appName.toUpper();
     }
 
     //! Dobór fontów pod najszerszą możliwą wartość. Robimy to raz — rozmiar cyfr
@@ -250,11 +252,10 @@ class SkiTourView extends WatchUi.View {
     //! Ten sam układ w obu trybach: czas segmentu jako pole główne, po lewej
     //! statystyka charakterystyczna dla trybu (średnia pod górę, maksymalna w dół),
     //! po prawej prędkość bieżąca. Wzrok trafia w to samo miejsce niezależnie
-    //! od trybu — a tryb i tak sygnalizuje pasek.
+    //! od trybu — a tryb i tak sygnalizuje nagłówek.
     private function drawMain(dc as Dc) as Void {
         var stats = _manager.getStats();
-        drawTopBar(dc);
-        drawModeBanner(dc);
+        drawModeHeader(dc);
         if (isAscent()) {
             // Wysokość bezwzględna jest na ekranie 2 — powtarzanie jej tutaj
             // zajmowało miejsce bez nowej informacji.
@@ -262,26 +263,27 @@ class SkiTourView extends WatchUi.View {
             drawPair(dc,
                 _lblVAvg, Fmt.kmh(stats.getSegmentAverageSpeed()),
                 _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
-            drawMiniPair(dc,
-                _lblDistance, Fmt.km(stats.getSegmentDistance()),
-                _lblHrShort, Fmt.integer(stats.getHeartRate()));
         } else {
             drawPrimary(dc, _lblDescentTime, Fmt.duration(stats.getSegmentTime()));
             drawPair(dc,
                 _lblVMax, Fmt.kmh(stats.getSegmentMaxSpeed()),
                 _lblSpeed, Fmt.kmh(stats.getCurrentSpeed()));
-            drawMiniPair(dc,
-                _lblDistance, Fmt.km(stats.getSegmentDistance()),
-                _lblHrShort, Fmt.integer(stats.getHeartRate()));
         }
+        drawMiniPair(dc,
+            _lblDistance, Fmt.km(stats.getSegmentDistance()),
+            _lblHrShort, Fmt.integer(stats.getHeartRate()), distanceColor());
+    }
+
+    //! Bez fixa dystans przestaje rosnąć — szarzeje, żeby nie udawał aktualnego.
+    private function distanceColor() as Graphics.ColorType {
+        return _manager.isGpsLost() ? Config.COLOR_LABEL : Config.COLOR_VALUE;
     }
 
     //! Ten sam układ w obu trybach, odwrócone priorytety: na podejściu na górze
     //! jest przyrost, na zjeździe spadek.
     private function drawElevation(dc as Dc) as Void {
         var stats = _manager.getStats();
-        drawTopBar(dc);
-        drawModeBanner(dc);
+        drawModeHeader(dc);
         if (isAscent()) {
             drawPrimary(dc, _lblSegmentGain, Fmt.gain(stats.getSegmentGain()));
             drawPair(dc,
@@ -296,7 +298,7 @@ class SkiTourView extends WatchUi.View {
         drawMiniSingle(dc, _lblAltitude, Fmt.meters(stats.getAltitude()));
     }
 
-    //! Ekran wspólny dla obu trybów — bez paska trybu i bez koloru trybu.
+    //! Ekran wspólny dla obu trybów — bez nagłówka trybu i bez koloru trybu.
     //!
     //! Strefy pochodzą z profilu użytkownika, nie z zaślepki. Gdy tętna nie ma
     //! albo profil nie zwróci kompletu granic, pasek rysuje się bez podświetlenia.
@@ -305,8 +307,10 @@ class SkiTourView extends WatchUi.View {
         var heartRate = stats.getHeartRate();
         var zone = zoneFor(heartRate);
 
-        drawTopBar(dc);
-        drawPlainTitle(dc, _titleHr);
+        // Pasek i tytuł niżej, żeby plakietka GPS w linii godziny nie wychodziła
+        // poza okrąg. Reszta bloku już stoi wysoko — patrz Config.HR_VALUE_Y.
+        drawTopBar(dc, Config.COMMON_SHIFT_Y);
+        drawPlainTitle(dc, _titleHr, Config.COMMON_SHIFT_Y);
 
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.HR_VALUE_X, Config.HR_VALUE_Y, _fontPair,
@@ -318,7 +322,10 @@ class SkiTourView extends WatchUi.View {
 
         for (var i = 0; i < Config.HR_ZONE_COUNT; i++) {
             var active = (i == zone);
-            dc.setColor(_zoneColors[i] as Graphics.ColorType, Graphics.COLOR_TRANSPARENT);
+            // Nieaktywne przygaszone, jak w modelu — w pełnym kolorze aktywna
+            // strefa ginęła wśród pozostałych mimo większej wysokości.
+            dc.setColor((active ? _zoneColors[i] : _zoneDimColors[i]) as Graphics.ColorType,
+                Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(
                 Config.HR_ZONE_FIRST_X + i * Config.HR_ZONE_STEP,
                 active ? Config.HR_ZONE_ACTIVE_TOP : Config.HR_ZONE_IDLE_TOP,
@@ -363,23 +370,26 @@ class SkiTourView extends WatchUi.View {
     //! w trakcie nagrywania (ekran 1 pokazuje czas segmentu, ekran 3 czas w ruchu).
     private function drawStatus(dc as Dc) as Void {
         var stats = _manager.getStats();
-        drawTopBar(dc);
-        drawPlainTitle(dc, _titleStatus);
+        // Cały ekran (poza kropkami) niżej — miejsce na plakietkę GPS w linii
+        // godziny, która przy y=22 wychodziła poza okrąg.
+        var dy = Config.COMMON_SHIFT_Y;
+        drawTopBar(dc, dy);
+        drawPlainTitle(dc, _titleStatus, dy);
 
         // Górny wiersz w układzie pary: dystans **całej aktywności** nie był
         // dostępny nigdzie indziej — ekrany 1 i 2 pokazują wyłącznie segment.
-        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PRIMARY_LABEL_Y,
-            Config.PRIMARY_VALUE_Y, _lblTimeShort, Fmt.duration(stats.getTimerTime()),
-            _fontHalf);
-        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PRIMARY_LABEL_Y,
-            Config.PRIMARY_VALUE_Y, _lblDistance, Fmt.km(stats.getDistance()),
-            _fontHalf);
-        drawDivider(dc, Config.PRIMARY_LABEL_Y - 18, Config.RULE_TOP_Y);
+        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PRIMARY_LABEL_Y + dy,
+            Config.PRIMARY_VALUE_Y + dy, _lblTimeShort, Fmt.duration(stats.getTimerTime()),
+            _fontHalf, Config.COLOR_VALUE);
+        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PRIMARY_LABEL_Y + dy,
+            Config.PRIMARY_VALUE_Y + dy, _lblDistance, Fmt.km(stats.getDistance()),
+            _fontHalf, distanceColor());
+        drawDivider(dc, Config.PRIMARY_LABEL_Y - 18 + dy, Config.RULE_TOP_Y + dy);
 
-        drawPair(dc,
+        drawPairAt(dc, dy,
             _lblStart, Fmt.clockAt(stats.getStartTime()),
             _lblSunset, Fmt.hoursMinutes(_manager.getSecondsToSunset()));
-        drawMiniSingle(dc, _lblCalories, Fmt.integer(stats.getCalories()));
+        drawMiniSingleAt(dc, dy, _lblCalories, Fmt.integer(stats.getCalories()));
     }
 
     //! Podsumowanie po zapisie: cztery strony przewijane UP/DOWN.
@@ -419,12 +429,14 @@ class SkiTourView extends WatchUi.View {
             Fmt.plural(summary.descentCount, _descentOne, _descentFew, _descentMany),
             Fmt.loss(summary.totalDescent) + " " + _unitMeters);
         drawRule(dc, Config.SUMMARY_RULE_BOTTOM_Y);
+        drawDivider(dc, Config.SUMMARY_DIVIDER_TOP_Y, Config.SUMMARY_DIVIDER_BOTTOM_Y);
 
         drawLabelValue(dc, Config.PAIR_LEFT_X, Config.SUMMARY_PAIR_LABEL_Y,
             Config.SUMMARY_PAIR_VALUE_Y, _lblDistance, Fmt.km(summary.distance),
-            _fontPair);
+            _fontPair, Config.COLOR_VALUE);
         drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.SUMMARY_PAIR_LABEL_Y,
-            Config.SUMMARY_PAIR_VALUE_Y, _lblVMax, Fmt.kmh(summary.maxSpeed), _fontPair);
+            Config.SUMMARY_PAIR_VALUE_Y, _lblVMax, Fmt.kmh(summary.maxSpeed), _fontPair,
+            Config.COLOR_VALUE);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.SUMMARY_FOOTER_Y, Graphics.FONT_XTINY,
@@ -434,7 +446,7 @@ class SkiTourView extends WatchUi.View {
     }
 
     private function drawSummaryAscents(dc as Dc, summary as ActivitySummary) as Void {
-        drawSummaryHeader(dc, _lblAscents, Config.COLOR_ASCENT);
+        drawSummaryHeader(dc, _lblAscents);
         drawPrimary(dc, _statTime, Fmt.duration(summary.ascentTime));
         drawPair(dc,
             _lblDistance, Fmt.km(summary.ascentDistance),
@@ -443,7 +455,7 @@ class SkiTourView extends WatchUi.View {
     }
 
     private function drawSummaryDescents(dc as Dc, summary as ActivitySummary) as Void {
-        drawSummaryHeader(dc, _lblDescents, Config.COLOR_DESCENT);
+        drawSummaryHeader(dc, _lblDescents);
         drawPrimary(dc, _statTime, Fmt.duration(summary.descentTime));
         drawPair(dc,
             _lblDistance, Fmt.km(summary.descentDistance),
@@ -452,7 +464,7 @@ class SkiTourView extends WatchUi.View {
     }
 
     private function drawSummaryEffort(dc as Dc, summary as ActivitySummary) as Void {
-        drawSummaryHeader(dc, _titleEffort, Config.COLOR_VALUE);
+        drawSummaryHeader(dc, _titleEffort);
         drawPrimary(dc, _lblCalories, Fmt.integer(summary.calories));
         drawPair(dc,
             _lblHrAvg, Fmt.integer(summary.averageHeartRate),
@@ -460,11 +472,10 @@ class SkiTourView extends WatchUi.View {
         drawMiniSingle(dc, _lblTotalTime, Fmt.duration(summary.elapsedTime));
     }
 
-    //! Nagłówek stron 2-4: kolorowe słowo w miejscu paska trybu, żeby od razu
-    //! było wiadomo, czy patrzy się na podejścia, czy na zjazdy.
-    private function drawSummaryHeader(dc as Dc, title as String,
-                                       color as Graphics.ColorType) as Void {
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+    //! Nagłówek stron 2-4: słowo w miejscu tytułu, żeby od razu było wiadomo,
+    //! czy patrzy się na podejścia, czy na zjazdy. Bez koloru trybu.
+    private function drawSummaryHeader(dc as Dc, title as String) as Void {
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.BANNER_TEXT_Y, Graphics.FONT_SMALL, title,
             Graphics.TEXT_JUSTIFY_CENTER);
     }
@@ -472,13 +483,12 @@ class SkiTourView extends WatchUi.View {
     private function drawSummaryRow(dc as Dc, baselineY as Number, up as Boolean,
                                     count as Number, noun as String,
                                     value as String) as Void {
-        dc.setColor(up ? Config.COLOR_ASCENT : Config.COLOR_DESCENT,
-            Graphics.COLOR_TRANSPARENT);
-        drawTriangle(dc, Config.SUMMARY_ARROW_X,
-            baselineY - Config.SUMMARY_ARROW_H, Config.SUMMARY_ARROW_W,
-            Config.SUMMARY_ARROW_H, up);
-
+        // Ta sama strzałka co w nagłówku trybu — biała, kierunek niesie kształt.
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawShaftArrow(dc, Config.SUMMARY_ARROW_CX, baselineY + 1 - Config.MODE_ARROW_H,
+            Config.MODE_ARROW_W, Config.MODE_ARROW_H, Config.MODE_ARROW_HEAD_H,
+            Config.MODE_ARROW_SHAFT_W, up);
+
         drawAt(dc, Config.SUMMARY_TEXT_X, baselineY, Graphics.FONT_XTINY,
             count.format("%d") + " " + noun, Graphics.TEXT_JUSTIFY_LEFT);
         drawAt(dc, Config.SUMMARY_VALUE_X, baselineY, Graphics.FONT_TINY, value,
@@ -521,7 +531,7 @@ class SkiTourView extends WatchUi.View {
     private function drawResumeToast(dc as Dc) as Void {
         var stats = _manager.getStats();
 
-        dc.setColor(Config.COLOR_OK, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(3);
         dc.drawCircle(Config.CENTER_X, Config.ICON_CENTER_Y, Config.ICON_RADIUS);
         dc.setPenWidth(1);
@@ -550,13 +560,18 @@ class SkiTourView extends WatchUi.View {
     //! użytkownik przy 3,5 km/h nie wie, czy zegarek działa zgodnie z projektem.
     private function drawPaused(dc as Dc) as Void {
         var stats = _manager.getStats();
-        drawTopBar(dc);
 
+        // Nagłówek jak na ekranach danych: stan u góry (ikona pauzy i słowo,
+        // białe, bo to stan, nie tryb), pod nim większa godzina i bateria.
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, Config.BANNER_TOP, dc.getWidth(), Config.BANNER_H);
-        dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.BANNER_TEXT_Y, Graphics.FONT_MEDIUM,
-            _titlePause, Graphics.TEXT_JUSTIFY_CENTER);
+        var left = headerLeft(dc, _titlePause);
+        var top = Config.TOPBAR_Y - Config.MODE_ARROW_H;
+        dc.fillRectangle(left, top, Config.PAUSE_BAR_W, Config.MODE_ARROW_H);
+        dc.fillRectangle(left + Config.MODE_ARROW_W - Config.PAUSE_BAR_W, top,
+            Config.PAUSE_BAR_W, Config.MODE_ARROW_H);
+        drawAt(dc, left + Config.MODE_ARROW_W + Config.MODE_ARROW_GAP, Config.TOPBAR_Y,
+            Graphics.FONT_XTINY, _titlePause, Graphics.TEXT_JUSTIFY_LEFT);
+        drawStatusLine(dc, Config.MODE_CLOCK_Y, Graphics.FONT_TINY, Config.COLOR_VALUE);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.PRIMARY_LABEL_Y, Graphics.FONT_XTINY,
@@ -576,7 +591,7 @@ class SkiTourView extends WatchUi.View {
         drawAt(dc, Config.CENTER_X, Config.PAUSE_HINT_LABEL_Y, Graphics.FONT_XTINY,
             _lblResumeAt, Graphics.TEXT_JUSTIFY_CENTER);
 
-        dc.setColor(Config.COLOR_DESCENT, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.PAUSE_HINT_VALUE_Y, Graphics.FONT_TINY,
             _resumeCondition, Graphics.TEXT_JUSTIFY_CENTER);
     }
@@ -591,29 +606,31 @@ class SkiTourView extends WatchUi.View {
     }
 
     //! Pełnoekranowe potwierdzenie zmiany trybu. Musi być czytelne kątem oka,
-    //! bo dzieje się wtedy, gdy użytkownik nie patrzy na zegarek.
+    //! bo dzieje się wtedy, gdy użytkownik nie patrzy na zegarek. Czarno-białe:
+    //! tryb niosą strzałka, słowo i wibracja, nie kolor tła.
     private function drawModeToast(dc as Dc) as Void {
         var ascent = isAscent();
 
-        dc.setColor(ascent ? Config.COLOR_ASCENT : Config.COLOR_DESCENT,
-            Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, 0, dc.getWidth(), dc.getHeight());
-
-        dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
-        drawTriangle(dc, Config.CENTER_X - Config.TOAST_ARROW_W / 2,
-            Config.TOAST_ARROW_TOP, Config.TOAST_ARROW_W, Config.TOAST_ARROW_H, ascent);
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawShaftArrow(dc, Config.CENTER_X, Config.TOAST_ARROW_TOP,
+            Config.TOAST_ARROW_W, Config.TOAST_ARROW_H, Config.TOAST_ARROW_HEAD_H,
+            Config.TOAST_ARROW_SHAFT_W, ascent);
 
         drawAt(dc, Config.CENTER_X, Config.TOAST_WORD_Y, Graphics.FONT_MEDIUM,
             ascent ? _modeAscent : _modeDescent, Graphics.TEXT_JUSTIFY_CENTER);
-
-        dc.drawLine(Config.CENTER_X - Config.TOAST_RULE_HALF, Config.TOAST_RULE_Y,
-            Config.CENTER_X + Config.TOAST_RULE_HALF, Config.TOAST_RULE_Y);
 
         var segment = _lblSegment + " "
             + _manager.getState().getSegmentNumber().format("%d");
         drawAt(dc, Config.CENTER_X, Config.TOAST_SEGMENT_Y, Graphics.FONT_SMALL,
             segment, Graphics.TEXT_JUSTIFY_CENTER);
 
+        dc.setColor(Config.COLOR_RULE, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawLine(Config.CENTER_X - Config.TOAST_RULE_HALF, Config.TOAST_RULE_Y,
+            Config.CENTER_X + Config.TOAST_RULE_HALF, Config.TOAST_RULE_Y);
+        dc.setPenWidth(1);
+
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.TOAST_NOTE_Y, Graphics.FONT_XTINY,
             ascent ? _toastAscentNote : _toastDescentNote,
             Graphics.TEXT_JUSTIFY_CENTER);
@@ -625,39 +642,46 @@ class SkiTourView extends WatchUi.View {
 
     // ------------------------------------------------- ekrany poza nagrywaniem
 
-    //! Ekran startowy. Jakość fixa widoczna, zanim cokolwiek naciśniesz — nie
-    //! startujemy na ślepo.
+    //! Ekran startowy. Jakość fixa widoczna na łuku po obręczy, zanim
+    //! cokolwiek naciśniesz — nie startujemy na ślepo. W środku ikona
+    //! aktywności, nazwa, godzina i bateria, pod nimi przycisk START.
     private function drawIdle(dc as Dc) as Void {
-        drawTopBar(dc);
+        drawGpsArc(dc);
+
+        var icon = _skierIcon;
+        if (icon != null) {
+            dc.drawBitmap(Config.SPLASH_ICON_X, Config.SPLASH_ICON_Y, icon);
+        }
+
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.SPLASH_TITLE_Y, Graphics.FONT_MEDIUM,
-            _appName.toUpper(), Graphics.TEXT_JUSTIFY_CENTER);
+            _appName, Graphics.TEXT_JUSTIFY_CENTER);
 
-        dc.setColor(Config.COLOR_ASCENT, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(Config.SPLASH_RULE_X1, Config.SPLASH_RULE_Y,
-            Config.SPLASH_RULE_X2 - Config.SPLASH_RULE_X1, 3);
+        drawStatusLine(dc, Config.SPLASH_INFO_Y, Graphics.FONT_XTINY, Config.COLOR_LABEL);
 
-        drawGpsBars(dc);
-        drawGpsStatus(dc);
-
-        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.SPLASH_INFO_Y, Graphics.FONT_XTINY,
-            Fmt.meters(_manager.getGpsAltitude()) + " " + _unitMeters,
-            Graphics.TEXT_JUSTIFY_CENTER);
-
-        // Bez przycisku „START” i bez podpowiedzi u dołu: stan GPS widać wprost
-        // ze słupków, a ikony przy krawędzi mówią, który klawisz co robi.
-        drawKeyHints(dc);
-    }
-
-    //! Ikony przy krawędzi, na wysokości fizycznych przycisków: play przy
-    //! START, strzałka zawracająca przy BACK.
-    private function drawKeyHints(dc as Dc) as Void {
+        // Biały przycisk z czarnym play i słowem START, wyśrodkowane jako grupa.
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        drawStartHint(dc, Config.MENU_RESUME);
+        dc.fillRectangle(Config.SPLASH_BUTTON_X, Config.SPLASH_BUTTON_TOP,
+            Config.SPLASH_BUTTON_W, Config.SPLASH_BUTTON_H);
+        dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
+        var textW = dc.getTextWidthInPixels(_actionStart, Graphics.FONT_SMALL);
+        var left = Config.CENTER_X
+            - (Config.SPLASH_PLAY_W + Config.SPLASH_PLAY_GAP + textW) / 2;
+        var cy = Config.SPLASH_BUTTON_TOP + Config.SPLASH_BUTTON_H / 2;
+        drawIcon(dc, Config.MENU_RESUME, left + Config.SPLASH_PLAY_W / 2, cy,
+            Config.SPLASH_PLAY_W);
+        dc.drawText(left + Config.SPLASH_PLAY_W + Config.SPLASH_PLAY_GAP, cy,
+            Graphics.FONT_SMALL, _actionStart,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawBackHint(dc, Config.ICON_RETURN);
+        // Odbiornik, którego nie udało się uruchomić, wygląda na łuku tak samo
+        // jak brak sygnału — a to inna sytuacja i inne działanie użytkownika.
+        var unavailable = (_manager.getGnssMode() == GNSS_UNAVAILABLE);
+        dc.setColor(unavailable ? Config.COLOR_DANGER : Config.COLOR_LABEL,
+            Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.SPLASH_HINT_Y, Graphics.FONT_XTINY,
+            unavailable ? _gpsUnavailable : _hintBackExit,
+            Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     // Trzy kotwice podpowiedzi. Każdy ekran korzysta z tych samych, więc ikona
@@ -686,23 +710,9 @@ class SkiTourView extends WatchUi.View {
             return;
         }
         drawFinishStat(dc);
-
-        drawMenuItem(dc, Config.FINISH_ITEM_X, Config.FINISH_FIRST_TOP,
-            Config.FINISH_ITEM_W, Config.FINISH_ITEM_H, _menuResume,
-            _menuIndex == Config.MENU_RESUME, Config.COLOR_VALUE, Config.MENU_RESUME);
-        drawMenuItem(dc, Config.FINISH_ITEM_X, Config.FINISH_SECOND_TOP,
-            Config.FINISH_ITEM_W, Config.FINISH_ITEM_H, _menuSave,
-            _menuIndex == Config.MENU_SAVE, Config.COLOR_OK, Config.MENU_SAVE);
-
-        // Kreska oddziela akcję nieodwracalną od pozostałych.
-        dc.setColor(Config.COLOR_RULE, Graphics.COLOR_TRANSPARENT);
-        var half = halfChord(Config.FINISH_SEPARATOR_Y);
-        dc.drawLine(Config.CENTER_X - half, Config.FINISH_SEPARATOR_Y,
-            Config.CENTER_X + half, Config.FINISH_SEPARATOR_Y);
-
-        drawMenuItem(dc, Config.FINISH_DISCARD_X, Config.FINISH_DISCARD_TOP,
-            Config.FINISH_DISCARD_W, Config.FINISH_DISCARD_H, _menuDiscard,
-            _menuIndex == Config.MENU_DISCARD, Config.COLOR_DANGER, Config.MENU_DISCARD);
+        drawListItem(dc, Config.MENU_RESUME, _menuResume);
+        drawListItem(dc, Config.MENU_SAVE, _menuSave);
+        drawListItem(dc, Config.MENU_DISCARD, _menuDiscard);
     }
 
     //! Odrzucenie jest nieodwracalne, więc dostaje osobne pytanie — tak jak
@@ -857,32 +867,19 @@ class SkiTourView extends WatchUi.View {
             value, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    //! Zaznaczona pozycja jest wypełniona, pozostałe mają sam obrys — na ekranie
-    //! obsługiwanym przyciskami zaznaczenie musi być widoczne z odległości.
-    private function drawMenuItem(dc as Dc, x as Number, top as Number, w as Number,
-                                  h as Number, label as String, selected as Boolean,
-                                  color as Graphics.ColorType, kind as Number) as Void {
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        if (selected) {
-            dc.fillRectangle(x, top, w, h);
-            dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
-        } else {
-            dc.setPenWidth(2);
-            dc.drawRectangle(x, top, w, h);
-            dc.setPenWidth(1);
+    //! Pozycja listy jak w menu Garmina: pionowy znacznik przy wybranej,
+    //! ikona, tekst. Ikona mówi, co się stanie, szybciej niż przeczytane słowo
+    //! — w rękawicach i przy mrozie to różnica między pomyłką a jej brakiem.
+    private function drawListItem(dc as Dc, index as Number, label as String) as Void {
+        var cy = Config.FINISH_LIST_FIRST_Y + index * Config.FINISH_LIST_STEP;
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        if (index == _menuIndex) {
+            dc.fillRectangle(Config.FINISH_MARKER_X, cy - Config.FINISH_MARKER_H / 2,
+                Config.FINISH_MARKER_W, Config.FINISH_MARKER_H);
         }
-
-        // Ikona i tekst jako jedna grupa wyśrodkowana w przycisku — ikona sama
-        // w sobie mówi, co się stanie, szybciej niż przeczytane słowo.
-        var textW = dc.getTextWidthInPixels(label, Graphics.FONT_SMALL);
-        var groupW = Config.MENU_ICON_SIZE + Config.MENU_ICON_GAP + textW;
-        var iconLeft = x + (w - groupW) / 2;
-        var centerY = top + h / 2;
-        drawIcon(dc, kind, iconLeft + Config.MENU_ICON_SIZE / 2, centerY,
-            Config.MENU_ICON_SIZE);
-        dc.drawText(iconLeft + Config.MENU_ICON_SIZE + Config.MENU_ICON_GAP + textW / 2,
-            centerY, Graphics.FONT_SMALL, label,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        drawIcon(dc, index, Config.FINISH_ICON_X, cy, Config.MENU_ICON_SIZE);
+        dc.drawText(Config.FINISH_TEXT_X, cy, Graphics.FONT_SMALL, label,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     //! Wszystkie ikony rysują się wokół zadanego środka. Dzięki temu ten sam
@@ -927,57 +924,30 @@ class SkiTourView extends WatchUi.View {
         ] as Array<Point2D>);
     }
 
-    //! Cztery słupki o wspólnej podstawie, wypełnione wg Position.Quality (0-4).
-    private function drawGpsBars(dc as Dc) as Void {
+    //! Łuk po obręczy od godz. 10 do 2: cztery segmenty wypełniane wg
+    //! Position.Quality (0-4), od ciemno- do jasnoszarego. Niewypełnione
+    //! zostają cienkim torem, żeby było widać, ile jeszcze brakuje.
+    private function drawGpsArc(dc as Dc) as Void {
         var quality = _manager.getGpsQuality();
-        for (var i = 0; i < Config.GPS_BAR_COUNT; i++) {
-            var h = Config.GPS_BAR_MIN_H + i * Config.GPS_BAR_GROW;
-            // Biały na ciemnym tle czyta się najlepiej — liczy się liczba kresek,
-            // nie ich barwa. Zieleń zostaje tylko na pełnym sygnale, bo jest
-            // równie czytelna i od razu mówi „gotowe”.
+        var segW = (Config.GPS_ARC_SPAN - Config.GPS_ARC_MID - Config.GPS_ARC_GAP) / 2;
+        for (var i = 0; i < Config.GPS_ARC_COUNT; i++) {
+            // Kąt od godz. 12 zgodnie z ruchem wskazówek; CIQ liczy od godz. 3
+            // przeciwnie, stąd 90 - kąt.
+            var from = (i < Config.GPS_ARC_COUNT / 2)
+                ? -Config.GPS_ARC_SPAN + i * (segW + Config.GPS_ARC_GAP)
+                : Config.GPS_ARC_MID + (i - Config.GPS_ARC_COUNT / 2) * (segW + Config.GPS_ARC_GAP);
             var filled = (i < quality);
-            var barColor = Config.COLOR_RULE;
-            if (filled) {
-                barColor = (quality >= Position.QUALITY_GOOD)
-                    ? Config.COLOR_OK
-                    : Config.COLOR_VALUE;
-            }
-            dc.setColor(barColor, Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(Config.GPS_BAR_FIRST_X + i * Config.GPS_BAR_STEP,
-                Config.GPS_BAR_BOTTOM - h, Config.GPS_BAR_W, h);
+            dc.setColor(filled ? _gpsShades[i] as Graphics.ColorType : Config.COLOR_RULE,
+                Graphics.COLOR_TRANSPARENT);
+            dc.setPenWidth(filled ? Config.GPS_ARC_W : 3);
+            dc.drawArc(Config.CENTER_X, Config.CENTER_Y, Config.GPS_ARC_R,
+                Graphics.ARC_CLOCKWISE, 90 - from, 90 - from - segW);
         }
-    }
+        dc.setPenWidth(1);
 
-    private function drawGpsStatus(dc as Dc) as Void {
-        dc.setColor(gpsColor(), Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.GPS_STATUS_Y, Graphics.FONT_XTINY,
-            gpsLabel(), Graphics.TEXT_JUSTIFY_CENTER);
-    }
-
-    private function gpsLabel() as String {
-        // Odbiornik, którego nie udało się uruchomić, wygląda tak samo jak brak
-        // sygnału — a to zupełnie inna sytuacja i inne działanie użytkownika.
-        if (_manager.getGnssMode() == GNSS_UNAVAILABLE) {
-            return _gpsUnavailable;
-        }
-        switch (_manager.getGpsQuality()) {
-            case Position.QUALITY_GOOD:       return _gpsReady;
-            case Position.QUALITY_USABLE:     return _gpsUsable;
-            case Position.QUALITY_POOR:       return _gpsPoor;
-            case Position.QUALITY_LAST_KNOWN: return _gpsLastKnown;
-        }
-        return _gpsNone;
-    }
-
-    private function gpsColor() as Graphics.ColorType {
-        var quality = _manager.getGpsQuality();
-        if (quality >= Position.QUALITY_USABLE) {
-            return Config.COLOR_OK;
-        }
-        if (quality >= Position.QUALITY_LAST_KNOWN) {
-            return Config.COLOR_WARN;
-        }
-        return Config.COLOR_DANGER;
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.GPS_LABEL_Y, Graphics.FONT_XTINY, _gpsLabel,
+            Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     // --------------------------------------------------------- elementy układu
@@ -985,76 +955,96 @@ class SkiTourView extends WatchUi.View {
     //! Godzina i bateria — obecne na każdym ekranie, także poza nagrywaniem.
     //! Na wielogodzinnej trasie obie są decyzją bezpieczeństwa i nie powinny
     //! wymagać szukania po ekranach.
-    private function drawTopBar(dc as Dc) as Void {
-        if (isGpsLost()) {
-            drawGpsWarningBar(dc);
+    private function drawTopBar(dc as Dc, dy as Number) as Void {
+        drawStatusLine(dc, Config.TOPBAR_Y + dy, Graphics.FONT_XTINY, Config.COLOR_LABEL);
+    }
+
+    //! Wiersz „godzina | bateria” na zadanej wysokości — na górze ekranów
+    //! wspólnych, pod nagłówkiem trybu na ekranach trybu, pod nazwą na IDLE.
+    //!
+    //! Utrata fixa w trakcie nagrywania dokleja do wiersza odwróconą plakietkę
+    //! GPS z przekreśleniem. Bez niej dystans po prostu przestaje rosnąć,
+    //! a użytkownik dowiaduje się o tym dopiero po wycieczce, patrząc na ucięty
+    //! ślad. Godzina i bateria zostają — to też decyzje bezpieczeństwa.
+    private function drawStatusLine(dc as Dc, baselineY as Number, font as FontType,
+                                    color as Graphics.ColorType) as Void {
+        var battery = System.getSystemStats().battery;
+        var text = formatClock() + " | " + battery.format("%d") + "%";
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        if (!_manager.isGpsLost()) {
+            drawAt(dc, Config.CENTER_X, baselineY, font, text, Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
-        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        var battery = System.getSystemStats().battery;
-        drawAt(dc, Config.CENTER_X, Config.TOPBAR_Y, Graphics.FONT_XTINY,
-            formatClock() + " | " + battery.format("%d") + "%",
-            Graphics.TEXT_JUSTIFY_CENTER);
+        var textW = dc.getTextWidthInPixels(text, font);
+        var left = Config.CENTER_X - (textW + Config.GPS_BADGE_GAP + Config.GPS_BADGE_W) / 2;
+        drawAt(dc, left, baselineY, font, text, Graphics.TEXT_JUSTIFY_LEFT);
+        drawGpsBadge(dc, left + textW + Config.GPS_BADGE_GAP,
+            baselineY - Config.GPS_BADGE_ASCENT);
     }
 
-    //! Utrata fixa w trakcie nagrywania zabiera pasek godziny i baterii.
-    //! Bez tego dystans po prostu przestaje rosnąć, a użytkownik dowiaduje się
-    //! o tym dopiero po wycieczce, patrząc na ucięty ślad.
-    private function drawGpsWarningBar(dc as Dc) as Void {
-        dc.setColor(Config.COLOR_WARN, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, Config.WARN_BAR_TOP, dc.getWidth(), Config.WARN_BAR_H);
+    //! Biała plakietka z czarnym „GPS” i ukośną kreską od lewego dołu do prawej góry.
+    private function drawGpsBadge(dc as Dc, x as Number, top as Number) as Void {
+        var w = Config.GPS_BADGE_W;
+        var h = Config.GPS_BADGE_H;
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x, top, w, h, 2);
         dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.TOPBAR_Y, Graphics.FONT_XTINY,
-            _manager.getGnssMode() == GNSS_UNAVAILABLE ? _gpsUnavailable : _gpsLost,
-            Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(x + w / 2, top + h / 2, Graphics.FONT_XTINY, _gpsLabel,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setPenWidth(2);
+        dc.drawLine(x + 3, top + h - 2, x + w - 3, top + 2);
+        dc.setPenWidth(1);
     }
 
-    //! Tylko w trakcie trwającej aktywności — na ekranie startowym stan GPS
-    //! jest i tak pokazany słupkami i opisem.
-    private function isGpsLost() as Boolean {
-        if (!_manager.getState().isActive()) {
-            return false;
-        }
-        return _manager.getGnssMode() == GNSS_UNAVAILABLE
-            || _manager.getGpsQuality() < Config.GPS_WARN_BELOW;
-    }
-
-    //! Pasek trybu: kolor, słowo i strzałka. Trzy nośniki tej samej informacji —
-    //! sam kolor nie wystarczy na MIP w słońcu i w goglach (docs/EKRANY.md §2).
-    private function drawModeBanner(dc as Dc) as Void {
+    //! Nagłówek ekranów trybu: małe szare słowo i strzałka na samej górze,
+    //! pod nimi większa godzina i bateria. Kolor nie niesie trybu — na MIP
+    //! w słońcu i w goglach i tak nie wystarcza (docs/EKRANY.md §2).
+    private function drawModeHeader(dc as Dc) as Void {
         var ascent = isAscent();
-        var color = ascent ? Config.COLOR_ASCENT : Config.COLOR_DESCENT;
         var label = ascent ? _modeAscent : _modeDescent;
-
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(0, Config.BANNER_TOP, dc.getWidth(), Config.BANNER_H);
 
         // Strzałka i słowo tworzą jedną grupę wyśrodkowaną na tarczy — pozycje
         // liczone z szerokości tekstu, żeby zmiana fontu nie rozjechała układu.
-        dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
-        var textW = dc.getTextWidthInPixels(label, Graphics.FONT_MEDIUM);
-        var groupW = Config.ARROW_W + Config.ARROW_GAP + textW;
-        var arrowX = Config.CENTER_X - groupW / 2;
-        drawArrow(dc, arrowX, Config.BANNER_TEXT_Y, ascent);
-        drawAt(dc, arrowX + Config.ARROW_W + Config.ARROW_GAP + textW / 2,
-            Config.BANNER_TEXT_Y, Graphics.FONT_MEDIUM, label,
-            Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        var left = headerLeft(dc, label);
+        drawShaftArrow(dc, left + Config.MODE_ARROW_W / 2,
+            Config.TOPBAR_Y - Config.MODE_ARROW_H, Config.MODE_ARROW_W,
+            Config.MODE_ARROW_H, Config.MODE_ARROW_HEAD_H, Config.MODE_ARROW_SHAFT_W,
+            ascent);
+        drawAt(dc, left + Config.MODE_ARROW_W + Config.MODE_ARROW_GAP, Config.TOPBAR_Y,
+            Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_LEFT);
+
+        drawStatusLine(dc, Config.MODE_CLOCK_Y, Graphics.FONT_TINY, Config.COLOR_VALUE);
     }
 
-    //! Tytuł ekranów wspólnych — ten sam slot co pasek trybu, ale bez koloru.
-    private function drawPlainTitle(dc as Dc, title as String) as Void {
+    //! Tytuł ekranów wspólnych — ten sam pas co nagłówek trybu.
+    private function drawPlainTitle(dc as Dc, title as String, dy as Number) as Void {
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.BANNER_TEXT_Y, Graphics.FONT_SMALL, title,
+        drawAt(dc, Config.CENTER_X, Config.BANNER_TEXT_Y + dy, Graphics.FONT_SMALL, title,
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    //! Strzałka rysowana wielokątem, nie znakiem Unicode — glify strzałek nie są
-    //! gwarantowane w foncie systemowym, trójkąt jest.
-    private function drawArrow(dc as Dc, x as Number, baselineY as Number,
-                               up as Boolean) as Void {
-        var top = baselineY - Config.ARROW_TOP_OFFSET;
-        var height = Config.ARROW_TOP_OFFSET - Config.ARROW_BOTTOM_OFFSET;
-        drawTriangle(dc, x, top, Config.ARROW_W, height, up);
+    //! Lewa krawędź grupy „ikona + słowo” nagłówka, wyśrodkowanej na tarczy.
+    //! Liczona z szerokości tekstu, żeby zmiana fontu nie rozjechała układu.
+    private function headerLeft(dc as Dc, label as String) as Number {
+        var textW = dc.getTextWidthInPixels(label, Graphics.FONT_XTINY);
+        return Config.CENTER_X - (Config.MODE_ARROW_W + Config.MODE_ARROW_GAP + textW) / 2;
+    }
+
+    //! Strzałka z trzonem, rysowana wielokątem, nie znakiem Unicode — glify
+    //! strzałek nie są gwarantowane w foncie systemowym, trójkąt jest.
+    private function drawShaftArrow(dc as Dc, cx as Number, top as Number, w as Number,
+                                    h as Number, headH as Number, shaftW as Number,
+                                    up as Boolean) as Void {
+        var shaftH = h - headH;
+        var left = cx - w / 2;
+        if (up) {
+            drawTriangle(dc, left, top, w, headH, true);
+            dc.fillRectangle(cx - shaftW / 2, top + headH, shaftW, shaftH);
+        } else {
+            dc.fillRectangle(cx - shaftW / 2, top, shaftW, shaftH);
+            drawTriangle(dc, left, top + shaftH, w, headH, false);
+        }
     }
 
     private function drawTriangle(dc as Dc, left as Number, top as Number,
@@ -1078,34 +1068,47 @@ class SkiTourView extends WatchUi.View {
 
     private function drawPair(dc as Dc, leftLabel as String, leftValue as String,
                               rightLabel as String, rightValue as String) as Void {
-        drawRule(dc, Config.RULE_TOP_Y);
-        drawDivider(dc, Config.DIVIDER_TOP_Y, Config.DIVIDER_BOTTOM_Y);
-        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PAIR_LABEL_Y, Config.PAIR_VALUE_Y,
-            leftLabel, leftValue, _fontPair);
-        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PAIR_LABEL_Y, Config.PAIR_VALUE_Y,
-            rightLabel, rightValue, _fontPair);
-        drawRule(dc, Config.RULE_BOTTOM_Y);
+        drawPairAt(dc, 0, leftLabel, leftValue, rightLabel, rightValue);
+    }
+
+    private function drawPairAt(dc as Dc, dy as Number, leftLabel as String,
+                                leftValue as String, rightLabel as String,
+                                rightValue as String) as Void {
+        drawRule(dc, Config.RULE_TOP_Y + dy);
+        drawDivider(dc, Config.DIVIDER_TOP_Y + dy, Config.DIVIDER_BOTTOM_Y + dy);
+        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PAIR_LABEL_Y + dy,
+            Config.PAIR_VALUE_Y + dy, leftLabel, leftValue, _fontPair, Config.COLOR_VALUE);
+        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PAIR_LABEL_Y + dy,
+            Config.PAIR_VALUE_Y + dy, rightLabel, rightValue, _fontPair, Config.COLOR_VALUE);
+        drawRule(dc, Config.RULE_BOTTOM_Y + dy);
     }
 
     private function drawMiniPair(dc as Dc, leftLabel as String, leftValue as String,
-                                  rightLabel as String, rightValue as String) as Void {
+                                  rightLabel as String, rightValue as String,
+                                  leftColor as Graphics.ColorType) as Void {
         drawLabelValue(dc, Config.MINI_LEFT_X, Config.MINI_LABEL_Y, Config.MINI_VALUE_Y,
-            leftLabel, leftValue, Graphics.FONT_TINY);
+            leftLabel, leftValue, Graphics.FONT_TINY, leftColor);
         drawLabelValue(dc, Config.MINI_RIGHT_X, Config.MINI_LABEL_Y, Config.MINI_VALUE_Y,
-            rightLabel, rightValue, Graphics.FONT_TINY);
+            rightLabel, rightValue, Graphics.FONT_TINY, Config.COLOR_VALUE);
     }
 
     private function drawMiniSingle(dc as Dc, label as String, value as String) as Void {
-        drawLabelValue(dc, Config.CENTER_X, Config.MINI_LABEL_Y, Config.MINI_VALUE_Y,
-            label, value, Graphics.FONT_TINY);
+        drawMiniSingleAt(dc, 0, label, value);
+    }
+
+    private function drawMiniSingleAt(dc as Dc, dy as Number, label as String,
+                                      value as String) as Void {
+        drawLabelValue(dc, Config.CENTER_X, Config.MINI_LABEL_Y + dy,
+            Config.MINI_VALUE_Y + dy, label, value, Graphics.FONT_TINY, Config.COLOR_VALUE);
     }
 
     private function drawLabelValue(dc as Dc, x as Number, labelY as Number,
                                     valueY as Number, label as String, value as String,
-                                    valueFont as FontType) as Void {
+                                    valueFont as FontType,
+                                    valueColor as Graphics.ColorType) as Void {
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, x, labelY, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER);
-        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(valueColor, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, x, valueY, valueFont, value, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
@@ -1254,13 +1257,26 @@ class SkiTourView extends WatchUi.View {
             Graphics.COLOR_ORANGE,
             Graphics.COLOR_RED
         ];
-        _gpsReady = WatchUi.loadResource(Rez.Strings.GpsReady) as String;
-        _gpsUsable = WatchUi.loadResource(Rez.Strings.GpsUsable) as String;
-        _gpsPoor = WatchUi.loadResource(Rez.Strings.GpsPoor) as String;
-        _gpsLastKnown = WatchUi.loadResource(Rez.Strings.GpsLastKnown) as String;
-        _gpsNone = WatchUi.loadResource(Rez.Strings.GpsNone) as String;
+        // MIP ma 64 kolory (po 4 poziomy na kanał), więc „przygaszony” to
+        // najbliższy ciemniejszy odcień z palety, nie przezroczystość.
+        _zoneDimColors = [
+            Graphics.COLOR_DK_GRAY,
+            0x0055AA,
+            0x005500,
+            0xAA5500,
+            0x550000
+        ];
+        _gpsShades = [
+            Graphics.COLOR_DK_GRAY,
+            Graphics.COLOR_LT_GRAY,
+            Graphics.COLOR_LT_GRAY,
+            Graphics.COLOR_WHITE
+        ];
+        _gpsLabel = WatchUi.loadResource(Rez.Strings.GpsLabel) as String;
+        _actionStart = WatchUi.loadResource(Rez.Strings.ActionStart) as String;
+        _hintBackExit = WatchUi.loadResource(Rez.Strings.HintBackExit) as String;
+        _skierIcon = WatchUi.loadResource(Rez.Drawables.SkierIcon) as WatchUi.BitmapResource;
         _gpsUnavailable = WatchUi.loadResource(Rez.Strings.GpsUnavailable) as String;
-        _gpsLost = WatchUi.loadResource(Rez.Strings.GpsLost) as String;
         _appName = WatchUi.loadResource(Rez.Strings.AppName) as String;
         _menuSave = WatchUi.loadResource(Rez.Strings.MenuSave) as String;
         _menuResume = WatchUi.loadResource(Rez.Strings.MenuResume) as String;

@@ -387,9 +387,9 @@ Aktywność zapisujemy jako `SPORT_CROSS_COUNTRY_SKIING` + `SUB_SPORT_BACKCOUNTR
 
 Agent, który natrafi na jedną z nich, **pyta**, nie decyduje sam.
 
-1. ~~**Ekran utraty fixa GPS**~~ — zrobione. Pasek godziny zamienia się
-   w pomarańczowe ostrzeżenie `BRAK SYGNAŁU GPS` przy jakości poniżej
-   `QUALITY_POOR` w trakcie nagrywania (`docs/EKRANY.md`).
+1. ~~**Ekran utraty fixa GPS**~~ — zrobione. Do wiersza godziny doklejana jest
+   przekreślona plakietka `GPS`, dystans szarzeje, jedna wibracja — przy jakości
+   poniżej `QUALITY_POOR` w trakcie nagrywania (`docs/EKRANY.md`).
 2. ~~**Prezentacja `SUB_SPORT_BACKCOUNTRY` w Garmin Connect**~~ — sprawdzone na realnym
    zapisie: Connect pokazuje właściwą ikonę narciarstwa backcountry.
 3. ~~**Czy `Session.addLap()` działa na zatrzymanej sesji**~~ — sprawdzone: **nie**.

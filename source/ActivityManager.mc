@@ -35,7 +35,7 @@ class ActivityManager {
     private var _fieldSegmentNumber as FitContributor.Field?;
 
     private var _gpsQuality as Position.Quality = Position.QUALITY_NOT_AVAILABLE;
-    private var _gpsAltitude as Float? = null;
+    private var _gpsLostAlerted as Boolean = false;
     private var _gpsLocation as Position.Location? = null;
     private var _gnssMode as Number = GNSS_UNAVAILABLE;
 
@@ -105,6 +105,18 @@ class ActivityManager {
         return _gnssMode;
     }
 
+    //! Utrata fixa w trakcie nagrywania. Poza aktywnością stan GPS i tak
+    //! pokazuje łuk na ekranie startowym.
+    //!
+    //! QUALITY_POOR jeszcze podaje pozycję, tylko niedokładną — ostrzegamy
+    //! dopiero przy realnej utracie, inaczej w lesie alert świeciłby bez przerwy.
+    function isGpsLost() as Boolean {
+        if (!_state.isActive()) {
+            return false;
+        }
+        return _gnssMode == GNSS_UNAVAILABLE || getGpsQuality() < Config.GPS_WARN_BELOW;
+    }
+
     function shutdown() as Void {
         var timer = _timer;
         if (timer != null) {
@@ -150,10 +162,6 @@ class ActivityManager {
         // Przed rozpoczęciem sesji Activity.Info nie ma jeszcze tego pola —
         // wtedy jedynym źródłem jest listener.
         return _gpsQuality;
-    }
-
-    function getGpsAltitude() as Float? {
-        return _gpsAltitude;
     }
 
     function getTicks() as Number {
@@ -381,7 +389,6 @@ class ActivityManager {
 
     function onPosition(info as Position.Info) as Void {
         _gpsQuality = info.accuracy;
-        _gpsAltitude = info.altitude;
         _gpsLocation = info.position;
         updateSunset();
     }
@@ -393,7 +400,18 @@ class ActivityManager {
         _stats.update();
         applyAutoPause();
         applyAutosave();
+        applyGpsLossAlert();
         WatchUi.requestUpdate();
+    }
+
+    //! Jedna wibracja w chwili utraty fixa — plakietka na ekranie nic nie da,
+    //! gdy zegarek jest pod rękawem. Odzyskanie sygnału nie wibruje.
+    private function applyGpsLossAlert() as Void {
+        var lost = isGpsLost();
+        if (lost && !_gpsLostAlerted) {
+            vibrateFeedback();
+        }
+        _gpsLostAlerted = lost;
     }
 
     //! Autozapis po długiej pauzie, wzorowany na natywnych aktywnościach Garmina.

@@ -34,30 +34,31 @@ Każda zmiana trybu potwierdzana **wibracją** (`Attention.vibrate`).
 Od góry:
 
 1. **Pasek górny: `godzina | % baterii`**, a przy utracie fixa w trakcie
-   nagrywania — **pomarańczowy pasek ostrzegawczy** `BRAK SYGNAŁU GPS`
-   (`rect(0, 8, 260, 22)`, czarny tekst). Bez niego dystans po prostu przestaje
-   rosnąć, a użytkownik dowiaduje się o tym po wycieczce, patrząc na ucięty ślad.
+   nagrywania doklejona do niego **odwrócona plakietka `GPS` z ukośnym
+   przekreśleniem** (biały prostokąt 36 × 19, czarny tekst, kreska grubości 2
+   od lewego dołu do prawej góry; tekst i plakietka wyśrodkowane jako grupa,
+   odstęp 8). Do tego **dystans szarzeje**, bo przestał rosnąć, a w chwili utraty
+   zegarek wibruje **raz**. Bez tego użytkownik dowiaduje się o utracie po
+   wycieczce, patrząc na ucięty ślad. Godzina i bateria zostają widoczne.
    Próg: poniżej `QUALITY_POOR` — `QUALITY_POOR` jeszcze podaje pozycję, więc
-   ostrzegamy dopiero przy realnej utracie, inaczej w lesie pasek świeciłby stale.
+   ostrzegamy dopiero przy realnej utracie, inaczej w lesie alert świeciłby stale.
    Ostrzeżenie pojawia się tylko w stanie aktywnym; na ekranie startowym stan GPS
-   jest i tak pokazany słupkami. — drobny, wyszarzony, wyśrodkowany.
+   jest i tak pokazany łukiem na obręczy. — drobny, wyszarzony, wyśrodkowany.
    *Poza specyfikacją:* na wielogodzinnej trasie obie te wartości są decyzją
    bezpieczeństwa i nie powinny wymagać szukania po ekranach. Pasek jest obecny
    na **każdym** ekranie, także w `IDLE`, `STARTING` i `PAUSED`.
-2. **Pasek trybu** — pełna szerokość, kolor tła zależny od trybu, w środku strzałka i słowo.
+2. **Nagłówek trybu** (ekrany 1–2) — na samej górze małe szare słowo `ASCENT`/`DESCENT`
+   ze strzałką, pod nim **większa** godzina i bateria. Bez koloru i bez tła.
 3. **Pole główne** — jedna duża liczba, ta najważniejsza w danym trybie.
 4. **Para pól** — dwie kolumny rozdzielone pionową kreską.
 5. **Para pól drobnych** — kontekst, w tym tętno.
-6. **Wskaźnik stron** — pionowa kolumna kropek przy prawej krawędzi (`x ≈ 248`).
+6. **Wskaźnik stron** — pionowa kolumna kropek przy lewej krawędzi (`x = 12`),
+   po stronie przycisków UP/DOWN, które przełączają strony.
 
-**Tryb sygnalizują trzy rzeczy naraz:** kolor paska, słowo `ASCENT`/`DESCENT` i strzałka `↑`/`↓`.
-Sam kolor nie wystarczy — MIP w mroźnym słońcu, gogle, daltonizm.
-
-| Tryb | Kolor paska |
-|---|---|
-| ASCENT | bursztyn |
-| DESCENT | lodowy błękit |
-| PAUZA | biel na czarnym, bez koloru trybu |
+**Tryb sygnalizują słowo `ASCENT`/`DESCENT` i gruba strzałka z trzonem** — małe, szare,
+na samej górze tarczy. Kolorowy pas był zbyt krzykliwy, a sam kolor i tak nie wystarcza —
+MIP w mroźnym słońcu, gogle, daltonizm. Komunikat zmiany trybu jest też czarno-biały:
+duża strzałka, słowo i wibracja.
 
 ---
 
@@ -69,8 +70,8 @@ Wszystkie `y` to **linie bazowe tekstu**, nie górne krawędzie.
 | Element | Pozycja | Font | Kolor |
 |---|---|---|---|
 | Pasek górny `HH:MM \| NN%` | `x=130`, `y=22`, wyśrodkowany | `FONT_XTINY` | szary |
-| Pasek trybu — tło | `rect(0, 30, 260, 34)` | — | kolor trybu |
-| Pasek trybu — tekst | `x=130`, `y=54` | `FONT_MEDIUM` | czarny |
+| Nagłówek trybu — strzałka + słowo | grupa wyśrodkowana, `y=22`; strzałka 10 × 12 (grot 7, trzon 4), odstęp 5 | `FONT_XTINY` | szary |
+| Nagłówek trybu — `HH:MM \| NN%` | `x=130`, `y=51` | `FONT_TINY` | biały |
 | Pole główne — etykieta | `x=130`, `y=84` | `FONT_XTINY` | szary |
 | Pole główne — wartość | `x=130`, `y=126` | `FONT_NUMBER_*` | biały |
 | Kreska pozioma | `y=138` | — | ciemnoszary |
@@ -80,7 +81,7 @@ Wszystkie `y` to **linie bazowe tekstu**, nie górne krawędzie.
 | Kreska pozioma | `y=196` | — | ciemnoszary |
 | Para drobna — etykiety | `x=86` i `x=174`, `y=212` | `FONT_XTINY` | szary |
 | Para drobna — wartości | `x=86` i `x=174`, `y=234` | `FONT_TINY` | biały |
-| Kropki stron | `x=248`, `y = 104, 117, 130, 143, 156` | r=3 aktywna, r=2 nieaktywna | biały / szary |
+| Kropki stron | `x=12`, `y = 104, 117, 130, 143, 156` | r=3 aktywna, r=2 nieaktywna | biały / szary |
 
 ### Glify — co font systemowy fr255 faktycznie ma
 
@@ -102,18 +103,26 @@ Strzałki `↑` `↓` nie są używane w ogóle — rysujemy je wielokątem, pat
 
 ### Slot nagłówka
 
-Pas `y = 30..64` ma dwa warianty, zależnie od ekranu:
+Pas `y = 8..64` ma dwa warianty, zależnie od ekranu:
 
 | Wariant | Ekrany | Wygląd |
 |---|---|---|
-| Pasek trybu | 1–3 | prostokąt w kolorze trybu + trójkątna strzałka + słowo `ASCENT`/`DESCENT`, `FONT_MEDIUM`, tekst czarny |
-| Tytuł | 4–5 | sam tekst, `FONT_SMALL`, biały na czarnym, bez tła |
+| Nagłówek trybu | 1–2 | `y=22`: szara strzałka + słowo `ASCENT`/`DESCENT` (`FONT_XTINY`); `y=51`: biała godzina i bateria (`FONT_TINY`) |
+| Tytuł | 3–4 | `y=30`: szary pasek górny; `y=62`: sam tytuł, `FONT_SMALL`, biały, bez tła |
 
-Ekrany 4 i 5 są wspólne dla obu trybów, więc **nie mają paska trybu** i nie zmieniają koloru.
+Ekrany 3 i 4 są wspólne dla obu trybów, więc **nie mają nagłówka trybu**.
+Ekrany wspólne stoją **8 px niżej** niż standardowa siatka (`Config.COMMON_SHIFT_Y`):
+tętno przesuwa tylko pasek i tytuł (reszta bloku i tak stoi wysoko), stan wyprawy —
+całą zawartość poza kropkami. Przy `y=22` plakietka GPS doklejona do paska
+wychodziła poza okrąg; przy `y=30` cięciwa jest wyraźnie szersza.
 
-Strzałkę rysujemy **wielokątem, nie znakiem Unicode** — obecność glifów `↑`/`↓`
+Przy utracie GPS plakietka doklejana jest do wiersza godziny tam, gdzie on stoi:
+`y=30` na ekranach wspólnych, `y=51` na ekranach trybu i w pauzie. Górna krawędź plakietki
+leży 15 px nad linią bazową wiersza.
+
+Strzałkę rysujemy **wielokątem z trzonem, nie znakiem Unicode** — obecność glifów `↑`/`↓`
 w foncie systemowym nie jest gwarantowana, trójkąt jest. Strzałka i słowo tworzą
-jedną grupę wyśrodkowaną na tarczy: `szerokość = 12 + 16 + szerokość_tekstu`.
+jedną grupę wyśrodkowaną na tarczy: `szerokość = 10 + 5 + szerokość_tekstu`.
 
 ### Współrzędne ekranów wspólnych
 
@@ -123,9 +132,15 @@ Ekran 4 — tętno:
 |---|---|---|
 | wartość | `x=122`, `y=114` | numeryczny |
 | `bpm` | `x=178`, `y=114`, do lewej | `FONT_XTINY`, szary |
-| pasek stref | `x = 46 + i·34`, szer. 28; aktywna `y=132` h=26, reszta `y=138` h=20 | — |
+| pasek stref | `x = 46 + i·34`, szer. 28; aktywna `y=132` h=26 w pełnym kolorze, reszta `y=138` h=20 **przygaszona** | — |
 | podpis strefy | `x=130`, `y=182` | `FONT_XTINY`, biały |
 | średnia i max | `x=130`, `y=204` | `FONT_XTINY`, szary |
+
+Nieaktywne strefy są **przygaszone** — na MIP to nie przezroczystość, tylko
+najbliższy ciemniejszy odcień z 64-kolorowej palety: `0x555555`, `0x0055AA`,
+`0x005500`, `0xAA5500`, `0x550000`. W pełnym kolorze aktywna strefa ginęła wśród
+pozostałych mimo większej wysokości. Bez tętna albo przy tętnie poniżej dolnej
+granicy strefy 1 przygaszone są wszystkie.
 
 Cały blok stoi **32 px wyżej**, niż stał pierwotnie. To jedyny ekran bez wiersza
 etykiety, który na standardowej siatce wypełnia pas `y=84` — bez niego pod tytułem
@@ -197,8 +212,7 @@ inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na
 | Tekst główny | `COLOR_WHITE` |
 | Etykiety, wartości drugorzędne | `COLOR_LT_GRAY` |
 | Kreski | `COLOR_DK_GRAY` |
-| Pasek ASCENT | `COLOR_ORANGE` |
-| Pasek DESCENT | `COLOR_BLUE` |
+| Akcent DESCENT (`TYLKO NA ZJEŹDZIE` w komunikacie auto-pauzy) | `COLOR_BLUE` |
 | Stan dobry (GPS, zapis) | `COLOR_GREEN` |
 | Ostrzeżenie, „Odrzuć” | `COLOR_RED` |
 
@@ -231,7 +245,7 @@ lewa kolumna pary to statystyka charakterystyczna dla trybu (`V-ŚR.` pod górę
 `V-MAX` w dół), prawa to prędkość bieżąca, na dole dystans i tętno.
 
 Wzrok trafia w to samo miejsce niezależnie od trybu, a o tym, który tryb jest
-aktywny, i tak mówi pasek. Rozjechany układ zmuszał do czytania etykiet
+aktywny, i tak mówi nagłówek. Rozjechany układ zmuszał do czytania etykiet
 za każdym razem po zmianie trybu.
 
 **Odstępstwo od specyfikacji (sekcja 6 i 12).** Specyfikacja przewiduje osobny ekran
@@ -245,21 +259,37 @@ a dwie miary tej samej wielkości obok siebie tylko zajmują miejsce.
 
 `MAX` zeruje się na starcie każdego segmentu DESCENT — to rekord tego zjazdu, nie dnia.
 
-Ekrany 4 i 5 są **wspólne dla obu trybów** i nie zmieniają koloru — spójność
+Ekrany 3 i 4 są **wspólne dla obu trybów** i nie mają nagłówka trybu — spójność
 jest tu ważniejsza niż konsekwencja kolorystyczna.
 
 ---
 
 ## 5. Stany poza nagrywaniem
 
-Słupki jakości GPS: cztery prostokąty o wspólnej podstawie `y=122`,
-`x = 104 + i·13`, szerokość 9, wysokość `10 + i·9`. Wypełnionych jest tyle, ile wynosi
-`Position.Quality` (0–4).
+### Ekran `IDLE`
 
-Kolor wypełnionych: **biały**, a przy `QUALITY_GOOD` **zielony**. Bez barw pośrednich —
-liczy się liczba kresek, nie ich odcień, a biel na czarnym tle czyta się najlepiej.
-Zieleń zostaje tylko na pełnym sygnale, bo jest równie czytelna i od razu mówi „gotowe”.
-Niewypełnione: ciemnoszare.
+| Element | Pozycja | Font / kolor |
+|---|---|---|
+| Łuk GPS | `r=121`, od godz. 10 do 2, cztery segmenty po 24°, przerwa 3°, wokół godz. 12 przerwa 18° na napis | grubość 9 |
+| `GPS` | `x=130`, `y=15` | `FONT_XTINY`, biały |
+| Ikona aktywności | bitmapa `skier.png` 66 × 66 w `(96, 50)` | biała |
+| `SKI TOUR` | `x=130`, `y=142` | `FONT_MEDIUM`, biały |
+| `HH:MM \| NN%` | `x=130`, `y=165` | `FONT_XTINY`, szary |
+| Przycisk `▶ START` | `rect(64, 180, 132, 32)`, play 14 px + odstęp 10 + tekst, grupa wyśrodkowana | `FONT_SMALL`, czarny na białym |
+| `BACK - wyjście` | `x=130`, `y=234` | `FONT_XTINY`, szary |
+
+Segmentów łuku wypełnionych jest tyle, ile wynosi `Position.Quality` (0–4),
+odcienie od ciemno- do jasnoszarego: `DK_GRAY`, `LT_GRAY`, `LT_GRAY`, `WHITE` —
+MIP ma tylko cztery szarości, więc dwa środkowe dzielą jedną. Niewypełnione zostają
+cienkim (3 px) ciemnoszarym torem, żeby było widać, ile brakuje. Bez zieleni.
+
+Gdy odbiornika nie udało się uruchomić (`GNSS_UNAVAILABLE`), w miejscu
+`BACK - wyjście` stoi czerwone `GPS NIEDOSTĘPNY` — na łuku wygląda to tak samo
+jak brak sygnału, a to inna sytuacja i inne działanie użytkownika.
+
+Ikona aktywności to ten sam pictogram co `launcher_icon.png` (40 × 40, przycięty
+do sylwetki). Oba PNG są renderowane z jednego SVG — przy zmianie kształtu
+wygeneruj je ponownie oba.
 
 ### Ikony przycisków — jedna siatka dla wszystkich ekranów
 
@@ -294,8 +324,8 @@ Grot ma **6 × 8 px**, nie więcej. Przy 7 × 10 zasłaniał całą górną kres
 i z „U” zostawał sam trójkąt z haczykiem — czyli dokładnie ten kształt,
 który odrzuciliśmy wcześniej, bo czyta się jak „poprzedni”.
 
-W menu `FINISHED` zaznaczona pozycja jest **wypełniona**, pozostałe mają sam obrys —
-na ekranie obsługiwanym przyciskami zaznaczenie musi być widoczne z odległości.
+W menu `FINISHED` zaznaczoną pozycję wskazuje **pionowy biały znacznik** po lewej,
+jak w menu Garmina — bez ramek i bez kolorów.
 
 **`ODRZUĆ` przechodzi przez osobne pytanie**, jak w natywnych aktywnościach.
 Zapis i wznowienie wykonują się od razu — obie da się cofnąć, odrzucenia nie.
@@ -345,20 +375,18 @@ Kolor pierścienia to zieleń aplikacji, ta sama co przycisk `ZAPISZ`. Connect I
 
 | Stan | Treść ekranu |
 |---|---|
-| `IDLE` | tytuł `SKI TOUR`, słupki jakości GPS, status, wysokość oraz **ikony przycisków**: play przy START, strzałka zawracająca przy BACK |
-| `PAUSED` | pasek `PAUZA` (biały, czarny tekst), pole główne = czas segmentu, para = `DYSTANS` i `PRĘDKOŚĆ`, wszystko **przygaszone**; zamiast pary drobnej `WZNOWIENIE PRZY` (`y=206`) i `> 4.0 km/h` (`y=232`, lodowy) |
-| `FINISHED` | rotujące podsumowanie u góry, poniżej `WZNÓW`, `ZAPISZ`, za kreską `ODRZUĆ`; każda pozycja z ikoną |
+| `IDLE` | łuk GPS na obręczy, ikona aktywności, `SKI TOUR`, godzina i bateria, przycisk `▶ START`, `BACK - wyjście` |
+| `PAUSED` | nagłówek jak na ekranach trybu: `y=22` biała ikona pauzy (dwie belki 4 × 12 na szerokości 10) + `PAUZA` (`FONT_XTINY`), `y=51` godzina i bateria (`FONT_TINY`, biały); pole główne = czas segmentu, para = `DYSTANS` i `PRĘDKOŚĆ`, wszystko **przygaszone**; zamiast pary drobnej `WZNOWIENIE PRZY` (`y=216`, szary) i `> 4.0 km/h` (`y=240`, biały) |
+| `FINISHED` | rotujące podsumowanie u góry, poniżej lista `WZNÓW`, `ZAPISZ`, `ODRZUĆ`; znacznik, ikona, tekst |
 | Podsumowanie | `ZAPISANO`, czas całkowity, `↑ n podejść / +X m`, `↓ n zjazdów / -Y m`, dystans i V-MAX, liczba okrążeń w FIT |
 
 **Ekranu oczekiwania na fix nie ma.** START uruchamia nagrywanie od razu: jakość
 sygnału widać na ekranie startowym przed naciśnięciem, a jego brak w trakcie
-sygnalizuje pasek ostrzegawczy. Osobny ekran „szukam GPS” tylko opóźniał start
+sygnalizuje plakietka GPS i wibracja. Osobny ekran „szukam GPS” tylko opóźniał start
 i powtarzał informację, którą użytkownik już miał.
 
-Ekran `IDLE` **nie ma przycisku potwierdzenia**: stan GPS widać wprost ze słupków
-i opisu, więc dodatkowe „naciśnij START, aby zacząć” byłoby powtórzeniem tego, co
-użytkownik już wie. Zamiast tego przy krawędzi stoją ikony pokazujące, co robi który
-fizyczny klawisz.
+Ekran `IDLE` mówi wprost, co zrobi który klawisz: biały przycisk `▶ START`
+i podpis `BACK - wyjście`. Podpis używa dywizu — glif `—` nie jest sprawdzony.
 
 ### Ekran podsumowania po zapisie
 
@@ -368,8 +396,8 @@ przewijane UP/DOWN, ze wskaźnikiem kropek. Wyjście przyciskiem START lub BACK.
 | # | Strona | Pole główne | Para | Pole drobne |
 |---|---|---|---|---|
 | 1 | Bilans | czas całkowity | `DYSTANS` · `V-MAX` | liczba okrążeń w FIT |
-| 2 | `PODEJŚCIA` (bursztyn) | łączny czas podejść | `DYSTANS` · `V-ŚR.` | `PRZEWYŻSZENIE` |
-| 3 | `ZJAZDY` (lodowy) | łączny czas zjazdów | `DYSTANS` · `V-MAX` | `SPADEK` |
+| 2 | `PODEJŚCIA` | łączny czas podejść | `DYSTANS` · `V-ŚR.` | `PRZEWYŻSZENIE` |
+| 3 | `ZJAZDY` | łączny czas zjazdów | `DYSTANS` · `V-MAX` | `SPADEK` |
 | 4 | `WYSIŁEK` | `KALORIE` | `ŚR. TĘTNO` · `MAX TĘTNO` | `CZAS CAŁKOWITY` |
 
 Strony 2–4 używają **standardowej siatki z §2a**; nagłówek zajmuje slot paska trybu,
@@ -386,10 +414,10 @@ Strona 1 ma własny układ:
 | `ZAPISANO` | `x=130`, `y=40` | `FONT_XTINY`, zielony |
 | czas całkowity | `x=130`, `y=78` | numeryczny |
 | kreska | `y=92` | — |
-| wiersz podejść | `y=112`: trójkąt `x=56` (bursztyn), `n podejść` `x=78` do lewej, `+X m` `x=206` do prawej | `FONT_XTINY` / `FONT_TINY` |
-| wiersz zjazdów | `y=138`, analogicznie w kolorze lodowym | — |
+| wiersz podejść | `y=112`: biała strzałka z trzonem (jak w nagłówku trybu, środek `x=63`), `n podejść` `x=78` do lewej, `+X m` `x=206` do prawej | `FONT_XTINY` / `FONT_TINY` |
+| wiersz zjazdów | `y=138`, analogicznie, strzałka w dół | — |
 | kreska | `y=154` | — |
-| para `DYSTANS` i `V-MAX` | etykiety `y=172`, wartości `y=202` | `FONT_XTINY` / numeryczny |
+| para `DYSTANS` i `V-MAX` | etykiety `y=172`, wartości `y=202`, kreska pionowa `x=130` od `y=160` do `y=210` | `FONT_XTINY` / numeryczny |
 | stopka: liczba okrążeń w FIT | `x=130`, `y=232` | `FONT_XTINY`, szary |
 
 Rozbicie na podejścia i zjazdy to **jedyna rzecz, której nie pokazuje rotujące
@@ -417,16 +445,18 @@ Etykieta `y=42` (`FONT_XTINY`, szara), wartość `y=74` (`FONT_TINY`, biała).
 
 Kolejność akcji — od najtańszej do nieodwracalnej, jak w natywnych aktywnościach:
 
-| Pozycja | Ikona | Kolor | Prostokąt |
-|---|---|---|---|
-| `WZNÓW` | trójkąt play | biały | `(46, 86, 168, 36)` |
-| `ZAPISZ` | strzałka w dół nad podstawką | zielony | `(46, 130, 168, 36)` |
-| `ODRZUĆ` | kosz | czerwony | `(56, 196, 148, 34)`, za kreską `y=182` |
+| Pozycja | Ikona | Środek wiersza |
+|---|---|---|
+| `WZNÓW` | trójkąt play | `y=104` |
+| `ZAPISZ` | strzałka w dół nad podstawką | `y=146` |
+| `ODRZUĆ` | kosz | `y=188` |
+
+Lista jak w menu Garmina, całość biała: znacznik `4 × 30` na `x=50` przy wybranej
+pozycji, ikona 18 px o środku `x=78`, tekst `FONT_SMALL` od `x=100` do lewej.
 
 Domyślnie zaznaczone jest **`WZNÓW`**: START naciska się też przez pomyłkę,
 a wtedy najtańszym wyjściem jest powrót do nagrywania.
 
-Ikona i tekst tworzą jedną grupę wyśrodkowaną w przycisku: `18 + 12 + szerokość_tekstu`.
 Ikona mówi, co się stanie, szybciej niż przeczytane słowo — a w rękawicach
 i przy mrozie to jest różnica między pomyłką a jej brakiem.
 
@@ -441,14 +471,18 @@ Pełnoekranowe, ~2 s, potem powrót do ostatnio oglądanego ekranu danych.
 
 | Zdarzenie | Treść |
 |---|---|
-| → DESCENT | tło lodowe, `↓`, `DESCENT`, `SEGMENT n`, `MAX wyzerowany` |
-| → ASCENT | tło bursztynowe, `↑`, `ASCENT`, `SEGMENT n`, `Licznik podejścia od zera` |
+| → DESCENT | czarne tło, biała strzałka `↓`, `DESCENT`, `SEGMENT n`, `MAX wyzerowany` |
+| → ASCENT | czarne tło, biała strzałka `↑`, `ASCENT`, `SEGMENT n`, `Licznik podejścia od zera` |
 | Auto-pauza | czarne tło, ikona pauzy, `AUTO-PAUZA`, `poniżej 3.0 km/h przez 3 s`, `TYLKO NA ZJEŹDZIE` |
-| Wznowienie | czarne tło, ikona play na zielono, `NAGRYWANIE`, aktualna prędkość, tryb i numer segmentu |
+| Wznowienie | czarne tło, biała ikona play, `WZNOWIONO`, aktualna prędkość, tryb i numer segmentu |
 
 Ikona pauzy i wznowienia: okrąg `r=42` o środku `(130, 112)`, grubość obrysu 3.
 W pauzie dwa prostokąty `8 × 36` na `x=118` i `x=134`, `y=94`. Przy wznowieniu
-trójkąt `(116, 92) → (154, 112) → (116, 132)` w kolorze zielonym.
+trójkąt `(116, 92) → (154, 112) → (116, 132)`, biały.
+
+Strzałka zmiany trybu: grot 48 × 28 i trzon 18 px szerokości, razem 54 px od `y=44`.
+Słowo `y=140` (`FONT_MEDIUM`), kreska `y=158` (±58 px, grubość 2, ciemnoszara),
+`SEGMENT n` `y=184` (`FONT_SMALL`), notka `y=210` (`FONT_XTINY`, szara).
 Tytuł `y=190`, pierwszy wiersz `y=214`, drugi `y=238`.
 
 Teksty progów są **składane ze stałych z `Config.mc`**, nie wpisane na sztywno —

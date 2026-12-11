@@ -75,7 +75,7 @@
     <string id="TitlePause">PAUZA</string>
     <string id="ToastAutoPause">AUTO-PAUZA</string>
     <string id="ToastOnlyDescent">TYLKO NA ZJEŹDZIE</string>
-    <string id="ToastRecording">NAGRYWANIE</string>
+    <string id="ToastRecording">WZNOWIONO</string>
     <string id="LblResumeAt">WZNOWIENIE PRZY</string>
     <string id="WordBelow">poniżej</string>
     <string id="WordFor">przez</string>
@@ -86,13 +86,10 @@
     <string id="UnitMeters">m</string>
 
     <!-- Ekrany startu i zakończenia -->
-    <string id="GpsReady">GPS GOTOWY</string>
-    <string id="GpsUsable">GPS OK</string>
-    <string id="GpsPoor">SŁABY SYGNAŁ</string>
-    <string id="GpsLastKnown">OSTATNIA POZYCJA</string>
-    <string id="GpsNone">BRAK SYGNAŁU</string>
+    <string id="GpsLabel">GPS</string>
+    <string id="ActionStart">START</string>
+    <string id="HintBackExit">BACK - wyjście</string>
     <string id="GpsUnavailable">GPS NIEDOSTĘPNY</string>
-    <string id="GpsLost">BRAK GPS</string>
 
     <!-- Rotujące podsumowanie na ekranie zakończenia (co 3 s) -->
     <string id="StatTime">CZAS AKTYWNOŚCI</string>
