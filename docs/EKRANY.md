@@ -435,10 +435,10 @@ Strona 1 ma własny układ:
 | `ZAPISANO` | `x=130`, `y=40` | `FONT_XTINY`, zielony |
 | czas całkowity | `x=130`, `y=78` | numeryczny |
 | kreska | `y=92` | — |
-| wiersz podejść | `y=112`: biała strzałka z trzonem (jak w nagłówku trybu, środek `x=63`), `n podejść` `x=78` do lewej (liczba biała, rzeczownik szary), `+X m` `x=206` do prawej (liczba biała `FONT_TINY`, jednostka szara `FONT_XTINY`) | `FONT_XTINY` / `FONT_TINY` |
-| wiersz zjazdów | `y=138`, analogicznie, strzałka w dół | — |
+| wiersz podejść | `y=115`: biała strzałka z trzonem (jak w nagłówku trybu, środek `x=61`), `n podejść` `x=76` do lewej (liczba biała, rzeczownik szary), `+X m` `x=204` do prawej (liczba biała `FONT_TINY`, jednostka szara `FONT_XTINY`) | `FONT_XTINY` / `FONT_TINY` |
+| wiersz zjazdów | `y=141`, analogicznie; oba wiersze wyśrodkowane w pasie między kreskami (`y=92`–`154`) i względem osi `x=130`, strzałka w dół | — |
 | kreska | `y=154` | — |
-| para `DYSTANS` i `V-MAX` | etykiety `y=172`, wartości `y=202`, kreska pionowa `x=130` od `y=160` do `y=210` | `FONT_XTINY` / numeryczny |
+| para `DYSTANS` i `V-MAX` | etykiety `y=172`, wartości `y=202`, kreska pionowa `x=130` od `y=154` (dochodzi do dolnej kreski poziomej) do `y=212` | `FONT_XTINY` / numeryczny |
 | stopka: liczba okrążeń w FIT | `x=130`, `y=232` | `FONT_XTINY`, szary |
 
 Rozbicie na podejścia i zjazdy to **jedyna rzecz, której nie pokazuje rotujące

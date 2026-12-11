@@ -305,16 +305,16 @@ module Config {
     const SUMMARY_TITLE_Y = 40;
     const SUMMARY_TIME_Y = 78;
     const SUMMARY_RULE_TOP_Y = 92;
-    const SUMMARY_ASCENT_Y = 112;
-    const SUMMARY_DESCENT_Y = 138;
+    const SUMMARY_ASCENT_Y = 115;
+    const SUMMARY_DESCENT_Y = 141;
     const SUMMARY_RULE_BOTTOM_Y = 154;
-    const SUMMARY_ARROW_CX = 63;     // środek strzałki z trzonem
-    const SUMMARY_TEXT_X = 78;
-    const SUMMARY_VALUE_X = 206;
+    const SUMMARY_ARROW_CX = 61;     // środek strzałki z trzonem
+    const SUMMARY_TEXT_X = 76;
+    const SUMMARY_VALUE_X = 204;
     const SUMMARY_PAIR_LABEL_Y = 172;
     const SUMMARY_PAIR_VALUE_Y = 202;
-    const SUMMARY_DIVIDER_TOP_Y = 160;
-    const SUMMARY_DIVIDER_BOTTOM_Y = 210;
+    const SUMMARY_DIVIDER_TOP_Y = 154;
+    const SUMMARY_DIVIDER_BOTTOM_Y = 212;
     const SUMMARY_FOOTER_Y = 232;
 
     // --- rotujące podsumowanie na ekranie FINISHED ---
