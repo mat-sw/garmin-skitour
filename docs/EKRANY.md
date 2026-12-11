@@ -128,6 +128,11 @@ Na ekranie tętna pasek i tytuł stoją **8 px niżej** (`Config.COMMON_SHIFT_Y`
 przy `y=22` plakietka GPS doklejona do paska wychodziła poza okrąg; przy `y=30`
 cięciwa jest wyraźnie szersza.
 
+Wiersz `godzina | bateria` ma **kreskę dokładnie na osi ekranu** (`x=130`): godzina
+wyrównana do prawej przed nią, bateria do lewej za nią. Wyśrodkowany cały napis
+przesuwał kreskę w bok, bo godzina jest szersza od baterii. Przy utracie GPS ten
+wiersz zmienia się w jeden napis wyrównany do lewej z plakietką za nim.
+
 Przy utracie GPS plakietka doklejana jest do wiersza godziny tam, gdzie on stoi:
 `y=30` na ekranie tętna, `y=51` na ekranach trybu, stanu wyprawy i w pauzie. Górna krawędź plakietki
 leży 15 px nad linią bazową wiersza.
@@ -350,10 +355,10 @@ Zapis i wznowienie wykonują się od razu — obie da się cofnąć, odrzucenia 
 | `AKTYWNOŚĆ?` | `x=122`, `y=130` | `FONT_SMALL` | czerwień pauzy |
 | czas i dystans | `x=130`, `y=166` | `FONT_TINY` | biały |
 | `Tego nie da się cofnąć` | `x=130`, `y=192` | `FONT_XTINY` | szary |
-| ikony przycisków | kosz przy START (czerwień pauzy), biała strzałka zawracająca przy BACK | — | — |
+| ikony przycisków | kosz przy START (czerwień pauzy), białe strzałki zawracające przy BACK i DOWN | — | — |
 
 Czerwień ta sama co pierścień pauzy ręcznej. Tytuł stoi 8 px w lewo od środka, żeby
-nie wchodził na kosz. DOWN nadal anuluje, ale bez ikony — artefakt jej nie pokazuje.
+nie wchodził na kosz. BACK i DOWN anulują — oba mają strzałkę powrotu.
 
 Pytanie idzie w **dwóch wierszach**: `ODRZUCIĆ AKTYWNOŚĆ?` w jednym nie mieści się
 na tarczy nawet w `FONT_SMALL` i wychodziło poza ekran z obu stron.

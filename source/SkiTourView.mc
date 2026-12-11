@@ -774,6 +774,7 @@ class SkiTourView extends WatchUi.View {
 
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawBackHint(dc, Config.ICON_RETURN);
+        drawDownHint(dc, Config.ICON_RETURN);
     }
 
     //! Odliczanie do autozapisu. Pierścień na obwodzie tarczy kurczy się
@@ -1000,13 +1001,21 @@ class SkiTourView extends WatchUi.View {
     //! ślad. Godzina i bateria zostają — to też decyzje bezpieczeństwa.
     private function drawStatusLine(dc as Dc, baselineY as Number, font as FontType,
                                     color as Graphics.ColorType) as Void {
-        var battery = System.getSystemStats().battery;
-        var text = formatClock() + " | " + battery.format("%d") + "%";
+        var clock = formatClock();
+        var battery = System.getSystemStats().battery.format("%d") + "%";
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         if (!_manager.isGpsLost()) {
-            drawAt(dc, Config.CENTER_X, baselineY, font, text, Graphics.TEXT_JUSTIFY_CENTER);
+            // Kreska dokładnie na osi ekranu: godzina i bateria mają różne
+            // szerokości, więc wyśrodkowany cały napis przesuwał ją w bok.
+            var half = dc.getTextWidthInPixels(" | ", font) / 2;
+            drawAt(dc, Config.CENTER_X - half, baselineY, font, clock,
+                Graphics.TEXT_JUSTIFY_RIGHT);
+            drawAt(dc, Config.CENTER_X, baselineY, font, "|", Graphics.TEXT_JUSTIFY_CENTER);
+            drawAt(dc, Config.CENTER_X + half, baselineY, font, battery,
+                Graphics.TEXT_JUSTIFY_LEFT);
             return;
         }
+        var text = clock + " | " + battery;
         var textW = dc.getTextWidthInPixels(text, font);
         var left = Config.CENTER_X - (textW + Config.GPS_BADGE_GAP + Config.GPS_BADGE_W) / 2;
         drawAt(dc, left, baselineY, font, text, Graphics.TEXT_JUSTIFY_LEFT);
