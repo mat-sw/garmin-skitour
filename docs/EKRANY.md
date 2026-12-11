@@ -292,7 +292,7 @@ matters more here than color consistency.
 | Activity icon | bitmap `skier.png` 66 × 66 at `(96, 50)` | white |
 | `SKI TOUR` | `x=130`, `y=142` | `FONT_MEDIUM`, white |
 | `HH:MM \| NN%` | `x=130`, `y=165` | `FONT_XTINY`, gray |
-| Button `▶ START` | `rect(64, 180, 132, 32)`, 14 px play + 10 gap + text, group centered | `FONT_SMALL`, black on white |
+| Button `▶ START` | outline `rect(65, 181, 130, 30)`, radius 4, 2 px stroke, no fill; play + 10 gap + text, group centered | `FONT_SMALL`, white |
 | `BACK - exit` | `x=130`, `y=234` | `FONT_XTINY`, gray |
 
 As many arc segments are filled as `Position.Quality` (0–4) indicates,
@@ -407,7 +407,7 @@ quality is visible on the start screen before pressing, and its absence during t
 is signaled by the GPS badge and vibration. A separate "searching for GPS" screen only delayed the start
 and repeated information the user already had.
 
-The `IDLE` screen says outright what each key will do: a white `▶ START` button
+The `IDLE` screen says outright what each key will do: an outlined `▶ START` button
 and the caption `BACK - exit`. The caption uses a hyphen — the `—` glyph is not verified.
 
 ### Summary screen after saving

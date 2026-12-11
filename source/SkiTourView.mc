@@ -693,11 +693,13 @@ class SkiTourView extends WatchUi.View {
 
         drawStatusLine(dc, Config.SPLASH_INFO_Y, Graphics.FONT_XTINY, Config.COLOR_LABEL);
 
-        // White button with a black play icon and the word START, centered as a group.
+        // Outlined button (a filled white block is a power draw on AMOLED and glaring
+        // at night) with a white play icon and the word START, centered as a group.
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(Config.SPLASH_BUTTON_X, Config.SPLASH_BUTTON_TOP,
-            Config.SPLASH_BUTTON_W, Config.SPLASH_BUTTON_H);
-        dc.setColor(Config.COLOR_ON_BANNER, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawRoundedRectangle(Config.SPLASH_BUTTON_X, Config.SPLASH_BUTTON_TOP,
+            Config.SPLASH_BUTTON_W, Config.SPLASH_BUTTON_H, Config.SPLASH_BUTTON_R);
+        dc.setPenWidth(1);
         var textW = dc.getTextWidthInPixels(_actionStart, Graphics.FONT_SMALL);
         var left = Config.CENTER_X
             - (Config.SPLASH_PLAY_W + Config.SPLASH_PLAY_GAP + textW) / 2;

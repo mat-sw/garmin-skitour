@@ -210,10 +210,11 @@ module Config {
     const SPLASH_ICON_Y = 50;
     const SPLASH_TITLE_Y = 142;
     const SPLASH_INFO_Y = 165;
-    const SPLASH_BUTTON_X = 64;
-    const SPLASH_BUTTON_TOP = 180;
-    const SPLASH_BUTTON_W = 132;
-    const SPLASH_BUTTON_H = 32;
+    const SPLASH_BUTTON_X = 65;
+    const SPLASH_BUTTON_TOP = 181;
+    const SPLASH_BUTTON_W = 130;
+    const SPLASH_BUTTON_H = 30;
+    const SPLASH_BUTTON_R = 4;
     const SPLASH_PLAY_W = 12;
     const SPLASH_PLAY_GAP = 10;
     const SPLASH_HINT_Y = 234;
