@@ -120,13 +120,11 @@ Pas `y = 8..64` ma dwa warianty, zależnie od ekranu:
 | Wariant | Ekrany | Wygląd |
 |---|---|---|
 | Nagłówek trybu | 1–2 | `y=22`: szara strzałka + słowo `ASCENT`/`DESCENT` (`FONT_XTINY`); `y=51`: biała godzina i bateria (`FONT_TINY`) |
-| Tytuł tętna | 3 | `y=30`: szary pasek górny; `y=62`: sam tytuł, `FONT_SMALL`, biały, bez tła |
-| Tytuł stanu wyprawy | 4 | jak nagłówek trybu: `y=22` szary tytuł `STAN WYPRAWY` (`FONT_XTINY`), `y=51` biała godzina i bateria (`FONT_TINY`) |
+| Nagłówek ekranu wspólnego | 3–4 | jak nagłówek trybu: `y=22` szary tytuł `TĘTNO` / `STAN WYPRAWY` (`FONT_XTINY`), `y=51` biała godzina i bateria (`FONT_TINY`) |
 
-Ekrany 3 i 4 są wspólne dla obu trybów, więc **nie mają nagłówka trybu**.
-Na ekranie tętna pasek i tytuł stoją **8 px niżej** (`Config.COMMON_SHIFT_Y`):
-przy `y=22` plakietka GPS doklejona do paska wychodziła poza okrąg; przy `y=30`
-cięciwa jest wyraźnie szersza.
+Ekrany 3 i 4 są wspólne dla obu trybów, więc **nie mają nagłówka trybu** — tytuł
+stoi w miejscu słowa trybu. Wszystkie cztery ekrany mają godzinę i baterię na tej
+samej wysokości, więc wzrok trafia w to samo miejsce po każdym UP/DOWN.
 
 Wiersz `godzina | bateria` ma **kreskę dokładnie na osi ekranu** (`x=130`): godzina
 wyrównana do prawej przed nią, bateria do lewej za nią. Wyśrodkowany cały napis
@@ -134,7 +132,7 @@ przesuwał kreskę w bok, bo godzina jest szersza od baterii. Przy utracie GPS t
 wiersz zmienia się w jeden napis wyrównany do lewej z plakietką za nim.
 
 Przy utracie GPS plakietka doklejana jest do wiersza godziny tam, gdzie on stoi:
-`y=30` na ekranie tętna, `y=51` na ekranach trybu, stanu wyprawy i w pauzie. Górna krawędź plakietki
+`y=51` na wszystkich ekranach danych i w pauzie. Górna krawędź plakietki
 leży 15 px nad linią bazową wiersza.
 
 Strzałkę rysujemy **wielokątem z trzonem, nie znakiem Unicode** — obecność glifów `↑`/`↓`

@@ -80,11 +80,6 @@ module Config {
     const MINI_LABEL_Y = 203;
     const MINI_VALUE_Y = 224;
 
-    //! O tyle niżej stoi pasek i tytuł ekranu tętna. Plakietka GPS doklejana
-    //! do paska górnego przy y=22 wychodziła poza okrąg — na y=30 cięciwa jest
-    //! wyraźnie szersza.
-    const COMMON_SHIFT_Y = 8;
-
     // --- wskaźnik stron ---
     //! Po lewej, przy UP/DOWN — przyciskach, które przełączają strony.
     const DOTS_X = 12;

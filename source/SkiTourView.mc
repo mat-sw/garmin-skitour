@@ -338,10 +338,7 @@ class SkiTourView extends WatchUi.View {
         var heartRate = stats.getHeartRate();
         var zone = zoneFor(heartRate);
 
-        // Pasek i tytuł niżej, żeby plakietka GPS w linii godziny nie wychodziła
-        // poza okrąg. Reszta bloku już stoi wysoko — patrz Config.HR_VALUE_Y.
-        drawTopBar(dc, Config.COMMON_SHIFT_Y);
-        drawPlainTitle(dc, _titleHr, Config.COMMON_SHIFT_Y);
+        drawTitleHeader(dc, _titleHr);
 
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.HR_VALUE_X, Config.HR_VALUE_Y, _fontPair,
@@ -406,12 +403,7 @@ class SkiTourView extends WatchUi.View {
     //! w trakcie nagrywania (ekran 1 pokazuje czas segmentu, ekran 3 czas w ruchu).
     private function drawStatus(dc as Dc) as Void {
         var stats = _manager.getStats();
-        // Nagłówek jak na ekranach trybu: tytuł w miejscu słowa trybu,
-        // pod nim godzina i bateria (z plakietką GPS przy utracie fixa).
-        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.TOPBAR_Y, Graphics.FONT_XTINY, _titleStatus,
-            Graphics.TEXT_JUSTIFY_CENTER);
-        drawStatusLine(dc, Config.MODE_CLOCK_Y, Graphics.FONT_TINY, Config.COLOR_VALUE);
+        drawTitleHeader(dc, _titleStatus);
 
         // Górny wiersz w układzie pary: dystans **całej aktywności** nie był
         // dostępny nigdzie indziej — ekrany 1 i 2 pokazują wyłącznie segment.
@@ -988,10 +980,6 @@ class SkiTourView extends WatchUi.View {
     //! Godzina i bateria — obecne na każdym ekranie, także poza nagrywaniem.
     //! Na wielogodzinnej trasie obie są decyzją bezpieczeństwa i nie powinny
     //! wymagać szukania po ekranach.
-    private function drawTopBar(dc as Dc, dy as Number) as Void {
-        drawStatusLine(dc, Config.TOPBAR_Y + dy, Graphics.FONT_XTINY, Config.COLOR_LABEL);
-    }
-
     //! Wiersz „godzina | bateria” na zadanej wysokości — na górze ekranów
     //! wspólnych, pod nagłówkiem trybu na ekranach trybu, pod nazwą na IDLE.
     //!
@@ -1058,11 +1046,14 @@ class SkiTourView extends WatchUi.View {
         drawStatusLine(dc, Config.MODE_CLOCK_Y, Graphics.FONT_TINY, Config.COLOR_VALUE);
     }
 
-    //! Tytuł ekranów wspólnych — ten sam pas co nagłówek trybu.
-    private function drawPlainTitle(dc as Dc, title as String, dy as Number) as Void {
-        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.BANNER_TEXT_Y + dy, Graphics.FONT_SMALL, title,
+    //! Nagłówek ekranów wspólnych (tętno, stan wyprawy): szary tytuł w miejscu
+    //! słowa trybu, pod nim godzina i bateria — te same wysokości co na ekranach
+    //! trybu, więc wzrok trafia w to samo miejsce po każdym UP/DOWN.
+    private function drawTitleHeader(dc as Dc, title as String) as Void {
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.TOPBAR_Y, Graphics.FONT_XTINY, title,
             Graphics.TEXT_JUSTIFY_CENTER);
+        drawStatusLine(dc, Config.MODE_CLOCK_Y, Graphics.FONT_TINY, Config.COLOR_VALUE);
     }
 
     //! Lewa krawędź grupy „ikona + słowo” nagłówka, wyśrodkowanej na tarczy.
