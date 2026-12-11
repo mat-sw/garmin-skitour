@@ -63,7 +63,8 @@ come from the SDK):
 
 | Stage | Meaning |
 |---|---|
-| **Supported** | listed in `manifest.xml`, screen layout fitted and checked |
+| **Supported** | listed in `manifest.xml`, shipped, verified on a physical watch |
+| **Simulator-checked** | 260 × 260 like the FR255, all screens checked in the simulator — **to do: test on a physical watch**, then add to `manifest.xml` |
 | **1** | 260 × 260 screen like the FR255 — add the product to the manifest and check |
 | **2** | MIP watches with a different screen size — need a layout scaling layer |
 | **3** | AMOLED watches (360–466 px) — scaling plus an AMOLED review |
@@ -73,15 +74,20 @@ come from the SDK):
 | Watch | `id` | Screen | API |
 |---|---|---|---|
 | Forerunner 255 | `fr255` | 260 × 260, MIP | 5.2 |
-| Forerunner 255 Music | `fr255m` | 260 × 260, MIP | 5.2 |
-| Forerunner 955 / Solar | `fr955` | 260 × 260, MIP | 5.2 |
-| fēnix 7 / quatix 7 | `fenix7` | 260 × 260, MIP | 5.2 |
 
 The screen layout is computed for a 260 × 260 grid ([`docs/EKRANY.md`](docs/EKRANY.md)).
-Only the FR255 has been verified on a physical watch. The FR955 and fēnix 7
-were checked in the simulator only (all screens in both modes, manual pause, save and
-summary): the layout is identical to the FR255. The touchscreen of the fēnix 7 is ignored
-and was not exercised.
+The FR255 is the only watch verified on a physical watch.
+
+### Simulator-checked — physical test still to do
+
+| Watch | `id` | Screen | API | Status |
+|---|---|---|---|---|
+| Forerunner 955 / Solar | `fr955` | 260 × 260, MIP | 5.2 | simulator: all screens in both modes, manual pause, save and summary — identical to the FR255 |
+| fēnix 7 / quatix 7 | `fenix7` | 260 × 260, MIP | 5.2 | the same checks in the simulator; the touchscreen is ignored and was not exercised |
+| Forerunner 255 Music | `fr255m` | 260 × 260, MIP | 5.2 | same screen as the FR255; not checked separately |
+
+These are **not** in `manifest.xml` yet, so the store package does not list them. To add one
+after a test on a real watch, add its `id` to `<iq:products>`.
 
 ### Stage 1 — 260 × 260 MIP screen
 
@@ -160,6 +166,7 @@ cp .env.example .env.local
 ```bash
 ./tools/build.sh              # debug build (-w -l 2)
 ./tools/build.sh --release    # release build
+./tools/package.sh              # .iq package for the Connect IQ store (all products)
 ./tools/sim.sh                # simulator + deploy the app
 ```
 
