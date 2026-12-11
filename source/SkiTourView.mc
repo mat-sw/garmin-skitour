@@ -452,10 +452,10 @@ class SkiTourView extends WatchUi.View {
         drawRule(dc, Config.SUMMARY_RULE_TOP_Y);
         drawSummaryRow(dc, Config.SUMMARY_ASCENT_Y, true, summary.ascentCount,
             Fmt.plural(summary.ascentCount, _ascentOne, _ascentFew, _ascentMany),
-            Fmt.gain(summary.totalAscent) + " " + _unitMeters);
+            Fmt.gain(summary.totalAscent));
         drawSummaryRow(dc, Config.SUMMARY_DESCENT_Y, false, summary.descentCount,
             Fmt.plural(summary.descentCount, _descentOne, _descentFew, _descentMany),
-            Fmt.loss(summary.totalDescent) + " " + _unitMeters);
+            Fmt.loss(summary.totalDescent));
         drawRule(dc, Config.SUMMARY_RULE_BOTTOM_Y);
         drawDivider(dc, Config.SUMMARY_DIVIDER_TOP_Y, Config.SUMMARY_DIVIDER_BOTTOM_Y);
 
@@ -517,10 +517,20 @@ class SkiTourView extends WatchUi.View {
             Config.MODE_ARROW_W, Config.MODE_ARROW_H, Config.MODE_ARROW_HEAD_H,
             Config.MODE_ARROW_SHAFT_W, up);
 
-        drawAt(dc, Config.SUMMARY_TEXT_X, baselineY, Graphics.FONT_XTINY,
-            count.format("%d") + " " + noun, Graphics.TEXT_JUSTIFY_LEFT);
-        drawAt(dc, Config.SUMMARY_VALUE_X, baselineY, Graphics.FONT_TINY, value,
+        // Liczba biała, rzeczownik i jednostka przygaszone — wartość czyta się pierwsza.
+        var countText = count.format("%d") + " ";
+        drawAt(dc, Config.SUMMARY_TEXT_X, baselineY, Graphics.FONT_XTINY, countText,
+            Graphics.TEXT_JUSTIFY_LEFT);
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.SUMMARY_TEXT_X + dc.getTextWidthInPixels(countText, Graphics.FONT_XTINY),
+            baselineY, Graphics.FONT_XTINY, noun, Graphics.TEXT_JUSTIFY_LEFT);
+
+        var unit = " " + _unitMeters;
+        drawAt(dc, Config.SUMMARY_VALUE_X, baselineY, Graphics.FONT_XTINY, unit,
             Graphics.TEXT_JUSTIFY_RIGHT);
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.SUMMARY_VALUE_X - dc.getTextWidthInPixels(unit, Graphics.FONT_XTINY),
+            baselineY, Graphics.FONT_TINY, value, Graphics.TEXT_JUSTIFY_RIGHT);
     }
 
     private function drawToast(dc as Dc) as Void {
