@@ -26,8 +26,9 @@ przy zmianie trybu przyciskiem BACK. Dwa sposoby wywołania tego samego zdarzeni
 myliłyby użytkownika. Z tego samego powodu **pauza ręczna nie tworzy lapu**.
 
 BACK w menu **chowa menu, pauza trwa**: wracają zwykłe ekrany danych, UP/DOWN przełącza
-między nimi, a obręcz obiega **czerwony pierścień** (`COLOR_DANGER`, grubość
-`STOPPED_RING_W = 6`). START na tych ekranach wznawia, BACK zmienia tryb (i wznawia).
+między nimi, a obręcz obiega **czerwono-różowy pierścień** (`COLOR_PAUSE = 0xFF0055`,
+`r=126`, grubość 7). Pierścień rysowany jest **pod** treścią — tytuł `STAN WYPRAWY`
+na `y=22` jest szerszy niż okrąg wewnątrz pierścienia i rysowany pod spodem byłby ucięty. START na tych ekranach wznawia, BACK zmienia tryb (i wznawia).
 Kolejne START/STOP pokazuje menu od nowa. Pierścień jest tylko w pauzie ręcznej —
 auto-pauza ma własny ekran `PAUSED`, więc obie pauzy nie wyglądają tak samo.
 
@@ -78,16 +79,21 @@ Wszystkie `y` to **linie bazowe tekstu**, nie górne krawędzie.
 | Pasek górny `HH:MM \| NN%` | `x=130`, `y=22`, wyśrodkowany | `FONT_XTINY` | szary |
 | Nagłówek trybu — strzałka + słowo | grupa wyśrodkowana, `y=22`; strzałka 10 × 12 (grot 7, trzon 4), odstęp 5 | `FONT_XTINY` | szary |
 | Nagłówek trybu — `HH:MM \| NN%` | `x=130`, `y=51` | `FONT_TINY` | biały |
-| Pole główne — etykieta | `x=130`, `y=84` | `FONT_XTINY` | szary |
-| Pole główne — wartość | `x=130`, `y=126` | `FONT_NUMBER_*` | biały |
-| Kreska pozioma | `y=138` | — | ciemnoszary |
-| Para — etykiety | `x=78` i `x=182`, `y=158` | `FONT_XTINY` | szary |
-| Para — wartości | `x=78` i `x=182`, `y=188` | `FONT_NUMBER_*` | biały |
-| Kreska pionowa | `x=130`, od `y=138` do `y=196` | — | ciemnoszary |
-| Kreska pozioma | `y=196` | — | ciemnoszary |
-| Para drobna — etykiety | `x=86` i `x=174`, `y=212` | `FONT_XTINY` | szary |
-| Para drobna — wartości | `x=86` i `x=174`, `y=234` | `FONT_TINY` | biały |
-| Kropki stron | `x=12`, `y = 104, 117, 130, 143, 156` | r=3 aktywna, r=2 nieaktywna | biały / szary |
+| Pole główne — etykieta | `x=130`, `y=81` | `FONT_XTINY` | szary |
+| Pole główne — wartość | `x=130`, `y=121` | `FONT_NUMBER_*` | biały |
+| Kreska pozioma | `y=131` | — | ciemnoszary |
+| Para — etykiety | `x=78` i `x=182`, `y=150` | `FONT_XTINY` | szary |
+| Para — wartości | `x=78` i `x=182`, `y=179` | `FONT_NUMBER_*` | biały |
+| Kreska pionowa | `x=130`, od `y=131` do `y=187` | — | ciemnoszary |
+| Kreska pozioma | `y=187` | — | ciemnoszary |
+| Para drobna — etykiety | `x=86` i `x=174`, `y=203` | `FONT_XTINY` | szary |
+| Para drobna — wartości | `x=86` i `x=174`, `y=224` | `FONT_TINY` | biały |
+| Kropki stron | `x=12`, `y = 111, 124, 137, 150` (wyśrodkowane na 130) | r=3 aktywna, r=2 nieaktywna | biały / szary |
+
+Siatka jest **podciągnięta w górę** względem pierwszej wersji (84/126/138/158/188/196/212/234):
+dolny rząd kończy się na `y=224`, nie 234 — tam tarcza ma jeszcze ~180 px szerokości,
+a pierścień pauzy ręcznej go nie zasłania. Ekran `PAUSED` zostaje na starej siatce
+(`Config.PAUSE_*`), bo pod parą stoi warunek wznowienia.
 
 ### Glify — co font systemowy fr255 faktycznie ma
 
@@ -114,16 +120,16 @@ Pas `y = 8..64` ma dwa warianty, zależnie od ekranu:
 | Wariant | Ekrany | Wygląd |
 |---|---|---|
 | Nagłówek trybu | 1–2 | `y=22`: szara strzałka + słowo `ASCENT`/`DESCENT` (`FONT_XTINY`); `y=51`: biała godzina i bateria (`FONT_TINY`) |
-| Tytuł | 3–4 | `y=30`: szary pasek górny; `y=62`: sam tytuł, `FONT_SMALL`, biały, bez tła |
+| Tytuł tętna | 3 | `y=30`: szary pasek górny; `y=62`: sam tytuł, `FONT_SMALL`, biały, bez tła |
+| Tytuł stanu wyprawy | 4 | jak nagłówek trybu: `y=22` szary tytuł `STAN WYPRAWY` (`FONT_XTINY`), `y=51` biała godzina i bateria (`FONT_TINY`) |
 
 Ekrany 3 i 4 są wspólne dla obu trybów, więc **nie mają nagłówka trybu**.
-Ekrany wspólne stoją **8 px niżej** niż standardowa siatka (`Config.COMMON_SHIFT_Y`):
-tętno przesuwa tylko pasek i tytuł (reszta bloku i tak stoi wysoko), stan wyprawy —
-całą zawartość poza kropkami. Przy `y=22` plakietka GPS doklejona do paska
-wychodziła poza okrąg; przy `y=30` cięciwa jest wyraźnie szersza.
+Na ekranie tętna pasek i tytuł stoją **8 px niżej** (`Config.COMMON_SHIFT_Y`):
+przy `y=22` plakietka GPS doklejona do paska wychodziła poza okrąg; przy `y=30`
+cięciwa jest wyraźnie szersza.
 
 Przy utracie GPS plakietka doklejana jest do wiersza godziny tam, gdzie on stoi:
-`y=30` na ekranach wspólnych, `y=51` na ekranach trybu i w pauzie. Górna krawędź plakietki
+`y=30` na ekranie tętna, `y=51` na ekranach trybu, stanu wyprawy i w pauzie. Górna krawędź plakietki
 leży 15 px nad linią bazową wiersza.
 
 Strzałkę rysujemy **wielokątem z trzonem, nie znakiem Unicode** — obecność glifów `↑`/`↓`
@@ -162,7 +168,7 @@ Metryki zmierzone na urządzeniu, nie oszacowane: font pary ma **ascent 26 px**
 (wysokość 28), `FONT_XTINY` — ascent 11 px, wysokość 14.
 
 Ekran stanu wyprawy: **standardowa siatka z §2a**, bez własnych współrzędnych.
-Slot nagłówka zajmuje tytuł `STAN WYPRAWY`. Slot pola głównego jest **podzielony
+Nagłówek jak na ekranach trybu, z tytułem `STAN WYPRAWY` w miejscu słowa trybu. Slot pola głównego jest **podzielony
 na parę**: `CZAS AKTYWNOŚCI` i `DYSTANS`. Niżej para `START` i `DO ZMROKU`,
 na dole `KALORIE`.
 
@@ -183,10 +189,10 @@ Ekran jest okrągły — dostępna szerokość to `2 · √(130² − (y−130)�
 | 22 | 144 px |
 | 54 | 211 px |
 | 126 | 260 px |
-| 188 | 233 px |
-| 234 | 156 px |
+| 179 | 240 px |
+| 224 | 183 px |
 
-Wniosek praktyczny: **para drobna na `y=234` ma tylko ~156 px na dwie wartości.**
+Wniosek praktyczny: **para drobna na `y=224` ma tylko ~183 px na dwie wartości.**
 Etykiety w tej strefie muszą być krótkie (`HR`), nie pełne słowa. Dlatego ma też
 własne, węższe kolumny (`x=86` / `x=174`) — odstępy z wiersza wyżej wychodziłyby
 tam poza tarczę.
@@ -198,7 +204,7 @@ więc jej środek wypada na **78**, a dostępna szerokość to **88 px**. Tą sa
 (`Config.PAIR_COLUMN_W`) dobierany jest font numeryczny — inaczej szeroka wartość
 wjechałaby na kreskę, mimo że mieści się w tarczy.
 
-Kreski pionowe dochodzą **dokładnie** do poziomych (`y=138` i `y=196`), bez prześwitu.
+Kreski pionowe dochodzą **dokładnie** do poziomych (`y=131` i `y=187`), bez prześwitu.
 
 ### Fonty i kolory
 
@@ -220,9 +226,9 @@ inaczej rozmiar cyfr skakałby w trakcie aktywności przy przejściu z `9:59` na
 | Tekst główny | `COLOR_WHITE` |
 | Etykiety, wartości drugorzędne | `COLOR_LT_GRAY` |
 | Kreski | `COLOR_DK_GRAY` |
-| Akcent DESCENT (`TYLKO NA ZJEŹDZIE` w komunikacie auto-pauzy) | `COLOR_BLUE` |
 | Stan dobry (GPS, zapis) | `COLOR_GREEN` |
-| Ostrzeżenie, „Odrzuć” | `COLOR_RED` |
+| Ostrzeżenie (`GPS NIEDOSTĘPNY`) | `COLOR_RED` |
+| Pauza ręczna (pierścień), potwierdzenie odrzucenia | `0xFF0055` (`#F1344E` w artefakcie) |
 
 ---
 
@@ -340,11 +346,14 @@ Zapis i wznowienie wykonują się od razu — obie da się cofnąć, odrzucenia 
 
 | Element | Pozycja | Font | Kolor |
 |---|---|---|---|
-| `ODRZUCIĆ` | `x=130`, `y=76` | `FONT_SMALL` | czerwony |
-| `AKTYWNOŚĆ?` | `x=130`, `y=104` | `FONT_SMALL` | czerwony |
-| czas i dystans | `x=130`, `y=140` | `FONT_XTINY` | biały |
-| `Tego nie da się cofnąć` | `x=130`, `y=164` | `FONT_XTINY` | szary |
-| ikony przycisków | kosz przy START (czerwony), strzałka zawracająca przy BACK i DOWN | — | — |
+| `ODRZUCIĆ` | `x=122`, `y=100` | `FONT_SMALL` | czerwień pauzy |
+| `AKTYWNOŚĆ?` | `x=122`, `y=130` | `FONT_SMALL` | czerwień pauzy |
+| czas i dystans | `x=130`, `y=166` | `FONT_TINY` | biały |
+| `Tego nie da się cofnąć` | `x=130`, `y=192` | `FONT_XTINY` | szary |
+| ikony przycisków | kosz przy START (czerwień pauzy), biała strzałka zawracająca przy BACK | — | — |
+
+Czerwień ta sama co pierścień pauzy ręcznej. Tytuł stoi 8 px w lewo od środka, żeby
+nie wchodził na kosz. DOWN nadal anuluje, ale bez ikony — artefakt jej nie pokazuje.
 
 Pytanie idzie w **dwóch wierszach**: `ODRZUCIĆ AKTYWNOŚĆ?` w jednym nie mieści się
 na tarczy nawet w `FONT_SMALL` i wychodziło poza ekran z obu stron.
@@ -386,7 +395,7 @@ Kolor pierścienia to zieleń aplikacji, ta sama co przycisk `ZAPISZ`. Connect I
 | `IDLE` | łuk GPS na obręczy, ikona aktywności, `SKI TOUR`, godzina i bateria, przycisk `▶ START`, `BACK - wyjście` |
 | `PAUSED` | nagłówek jak na ekranach trybu: `y=22` biała ikona pauzy (dwie belki 4 × 12 na szerokości 10) + `PAUZA` (`FONT_XTINY`), `y=51` godzina i bateria (`FONT_TINY`, biały); pole główne = czas segmentu, para = `DYSTANS` i `PRĘDKOŚĆ`, wszystko **przygaszone**; zamiast pary drobnej `WZNOWIENIE PRZY` (`y=216`, szary) i `> 4.0 km/h` (`y=240`, biały) |
 | `FINISHED` | rotujące podsumowanie u góry, poniżej lista `WZNÓW`, `ZAPISZ`, `ODRZUĆ`; znacznik, ikona, tekst |
-| `FINISHED`, menu schowane BACK | zwykłe ekrany danych + czerwony pierścień na obręczy (`r = 130 − 3`, grubość 6) |
+| `FINISHED`, menu schowane BACK | zwykłe ekrany danych + czerwono-różowy pierścień na obręczy (`r=126`, grubość 7) |
 | Podsumowanie | `ZAPISANO`, czas całkowity, `↑ n podejść / +X m`, `↓ n zjazdów / -Y m`, dystans i V-MAX, liczba okrążeń w FIT |
 
 **Ekranu oczekiwania na fix nie ma.** START uruchamia nagrywanie od razu: jakość
@@ -482,8 +491,8 @@ Pełnoekranowe, ~2 s, potem powrót do ostatnio oglądanego ekranu danych.
 |---|---|
 | → DESCENT | czarne tło, biała strzałka `↓`, `DESCENT`, `SEGMENT n`, `MAX wyzerowany` |
 | → ASCENT | czarne tło, biała strzałka `↑`, `ASCENT`, `SEGMENT n`, `Licznik podejścia od zera` |
-| Auto-pauza | czarne tło, ikona pauzy, `AUTO-PAUZA`, `poniżej 3.0 km/h przez 3 s`, `TYLKO NA ZJEŹDZIE` |
-| Wznowienie | czarne tło, biała ikona play, `WZNOWIONO`, aktualna prędkość, tryb i numer segmentu |
+| Auto-pauza | czarne tło, ikona pauzy, `AUTO-PAUZA` (`y=190`), `poniżej 3.0 km/h przez 3 s` (`y=214`, szary) |
+| Wznowienie | czarne tło, biała ikona play, aktualna prędkość **nad ikoną** (`y=54`, szara), `WZNOWIONO` (`y=190`), tryb i numer segmentu (`y=216`, szary) |
 
 Ikona pauzy i wznowienia: okrąg `r=42` o środku `(130, 112)`, grubość obrysu 3.
 W pauzie dwa prostokąty `8 × 36` na `x=118` i `x=134`, `y=94`. Przy wznowieniu
@@ -514,7 +523,7 @@ IDLE ──START──► STARTING ──fix──► RECORDING_ASCENT ◄──
                                                           (powrót do DESCENT)
 
 dowolny stan RECORDING/PAUSED ──START/STOP──► menu ──► FINISHED ──► zapis FIT
-                                               menu ──BACK──► ekrany danych + czerwony pierścień (pauza trwa) ──START──► RECORDING
+                                               menu ──BACK──► ekrany danych + pierścień pauzy (pauza trwa) ──START──► RECORDING
 ```
 
 Auto-pauza jest **jedynym** przejściem, którego nie wywołuje człowiek, i działa

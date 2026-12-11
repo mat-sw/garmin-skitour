@@ -204,11 +204,11 @@ W pauzie ręcznej (menu po START/STOP), jak w natywnych aktywnościach Garmina:
 
 | Klawisz | W menu | Na ekranach danych (menu schowane) |
 |---|---|---|
-| `esc` (BACK) | chowa menu — pauza trwa, ekrany danych z **czerwonym pierścieniem** na obręczy | zmiana trybu (wznawia, niezmiennik 9) |
+| `esc` (BACK) | chowa menu — pauza trwa, ekrany danych z **czerwono-różowym pierścieniem** na obręczy | zmiana trybu (wznawia, niezmiennik 9) |
 | `enter` (START/STOP) | zatwierdza pozycję | **wznawia** |
 | `up` / `down` | wybór pozycji | poprzedni / następny ekran danych |
 
-Czerwony pierścień oznacza wyłącznie pauzę ręczną. Auto-pauza ma własny ekran `PAUSED`
+Pierścień oznacza wyłącznie pauzę ręczną. Auto-pauza ma własny ekran `PAUSED`
 — użytkownik musi od razu widzieć, czy zegarek czeka na niego, czy na prędkość.
 
 Niezmienniki, których agentowi nie wolno złamać:

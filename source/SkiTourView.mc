@@ -111,7 +111,6 @@ class SkiTourView extends WatchUi.View {
 
     private var _titlePause as String = "";
     private var _toastAutoPause as String = "";
-    private var _toastOnlyDescent as String = "";
     private var _toastRecording as String = "";
     private var _lblResumeAt as String = "";
     private var _wordBelow as String = "";
@@ -175,6 +174,9 @@ class SkiTourView extends WatchUi.View {
                     drawFinish(dc);
                     return;
                 }
+                // Pierścień pod treścią: tytuł u góry jest szerszy niż okrąg
+                // wewnątrz pierścienia, więc rysowany na wierzchu ucinałby go.
+                drawStoppedRing(dc);
                 break;
         }
 
@@ -186,20 +188,16 @@ class SkiTourView extends WatchUi.View {
         }
 
         drawPageDots(dc, _page, Config.PAGE_COUNT);
-
-        if (state == STATE_FINISHED) {
-            drawStoppedRing(dc);
-        }
     }
 
     //! Ręczna pauza ze schowanym menu, jak w natywnych aktywnościach: dane
     //! normalnie, a czerwony pierścień na obręczy mówi, że timer stoi. Celowo
     //! inaczej niż auto-pauza, która ma własny ekran z warunkiem wznowienia.
     private function drawStoppedRing(dc as Dc) as Void {
-        dc.setColor(Config.COLOR_DANGER, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Config.COLOR_PAUSE, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(Config.STOPPED_RING_W);
         dc.drawCircle(Config.CENTER_X, Config.CENTER_Y,
-            Config.RADIUS - Config.STOPPED_RING_W / 2);
+            Config.STOPPED_RING_R);
         dc.setPenWidth(1);
     }
 
@@ -408,26 +406,26 @@ class SkiTourView extends WatchUi.View {
     //! w trakcie nagrywania (ekran 1 pokazuje czas segmentu, ekran 3 czas w ruchu).
     private function drawStatus(dc as Dc) as Void {
         var stats = _manager.getStats();
-        // Cały ekran (poza kropkami) niżej — miejsce na plakietkę GPS w linii
-        // godziny, która przy y=22 wychodziła poza okrąg.
-        var dy = Config.COMMON_SHIFT_Y;
-        drawTopBar(dc, dy);
-        drawPlainTitle(dc, _titleStatus, dy);
+        // Nagłówek jak na ekranach trybu: tytuł w miejscu słowa trybu,
+        // pod nim godzina i bateria (z plakietką GPS przy utracie fixa).
+        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CENTER_X, Config.TOPBAR_Y, Graphics.FONT_XTINY, _titleStatus,
+            Graphics.TEXT_JUSTIFY_CENTER);
+        drawStatusLine(dc, Config.MODE_CLOCK_Y, Graphics.FONT_TINY, Config.COLOR_VALUE);
 
         // Górny wiersz w układzie pary: dystans **całej aktywności** nie był
         // dostępny nigdzie indziej — ekrany 1 i 2 pokazują wyłącznie segment.
-        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PRIMARY_LABEL_Y + dy,
-            Config.PRIMARY_VALUE_Y + dy, _lblTimeShort, Fmt.duration(stats.getTimerTime()),
+        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PRIMARY_LABEL_Y,
+            Config.PRIMARY_VALUE_Y, _lblTimeShort, Fmt.duration(stats.getTimerTime()),
             _fontHalf, Config.COLOR_VALUE);
-        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PRIMARY_LABEL_Y + dy,
-            Config.PRIMARY_VALUE_Y + dy, _lblDistance, Fmt.km(stats.getDistance()),
+        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PRIMARY_LABEL_Y,
+            Config.PRIMARY_VALUE_Y, _lblDistance, Fmt.km(stats.getDistance()),
             _fontHalf, distanceColor());
-        drawDivider(dc, Config.PRIMARY_LABEL_Y - 18 + dy, Config.RULE_TOP_Y + dy);
+        drawDivider(dc, Config.PRIMARY_LABEL_Y - 11, Config.RULE_TOP_Y);
 
-        drawPairAt(dc, dy,
-            _lblStart, Fmt.clockAt(stats.getStartTime()),
+        drawPair(dc, _lblStart, Fmt.clockAt(stats.getStartTime()),
             _lblSunset, Fmt.hoursMinutes(_manager.getSecondsToSunset()));
-        drawMiniSingleAt(dc, dy, _lblCalories, Fmt.integer(stats.getCalories()));
+        drawMiniSingle(dc, _lblCalories, Fmt.integer(stats.getCalories()));
     }
 
     //! Podsumowanie po zapisie: cztery strony przewijane UP/DOWN.
@@ -557,12 +555,8 @@ class SkiTourView extends WatchUi.View {
             _toastAutoPause, Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.ICON_LINE1_Y, Graphics.FONT_XTINY,
+        drawAt(dc, Config.CENTER_X, Config.ICON_LINE_Y, Graphics.FONT_XTINY,
             _pauseReason, Graphics.TEXT_JUSTIFY_CENTER);
-
-        dc.setColor(Config.COLOR_DESCENT, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.ICON_LINE2_Y, Graphics.FONT_XTINY,
-            _toastOnlyDescent, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     //! Wznowienie — symetryczne potwierdzenie powrotu do nagrywania.
@@ -583,13 +577,13 @@ class SkiTourView extends WatchUi.View {
             _toastRecording, Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.ICON_LINE1_Y, Graphics.FONT_XTINY,
+        drawAt(dc, Config.CENTER_X, Config.RESUME_SPEED_Y, Graphics.FONT_XTINY,
             Fmt.kmh(stats.getCurrentSpeed()) + " " + _unitKmh,
             Graphics.TEXT_JUSTIFY_CENTER);
 
         var segment = (isAscent() ? _modeAscent : _modeDescent) + " · " + _segmentWord
             + " " + _manager.getState().getSegmentNumber().format("%d");
-        drawAt(dc, Config.CENTER_X, Config.ICON_LINE2_Y, Graphics.FONT_XTINY, segment,
+        drawAt(dc, Config.CENTER_X, Config.RESUME_SEGMENT_Y, Graphics.FONT_XTINY, segment,
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 
@@ -612,18 +606,18 @@ class SkiTourView extends WatchUi.View {
         drawStatusLine(dc, Config.MODE_CLOCK_Y, Graphics.FONT_TINY, Config.COLOR_VALUE);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.PRIMARY_LABEL_Y, Graphics.FONT_XTINY,
+        drawAt(dc, Config.CENTER_X, Config.PAUSE_PRIMARY_LABEL_Y, Graphics.FONT_XTINY,
             isAscent() ? _lblAscentTime : _lblDescentTime, Graphics.TEXT_JUSTIFY_CENTER);
-        drawAt(dc, Config.CENTER_X, Config.PRIMARY_VALUE_Y, _fontPrimary,
+        drawAt(dc, Config.CENTER_X, Config.PAUSE_PRIMARY_VALUE_Y, _fontPrimary,
             Fmt.duration(stats.getSegmentTime()), Graphics.TEXT_JUSTIFY_CENTER);
 
-        drawRule(dc, Config.RULE_TOP_Y);
-        drawDivider(dc, Config.DIVIDER_TOP_Y, Config.DIVIDER_BOTTOM_Y);
+        drawRule(dc, Config.PAUSE_RULE_TOP_Y);
+        drawDivider(dc, Config.PAUSE_RULE_TOP_Y, Config.PAUSE_RULE_BOTTOM_Y);
         drawDimmedField(dc, Config.PAIR_LEFT_X, _lblDistance,
             Fmt.km(stats.getSegmentDistance()));
         drawDimmedField(dc, Config.PAIR_RIGHT_X, _lblSpeed,
             Fmt.kmh(stats.getCurrentSpeed()));
-        drawRule(dc, Config.RULE_BOTTOM_Y);
+        drawRule(dc, Config.PAUSE_RULE_BOTTOM_Y);
 
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
         drawAt(dc, Config.CENTER_X, Config.PAUSE_HINT_LABEL_Y, Graphics.FONT_XTINY,
@@ -637,9 +631,9 @@ class SkiTourView extends WatchUi.View {
     private function drawDimmedField(dc as Dc, x as Number, label as String,
                                      value as String) as Void {
         dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, x, Config.PAIR_LABEL_Y, Graphics.FONT_XTINY, label,
+        drawAt(dc, x, Config.PAUSE_PAIR_LABEL_Y, Graphics.FONT_XTINY, label,
             Graphics.TEXT_JUSTIFY_CENTER);
-        drawAt(dc, x, Config.PAIR_VALUE_Y, _fontPair, value,
+        drawAt(dc, x, Config.PAUSE_PAIR_VALUE_Y, _fontPair, value,
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 
@@ -754,18 +748,19 @@ class SkiTourView extends WatchUi.View {
     }
 
     //! Odrzucenie jest nieodwracalne, więc dostaje osobne pytanie — tak jak
-    //! w natywnych aktywnościach. START potwierdza, DOWN cofa.
+    //! w natywnych aktywnościach. START potwierdza, BACK i DOWN cofają.
+    //! Czerwień ta sama co pierścień pauzy ręcznej.
     private function drawDiscardConfirmation(dc as Dc) as Void {
         var stats = _manager.getStats();
 
-        dc.setColor(Config.COLOR_DANGER, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.CONFIRM_TITLE1_Y, Graphics.FONT_SMALL,
+        dc.setColor(Config.COLOR_PAUSE, Graphics.COLOR_TRANSPARENT);
+        drawAt(dc, Config.CONFIRM_TITLE_X, Config.CONFIRM_TITLE1_Y, Graphics.FONT_SMALL,
             _confirmDiscard1, Graphics.TEXT_JUSTIFY_CENTER);
-        drawAt(dc, Config.CENTER_X, Config.CONFIRM_TITLE2_Y, Graphics.FONT_SMALL,
+        drawAt(dc, Config.CONFIRM_TITLE_X, Config.CONFIRM_TITLE2_Y, Graphics.FONT_SMALL,
             _confirmDiscard2, Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
-        drawAt(dc, Config.CENTER_X, Config.CONFIRM_DETAIL_Y, Graphics.FONT_XTINY,
+        drawAt(dc, Config.CENTER_X, Config.CONFIRM_DETAIL_Y, Graphics.FONT_TINY,
             Fmt.duration(stats.getTimerTime()) + "   "
                 + Fmt.km(stats.getDistance()) + " " + _unitKm,
             Graphics.TEXT_JUSTIFY_CENTER);
@@ -774,12 +769,11 @@ class SkiTourView extends WatchUi.View {
         drawAt(dc, Config.CENTER_X, Config.CONFIRM_NOTE_Y, Graphics.FONT_XTINY,
             _confirmIrreversible, Graphics.TEXT_JUSTIFY_CENTER);
 
-        dc.setColor(Config.COLOR_DANGER, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Config.COLOR_PAUSE, Graphics.COLOR_TRANSPARENT);
         drawStartHint(dc, Config.MENU_DISCARD);
 
-        dc.setColor(Config.COLOR_LABEL, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Config.COLOR_VALUE, Graphics.COLOR_TRANSPARENT);
         drawBackHint(dc, Config.ICON_RETURN);
-        drawDownHint(dc, Config.ICON_RETURN);
     }
 
     //! Odliczanie do autozapisu. Pierścień na obwodzie tarczy kurczy się
@@ -1106,19 +1100,13 @@ class SkiTourView extends WatchUi.View {
 
     private function drawPair(dc as Dc, leftLabel as String, leftValue as String,
                               rightLabel as String, rightValue as String) as Void {
-        drawPairAt(dc, 0, leftLabel, leftValue, rightLabel, rightValue);
-    }
-
-    private function drawPairAt(dc as Dc, dy as Number, leftLabel as String,
-                                leftValue as String, rightLabel as String,
-                                rightValue as String) as Void {
-        drawRule(dc, Config.RULE_TOP_Y + dy);
-        drawDivider(dc, Config.DIVIDER_TOP_Y + dy, Config.DIVIDER_BOTTOM_Y + dy);
-        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PAIR_LABEL_Y + dy,
-            Config.PAIR_VALUE_Y + dy, leftLabel, leftValue, _fontPair, Config.COLOR_VALUE);
-        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PAIR_LABEL_Y + dy,
-            Config.PAIR_VALUE_Y + dy, rightLabel, rightValue, _fontPair, Config.COLOR_VALUE);
-        drawRule(dc, Config.RULE_BOTTOM_Y + dy);
+        drawRule(dc, Config.RULE_TOP_Y);
+        drawDivider(dc, Config.DIVIDER_TOP_Y, Config.DIVIDER_BOTTOM_Y);
+        drawLabelValue(dc, Config.PAIR_LEFT_X, Config.PAIR_LABEL_Y, Config.PAIR_VALUE_Y,
+            leftLabel, leftValue, _fontPair, Config.COLOR_VALUE);
+        drawLabelValue(dc, Config.PAIR_RIGHT_X, Config.PAIR_LABEL_Y, Config.PAIR_VALUE_Y,
+            rightLabel, rightValue, _fontPair, Config.COLOR_VALUE);
+        drawRule(dc, Config.RULE_BOTTOM_Y);
     }
 
     private function drawMiniPair(dc as Dc, leftLabel as String, leftValue as String,
@@ -1131,13 +1119,8 @@ class SkiTourView extends WatchUi.View {
     }
 
     private function drawMiniSingle(dc as Dc, label as String, value as String) as Void {
-        drawMiniSingleAt(dc, 0, label, value);
-    }
-
-    private function drawMiniSingleAt(dc as Dc, dy as Number, label as String,
-                                      value as String) as Void {
-        drawLabelValue(dc, Config.CENTER_X, Config.MINI_LABEL_Y + dy,
-            Config.MINI_VALUE_Y + dy, label, value, Graphics.FONT_TINY, Config.COLOR_VALUE);
+        drawLabelValue(dc, Config.CENTER_X, Config.MINI_LABEL_Y, Config.MINI_VALUE_Y,
+            label, value, Graphics.FONT_TINY, Config.COLOR_VALUE);
     }
 
     private function drawLabelValue(dc as Dc, x as Number, labelY as Number,
@@ -1329,7 +1312,6 @@ class SkiTourView extends WatchUi.View {
 
         _titlePause = WatchUi.loadResource(Rez.Strings.TitlePause) as String;
         _toastAutoPause = WatchUi.loadResource(Rez.Strings.ToastAutoPause) as String;
-        _toastOnlyDescent = WatchUi.loadResource(Rez.Strings.ToastOnlyDescent) as String;
         _toastRecording = WatchUi.loadResource(Rez.Strings.ToastRecording) as String;
         _lblResumeAt = WatchUi.loadResource(Rez.Strings.LblResumeAt) as String;
         _wordBelow = WatchUi.loadResource(Rez.Strings.WordBelow) as String;

@@ -74,7 +74,6 @@
     <!-- Auto-pauza -->
     <string id="TitlePause">PAUZA</string>
     <string id="ToastAutoPause">AUTO-PAUZA</string>
-    <string id="ToastOnlyDescent">TYLKO NA ZJEŹDZIE</string>
     <string id="ToastRecording">WZNOWIONO</string>
     <string id="LblResumeAt">WZNOWIENIE PRZY</string>
     <string id="WordBelow">poniżej</string>

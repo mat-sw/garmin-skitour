@@ -48,13 +48,15 @@ module Config {
     const PAUSE_BAR_W = 4;
 
     // --- ekrany danych: pole główne ---
-    const PRIMARY_LABEL_Y = 84;
-    const PRIMARY_VALUE_Y = 126;
+    //! Siatka podciągnięta w górę: dolny rząd kończy się na y=224, nie 234 —
+    //! tam tarcza ma jeszcze ~180 px szerokości, a pierścień pauzy go nie zasłania.
+    const PRIMARY_LABEL_Y = 81;
+    const PRIMARY_VALUE_Y = 121;
 
     // --- ekrany danych: para ---
-    const RULE_TOP_Y = 138;
-    const PAIR_LABEL_Y = 158;
-    const PAIR_VALUE_Y = 188;
+    const RULE_TOP_Y = 131;
+    const PAIR_LABEL_Y = 150;
+    const PAIR_VALUE_Y = 179;
 
     //! Kolumny pary. Rozsunięte na tyle, na ile pozwala kreska pionowa: przy
     //! odstępie 8 px od niej lewa kolumna kończy się na x=122, więc jej środek
@@ -70,23 +72,23 @@ module Config {
     const MINI_RIGHT_X = 174;
 
     // Kreska pionowa dochodzi dokładnie do poziomych, bez prześwitu.
-    const DIVIDER_TOP_Y = 138;
-    const DIVIDER_BOTTOM_Y = 196;
+    const DIVIDER_TOP_Y = 131;
+    const DIVIDER_BOTTOM_Y = 187;
 
     // --- ekrany danych: para drobna ---
-    const RULE_BOTTOM_Y = 196;
-    const MINI_LABEL_Y = 212;
-    const MINI_VALUE_Y = 234;
+    const RULE_BOTTOM_Y = 187;
+    const MINI_LABEL_Y = 203;
+    const MINI_VALUE_Y = 224;
 
-    //! O tyle niżej stoją ekrany wspólne (tętno: pasek i tytuł, stan wyprawy:
-    //! całość poza kropkami). Plakietka GPS doklejana do paska górnego przy
-    //! y=22 wychodziła poza okrąg — na y=30 cięciwa jest wyraźnie szersza.
+    //! O tyle niżej stoi pasek i tytuł ekranu tętna. Plakietka GPS doklejana
+    //! do paska górnego przy y=22 wychodziła poza okrąg — na y=30 cięciwa jest
+    //! wyraźnie szersza.
     const COMMON_SHIFT_Y = 8;
 
     // --- wskaźnik stron ---
     //! Po lewej, przy UP/DOWN — przyciskach, które przełączają strony.
     const DOTS_X = 12;
-    const DOTS_FIRST_Y = 104;
+    const DOTS_FIRST_Y = 111;     // cztery kropki wyśrodkowane na y=130, kreska y=131 przechodzi między nimi
     const DOTS_STEP = 13;
     const DOT_R_ACTIVE = 3;
     const DOT_R_IDLE = 2;
@@ -160,9 +162,18 @@ module Config {
     const TOAST_RESUME = 3;
 
     //! Pierścień ręcznej pauzy na obręczy (menu schowane BACK-iem).
-    const STOPPED_RING_W = 6;
+    const STOPPED_RING_R = 126;
+    const STOPPED_RING_W = 7;
 
     // --- ekran pauzy ---
+    //! Pauza zostaje na starej, niższej siatce: pod parą stoi warunek
+    //! wznowienia, a pole główne nie dzieli wiersza z paskiem godziny.
+    const PAUSE_PRIMARY_LABEL_Y = 84;
+    const PAUSE_PRIMARY_VALUE_Y = 126;
+    const PAUSE_RULE_TOP_Y = 138;
+    const PAUSE_PAIR_LABEL_Y = 158;
+    const PAUSE_PAIR_VALUE_Y = 188;
+    const PAUSE_RULE_BOTTOM_Y = 196;
     const PAUSE_HINT_LABEL_Y = 216;
     const PAUSE_HINT_VALUE_Y = 240;
 
@@ -179,8 +190,10 @@ module Config {
     const ICON_PLAY_TOP = 92;
     const ICON_PLAY_BOTTOM = 132;
     const ICON_TITLE_Y = 190;
-    const ICON_LINE1_Y = 214;
-    const ICON_LINE2_Y = 238;
+    const ICON_LINE_Y = 214;
+    //! Wznowienie: prędkość nad ikoną, tryb i segment pod tytułem.
+    const RESUME_SPEED_Y = 54;
+    const RESUME_SEGMENT_Y = 216;
 
     // --- komunikat zmiany trybu (pełny ekran, ~2 s) ---
     const TOAST_MS = 2000;
@@ -280,13 +293,12 @@ module Config {
     // --- potwierdzenie odrzucenia ---
     //! Tytul idzie w dwóch wierszach: „ODRZUCIĆ AKTYWNOŚĆ?” w jednym nie
     //! mieści się na tarczy nawet w FONT_SMALL i wychodziło poza ekran.
-    //! Nota kończy się na y=168, strzałki przy BACK i DOWN zaczynają się na
-    //! y=176 — bez tego prześwitu czytały się jak ozdobniki przy zdaniu,
-    //! a nie jak podpowiedzi klawiszy.
-    const CONFIRM_TITLE1_Y = 76;
-    const CONFIRM_TITLE2_Y = 104;
-    const CONFIRM_DETAIL_Y = 140;
-    const CONFIRM_NOTE_Y = 164;
+    //! Tytuł przesunięty w lewo od środka, żeby nie wchodził na kosz przy START.
+    const CONFIRM_TITLE_X = 122;
+    const CONFIRM_TITLE1_Y = 100;
+    const CONFIRM_TITLE2_Y = 130;
+    const CONFIRM_DETAIL_Y = 166;
+    const CONFIRM_NOTE_Y = 192;
 
     // --- ekran podsumowania po zapisie ---
     const SUMMARY_PAGE_COUNT = 4;
@@ -346,10 +358,12 @@ module Config {
     const COLOR_VALUE = Graphics.COLOR_WHITE;
     const COLOR_LABEL = Graphics.COLOR_LT_GRAY;
     const COLOR_RULE = Graphics.COLOR_DK_GRAY;
-    const COLOR_DESCENT = Graphics.COLOR_BLUE;
     const COLOR_ON_BANNER = Graphics.COLOR_BLACK;
     const COLOR_OK = Graphics.COLOR_GREEN;
     const COLOR_DANGER = Graphics.COLOR_RED;
+    //! Czerwono-różowa pauza ręczna (#F1344E w artefakcie) — najbliższy kolor
+    //! z 64 barw MIP o tym odcieniu. Ten sam w pierścieniu i przy odrzuceniu.
+    const COLOR_PAUSE = 0xFF0055;
 
     //! Teksty wzorcowe do doboru fontu. Font dobieramy raz, pod **najszerszą możliwą**
     //! wartość, a nie pod tę akurat wyświetlaną — inaczej rozmiar skakałby w trakcie
